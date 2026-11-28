@@ -1,26 +1,31 @@
 {
   "available": true,
-  "date": "2026-11-27",
+  "date": "2026-11-30",
   "site": "U003128",
-  "generated_at": "2026-11-26T00:01:04.268816+01:00",
+  "generated_at": "2026-11-29T00:01:03.328113+01:00",
   "plates": [
     {
-      "position": "3532",
-      "dishCode": "P102033",
-      "name": "Pasta biologica al pomodoro "
+      "position": "4132",
+      "dishCode": "P101310",
+      "name": "Pasta di farro biologica alla Portofino"
     },
     {
-      "position": "3535",
-      "dishCode": "P101312",
-      "name": "Torta salata con ricotta e spinaci"
+      "position": "4133",
+      "dishCode": "P01057",
+      "name": "Formaggio (crescenza biologica)"
     },
     {
-      "position": "3537",
-      "dishCode": "P00007",
-      "name": "Frutta fresca di stagione"
+      "position": "4136",
+      "dishCode": "P101206",
+      "name": "Mix di verdure al forno"
     },
     {
-      "position": "3539",
+      "position": "4138",
+      "dishCode": "P00553",
+      "name": "Budino al cacao equosolidale"
+    },
+    {
+      "position": "4139",
       "dishCode": "P01889",
       "name": "Pane tipo 0"
     }
