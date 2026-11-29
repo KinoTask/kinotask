@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T00:01:03.328113+01:00",
+  "generated_at": "2026-11-30T00:01:03.796514+01:00",
   "site": "U003128",
   "siteType": "02",
   "menus": {
@@ -114,6 +114,138 @@
         "ingredients": [
           {
             "name": "PANE",
+            "quantity": "30",
+            "unit": "Gr"
+          }
+        ]
+      }
+    },
+    "2026-12-01": {
+      "P100209": {
+        "dishCode": "P100209",
+        "name": "Pasta biologica olio e parmigiano",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "PASTA BIOLOGICA",
+            "quantity": "50",
+            "unit": "Gr"
+          },
+          {
+            "name": "OLIO DI OLIVA EXTRAVERGINE",
+            "quantity": "5",
+            "unit": "Gr"
+          },
+          {
+            "name": "PARMIGIANO REGGIANO",
+            "quantity": "3",
+            "unit": "Gr"
+          },
+          {
+            "name": "SALE IODATO",
+            "quantity": "0,2",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P101049": {
+        "dishCode": "P101049",
+        "name": "Purè contadino",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "CECI",
+            "quantity": "42,6",
+            "unit": "Gr"
+          },
+          {
+            "name": "LENTICCHIE",
+            "quantity": "15",
+            "unit": "Gr"
+          },
+          {
+            "name": "PATATE",
+            "quantity": "15",
+            "unit": "Gr"
+          },
+          {
+            "name": "OLIO DI OLIVA EXTRAVERGINE",
+            "quantity": "4,5",
+            "unit": "Gr"
+          },
+          {
+            "name": "CIPOLLE",
+            "quantity": "3",
+            "unit": "Gr"
+          },
+          {
+            "name": "SALE IODATO",
+            "quantity": "0,2",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P10434": {
+        "dishCode": "P10434",
+        "name": "Cavolfiori gratinati",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "CAVOLFIORI",
+            "quantity": "70",
+            "unit": "Gr"
+          },
+          {
+            "name": "SALE IODATO",
+            "quantity": "0,2",
+            "unit": "Gr"
+          },
+          {
+            "name": "OLIO DI OLIVA EXTRAVERGINE",
+            "quantity": "3,5",
+            "unit": "Gr"
+          },
+          {
+            "name": "PARMIGIANO REGGIANO",
+            "quantity": "2,6",
+            "unit": "Gr"
+          },
+          {
+            "name": "BURRO",
+            "quantity": "1,8",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P00001": {
+        "dishCode": "P00001",
+        "name": "Frutta fresca di stagione",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "MELE",
+            "quantity": "150",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P01891": {
+        "dishCode": "P01891",
+        "name": "Pane ai cereali ",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "PANE AI CEREALI",
             "quantity": "30",
             "unit": "Gr"
           }
