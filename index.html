@@ -2916,11 +2916,10 @@ body:not(.k) .overlay .panel {
    compatibili con il browser sperimentale dei Kindle datati.
    ================================================== */
 
-/* Una sola icona di refresh: usa il carattere del pulsante, senza
-   sovrapporre l'icona composta da pseudo-elementi CSS. */
+/* Icona refresh CSS unica: il pulsante resta senza testo. */
 .box-refresh {
-  font-size:20px !important;
-  line-height:1 !important;
+  font-size:0 !important;
+  line-height:0 !important;
   width:30px !important;
   min-width:30px !important;
   height:30px !important;
@@ -2929,10 +2928,29 @@ body:not(.k) .overlay .panel {
   right:-6px !important;
   color:#1B1B1A !important;
 }
-.box-refresh:before,
+.box-refresh:before {
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:10px;
+  height:10px;
+  margin:-7px 0 0 -7px;
+  border:2px solid currentColor;
+  border-top-color:transparent;
+  border-radius:50%;
+}
 .box-refresh:after {
-  content:none !important;
-  display:none !important;
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:0;
+  height:0;
+  margin:-11px 0 0 0;
+  border-style:solid;
+  border-width:4px 0 4px 6px;
+  border-color:transparent transparent transparent currentColor;
 }
 
 /* Assegna (sostituisce 👥 e ↗): figura con testa e spalle */
@@ -16218,9 +16236,10 @@ function initBoxRefresh() {
     var button = heading.getElementsByClassName("box-refresh")[0] ||
       box.getElementsByClassName("box-refresh")[0];
     var isNewButton = !button;
-    if(!button) button = mk("button", "box-refresh", "↻");
+    if(!button) button = mk("button", "box-refresh", "");
 
     button.type = "button";
+    button.textContent = "";
     button.title = "Aggiorna";
     button.setAttribute("aria-label", "Aggiorna");
     button.style.position = "absolute";
@@ -16248,12 +16267,12 @@ function initBoxRefresh() {
         if(busy) return;
         busy = true;
         btn.disabled = true;
-        btn.textContent = "…";
+        btn.textContent = "";
         try { loader(); } catch(e){ console.error("Errore refresh:", e); }
         setTimeout(function(){
           busy = false;
           btn.disabled = false;
-          btn.textContent = "↻";
+          btn.textContent = "";
         }, 1500);
       });
     })(boxes[i].load, button);
