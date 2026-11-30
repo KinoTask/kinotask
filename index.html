@@ -1179,34 +1179,43 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   font-weight:600;
   white-space:nowrap;
 }
-/* Tutti i comandi della configurazione ricorrenti riprendono i pulsanti
-   della configurazione agenda: avorio, bordo beige, pillola e hover coerente. */
+/* Pulsanti ricorrenti uniformati ai pulsanti della configurazione agenda:
+   secondari bianchi e Salva attività con il fondo grigio-azzurro. */
 #recurringConfigOverlay .recurring-config-header-actions button,
 #recurringConfigOverlay .recurring-config-actions button,
 #recurringConfigOverlay .recurring-definition-actions button,
 #recurringConfigOverlay .recurring-permission-row button {
   box-sizing:border-box!important;
-  min-height:34px;
-  margin:0;
-  padding:7px 12px!important;
-  border:1px solid #c9bea6!important;
-  border-radius:12px!important;
-  background:#f2f0e6!important;
-  color:#111!important;
+  min-height:38px!important;
+  margin:0!important;
+  padding:8px 10px!important;
+  border:1px solid #c5d0d7!important;
+  border-radius:7px!important;
+  background:#fff!important;
+  color:#46545d!important;
   font-family:inherit!important;
   font-size:.9em!important;
   font-weight:600!important;
   line-height:1.2!important;
   text-transform:none!important;
-  box-shadow:none!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.08)!important;
   cursor:pointer;
+}
+#recurringConfigOverlay #recurringSaveButton {
+  background:#e8eef2!important;
+  border-color:#9eafb9!important;
+  color:#111!important;
 }
 #recurringConfigOverlay .recurring-config-header-actions button:hover,
 #recurringConfigOverlay .recurring-config-actions button:hover,
 #recurringConfigOverlay .recurring-definition-actions button:hover,
 #recurringConfigOverlay .recurring-permission-row button:hover {
-  background:#e5dfce!important;
-  border-color:#b8a98a!important;
+  background:#eaf0f3!important;
+  border-color:#aebdc6!important;
+}
+#recurringConfigOverlay #recurringSaveButton:hover {
+  background:#dce6ec!important;
+  border-color:#899eaa!important;
 }
 #recurringConfigOverlay button:focus-visible {
   outline:2px solid #9a8968;
