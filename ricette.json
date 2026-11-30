@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T00:01:03.796514+01:00",
+  "generated_at": "2026-12-01T00:01:03.123985+01:00",
   "site": "U003128",
   "siteType": "02",
   "menus": {
@@ -246,6 +246,133 @@
         "ingredients": [
           {
             "name": "PANE AI CEREALI",
+            "quantity": "30",
+            "unit": "Gr"
+          }
+        ]
+      }
+    },
+    "2026-12-02": {
+      "P283": {
+        "dishCode": "P283",
+        "name": "Polenta biologica",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "FARINA DI MAIS BIOLOGICA",
+            "quantity": "50",
+            "unit": "Gr"
+          },
+          {
+            "name": "OLIO DI OLIVA EXTRAVERGINE",
+            "quantity": "4",
+            "unit": "Gr"
+          },
+          {
+            "name": "SALE IODATO",
+            "quantity": "0,2",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P01959": {
+        "dishCode": "P01959",
+        "name": "Bocconcini di tacchino alla cacciatora",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "SOVRACOSCE DI TACCHINO",
+            "quantity": "67",
+            "unit": "Gr"
+          },
+          {
+            "name": "AMIDO DI MAIS",
+            "quantity": "3,4",
+            "unit": "Gr"
+          },
+          {
+            "name": "POLPA DI POMODORO BIOLOGICA",
+            "quantity": "20",
+            "unit": "Gr"
+          },
+          {
+            "name": "OLIO DI OLIVA EXTRAVERGINE",
+            "quantity": "4,5",
+            "unit": "Gr"
+          },
+          {
+            "name": "SEDANO",
+            "quantity": "3,5",
+            "unit": "Gr"
+          },
+          {
+            "name": "CAROTE",
+            "quantity": "3,5",
+            "unit": "Gr"
+          },
+          {
+            "name": "CIPOLLE",
+            "quantity": "3,5",
+            "unit": "Gr"
+          },
+          {
+            "name": "SALE IODATO",
+            "quantity": "0,2",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P01991": {
+        "dishCode": "P01991",
+        "name": "Carote julienne",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "CAROTE",
+            "quantity": "32",
+            "unit": "Gr"
+          },
+          {
+            "name": "OLIO DI OLIVA EXTRAVERGINE",
+            "quantity": "3,4",
+            "unit": "Gr"
+          },
+          {
+            "name": "SALE IODATO",
+            "quantity": "0,2",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P00005": {
+        "dishCode": "P00005",
+        "name": "Frutta fresca di stagione",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "PERA",
+            "quantity": "145",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P01889": {
+        "dishCode": "P01889",
+        "name": "Pane tipo 0",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "PANE",
             "quantity": "30",
             "unit": "Gr"
           }
