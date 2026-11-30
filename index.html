@@ -16212,6 +16212,23 @@ function initBoxRefresh() {
   for(var i = 0; i < boxes.length; i++){
     var box = $(boxes[i].id);
     if(!box) continue;
+
+    /* Corregge eventuali duplicati accumulati dopo rimontaggi del box:
+       conserva una sola rotella di refresh, riutilizzando quella nell'header. */
+    var refreshButtons = box.querySelectorAll(".box-refresh");
+    var keepRefresh = null;
+    for(var refreshIndex = 0; refreshIndex < refreshButtons.length; refreshIndex++){
+      var candidate = refreshButtons[refreshIndex];
+      if(!keepRefresh || candidate.parentNode.classList.contains("section-heading")){
+        if(keepRefresh && keepRefresh !== candidate && keepRefresh.parentNode){
+          keepRefresh.parentNode.removeChild(keepRefresh);
+        }
+        keepRefresh = candidate;
+      } else if(candidate.parentNode){
+        candidate.parentNode.removeChild(candidate);
+      }
+    }
+
     var headings = box.getElementsByClassName("section-heading");
     if(!headings.length) continue;
     var heading = headings[0];
