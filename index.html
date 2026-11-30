@@ -872,25 +872,26 @@ body.k .weekly-date-mark {
 .google-calendar-select{flex:1 1 160px;min-width:0;max-width:100%;font:inherit;padding:5px;border:1px solid #777;background:#fff}
 .google-calendar-tools button{margin:0;padding:7px 12px;font-size:.9em;font-weight:600;white-space:nowrap;border:1px solid #c9bea6;border-radius:12px;background:#f2f0e6;color:#111;}
 .google-calendar-connect{font-weight:bold}
-/* Attività ricorrenti */
+/* Attività ricorrenti: pulsante configurazione allineato allo stile
+   dei pulsanti Google Calendar. */
 .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button {
-  display:flex;
+  display:inline-flex;
   position:relative;
   top:-1px;
   left:-4px;
-  flex:0 0 16px;
+  flex:0 0 30px;
   align-items:center;
   justify-content:center;
-  width:16px;
-  height:16px;
-  min-width:16px;
+  width:30px;
+  height:30px;
+  min-width:30px;
   margin:0 4px 0 0;
   padding:0;
   box-sizing:border-box;
-  border:1px solid #783B4A;
-  border-radius:4px;
-  background:#783B4A;
-  color:#fff;
+  border:1px solid #c9bea6;
+  border-radius:12px;
+  background:#f2f0e6;
+  color:#111;
   font-family:Arial,sans-serif;
   font-size:12px;
   line-height:1;
@@ -2992,7 +2993,7 @@ body.k .todo-assign {
   width:4px;
   height:4px;
   margin:-4px 0 0 -4px;
-  border:2px solid #fff;
+  border:2px solid #111;
   border-radius:50%;
 }
 
@@ -3004,8 +3005,8 @@ body.k .todo-assign {
   width:2px;
   height:2px;
   margin:-7px 0 0 -1px;
-  background:#fff;
-  box-shadow:0 12px 0 #fff, 6px 6px 0 #fff, -6px 6px 0 #fff;
+  background:#111;
+  box-shadow:0 12px 0 #111, 6px 6px 0 #111, -6px 6px 0 #111;
 }
 
 /* Impostazioni nel menu Kindle (sostituisce ☼) */
