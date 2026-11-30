@@ -16426,10 +16426,29 @@ function startDashboard(preferredView){
 	  renderPersonalGlobalTasks();
 	});
 
-	bindSeg("menuDays", function(day){
-	  menuSel = day;
-	  loadMenu();
-	});
+  /* Delegazione: il selettore può essere ricreato quando il box
+     Menu Scuola viene rimontato nel layout. */
+  if(!window.menuDaysDelegationInstalled){
+    window.menuDaysDelegationInstalled = true;
+    document.addEventListener("click", function(ev){
+      var node = ev.target || ev.srcElement;
+      while(node && node !== document){
+        if(node.id === "menuDays") break;
+        node = node.parentNode;
+      }
+      if(!node || node === document) return;
+      var button = ev.target || ev.srcElement;
+      while(button && button !== node && String(button.tagName).toLowerCase() !== "button"){
+        button = button.parentNode;
+      }
+      if(!button || button === node || String(button.tagName).toLowerCase() !== "button") return;
+      var day = button.getAttribute("data-day");
+      if(day !== "ieri" && day !== "oggi" && day !== "domani") return;
+      ev.preventDefault();
+      menuSel = day;
+      loadMenu();
+    }, true);
+  }
 	
 	bindSeg("personalPeriod", function(day){
 	  personalPeriod = day;
