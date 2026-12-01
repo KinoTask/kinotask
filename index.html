@@ -107,36 +107,14 @@ h3 {
 /* Attività ricorrenti mantiene il refresh a destra del box. */
 .dashboard-box[data-renderer-key="recurringTasks"] .section-heading .box-refresh{right:28px!important;}
 
-/* Daily Task: stessa testata delle attività ricorrenti, con ordine
-   sync time -> configurazione -> refresh. Il refresh è assoluto a destra;
-   la configurazione resta nel flusso e non può sovrapporsi. */
-.dashboard-box[data-renderer-key="sharedTasks"] .section-heading{
-  align-items:center!important;
-  padding-right:22px!important;
-}
-.dashboard-box[data-renderer-key="sharedTasks"] .section-heading .sync-label{
-  flex:0 1 auto!important;min-width:0!important;margin:0 58px 0 auto!important;
-}
-/* Stesso ingranaggio delle Attività ricorrenti, fra sync e refresh. */
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button{
-  display:inline-flex!important;position:absolute!important;top:-1px!important;right:28px!important;left:auto!important;
-  flex:0 0 30px!important;align-items:center!important;justify-content:center!important;
-  width:30px!important;height:30px!important;min-width:30px!important;margin:0!important;padding:0!important;
-  box-sizing:border-box!important;border:1px solid #c9bea6!important;border-radius:12px!important;
-  background:#f2f0e6!important;color:#111!important;font-family:Arial,sans-serif!important;
-  font-size:12px!important;line-height:1!important;text-align:center!important;cursor:pointer!important;
-}
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button span{font-size:0!important;}
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:before{
-  content:""!important;position:absolute!important;left:50%!important;top:50%!important;
-  width:4px!important;height:4px!important;margin:-4px 0 0 -4px!important;
-  border:2px solid #111!important;border-radius:50%!important;
-}
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:after{
-  content:""!important;position:absolute!important;left:50%!important;top:50%!important;
-  width:2px!important;height:2px!important;margin:-7px 0 0 -1px!important;
-  background:#111!important;box-shadow:0 12px 0 #111,6px 6px 0 #111,-6px 6px 0 #111!important;
-}
+/* Daily Task: stesso ingranaggio delle Attività ricorrenti, fra sync e refresh. */
+.dashboard-box[data-renderer-key="sharedTasks"] .section-heading{align-items:center!important;padding-right:52px!important;}
+.dashboard-box[data-renderer-key="sharedTasks"] .section-heading .sync-label{flex:0 1 auto!important;min-width:0!important;margin:0 4px 0 auto!important;}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button{display:inline-flex!important;position:relative!important;top:-1px!important;left:-4px!important;flex:0 0 30px!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;min-width:30px!important;margin:0 4px 0 0!important;padding:0!important;box-sizing:border-box!important;border:1px solid #c9bea6!important;border-radius:12px!important;background:#f2f0e6!important;color:#111!important;font-family:Arial,sans-serif!important;font-size:12px!important;line-height:1!important;text-align:center!important;cursor:pointer!important;}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button span{display:block!important;width:100%!important;font-size:0!important;line-height:1!important;}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:before,.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:after{content:""!important;position:absolute!important;left:50%!important;top:50%!important;}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:before{width:4px!important;height:4px!important;margin:-4px 0 0 -4px!important;border:2px solid #111!important;border-radius:50%!important;}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:after{width:2px!important;height:2px!important;margin:-7px 0 0 -1px!important;background:#111!important;box-shadow:0 12px 0 #111,6px 6px 0 #111,-6px 6px 0 #111!important;}
 
 
 .section-heading-title {
@@ -332,7 +310,7 @@ input[type=checkbox] {
 #viewMenuPanel .kinotask-menu-brand-kino { color:#29495b; }
 #viewMenuPanel .kinotask-menu-brand-task { color:#783B4A; }
 #dashboardLayoutMenu{padding:8px!important;min-width:190px;}
-#dashboardLayoutMenu button,#dashboardAddBoxPanel button,#viewMenuPanel button{border-radius:7px;}
+#dashboardLayoutMenu button,#dashboardAddBoxPanel button,#viewMenuPanel button{border-radius:7px;}\n#dashboardAddBoxPanel button,#viewMenuPanel button,.recurring-config-popup button,.agenda-config-card button{ text-transform:capitalize!important; }
 #dashboardAddBoxPanel{overflow-x:hidden;}
 #dashboardAddBoxPanel>div{color:#263746;}
 #dashboardAddBoxPanel input:not([type=checkbox]),#dashboardAddBoxPanel select,#viewMenuPanel input:not([type=checkbox]){border:1px solid #c5d0d7!important;border-radius:6px!important;background:#fff;box-sizing:border-box;}
@@ -1012,27 +990,23 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   box-sizing:border-box!important;min-height:38px!important;margin:0!important;padding:8px 10px!important;
   border:1px solid #c5d0d7!important;border-radius:7px!important;background:#fff!important;
   color:#46545d!important;font-family:inherit!important;font-size:.9em!important;font-weight:600!important;
-  line-height:1.2!important;text-transform:none!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important;cursor:pointer;
+  line-height:1.2!important;text-transform:capitalize!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important;cursor:pointer;
 }
 #dailyWeatherConfigPanel .recurring-config-actions button:hover,#dailyWeatherConfigPanel .recurring-config-header-actions button:hover{background:#eaf0f3!important;border-color:#aebdc6!important;}
-#dailyWeatherConfigPanel .daily-weather-entry{display:flex;align-items:center;gap:7px;margin:5px 0;}
+#dailyWeatherConfigPanel .daily-weather-entry{display:flex;align-items:center;gap:7px;margin:5px 0;}\n#dailyWeatherConfigPanel .daily-weather-intro{margin-bottom:12px!important;}
 #dailyWeatherConfigPanel .daily-weather-entry input{box-sizing:border-box;flex:1 1 auto;min-width:0;width:0;height:36px;padding:7px 9px;border:1px solid #c5d0d7;border-radius:6px;background:#fff;font:inherit;}
 #dailyWeatherConfigPanel .daily-weather-entry button{flex:0 0 auto;min-height:36px;margin:0;padding:7px 10px;border:1px solid #c5d0d7;border-radius:7px;background:#e8eef2;color:#263746;font:600 .82em/1.2 Arial,sans-serif;text-transform:none;}
 #dailyWeatherConfigPanel .daily-weather-items{display:flex;flex-direction:column;gap:4px;margin:5px 0 10px;}
 #dailyWeatherConfigPanel .daily-weather-item{display:flex;align-items:center;gap:8px;padding:5px 7px;border-bottom:1px solid #e2e8ec;font-size:.86em;}
 #dailyWeatherConfigPanel .daily-weather-item span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
 #dailyWeatherConfigPanel .daily-weather-item button{flex:0 0 auto;margin:0;padding:3px 8px;border:1px solid #d4dce1;border-radius:6px;background:#fff;color:#46545d;font-size:.78em;}
-#dailyWeatherConfigPanel .daily-weather-toggle{
-  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;
-}
-#dailyWeatherConfigPanel .daily-weather-toggle span{
-  display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;
-}
-#dailyWeatherConfigPanel .daily-weather-toggle input{
-  appearance:auto!important;-webkit-appearance:checkbox!important;display:inline-block!important;
-  position:static!important;float:none!important;width:16px!important;height:16px!important;min-width:16px!important;
-  margin:0!important;vertical-align:middle!important;accent-color:#5b6b75!important;
-}
+/* Toggle meteo con la stessa pillola-checkbox usata in Attività ricorrenti. */
+#dailyWeatherConfigPanel .daily-weather-toggle{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;width:auto!important;gap:6px!important;}
+#dailyWeatherConfigPanel .daily-weather-toggle input[type="checkbox"]{display:none!important;}
+#dailyWeatherConfigPanel .daily-weather-toggle .recurring-owner-choice-mark{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:15px;height:15px;min-width:15px;border:1px solid #697780;border-radius:3px;background:#fff;color:#29495b;font-size:11px;font-weight:bold;}
+#dailyWeatherConfigPanel .daily-weather-toggle:has(input:checked){border-color:#29495b!important;background:#29495b!important;color:#fff!important;}
+#dailyWeatherConfigPanel .daily-weather-toggle:has(input:checked) .recurring-owner-choice-mark{border-color:#fff;background:#fff;color:#29495b;}
+#dailyWeatherConfigPanel .daily-weather-toggle input:checked + .recurring-owner-choice-mark:before{content:"✓";}
 #dailyWeatherConfigPanel .recurring-config-section{margin:8px 0!important;}
 
 
@@ -7157,11 +7131,11 @@ function openAgendaInstanceConfig(box){
   wrap.appendChild(mode);
   var account=mk("div","small","Verifica collegamento Google…");wrap.appendChild(account);
   var calendarSelect=mk("div","agenda-calendar-checkboxes","");calendarSelect.style.display="flex";calendarSelect.style.flexWrap="wrap";calendarSelect.style.gap="6px";calendarSelect.style.marginTop="10px";wrap.appendChild(calendarSelect);
-  var connect=mk("button","","COLLEGA ACCOUNT GOOGLE");connect.type="button";wrap.appendChild(connect);
+  var connect=mk("button","","Collega account Google");connect.type="button";wrap.appendChild(connect);
   var status=mk("div","small","Seleziona uno o più calendari. Nessuna selezione significa tutti quelli disponibili.");wrap.appendChild(status);
   var footer=mk("div","route-config-footer","");
-  var save=mk("button","route-config-save","SALVA");save.type="button";save.disabled=true;
-  var close=mk("button","route-config-back","CHIUDI");close.type="button";close.onclick=function(){setHidden(panel,true);};
+  var save=mk("button","route-config-save","Salva");save.type="button";save.disabled=true;
+  var close=mk("button","route-config-back","Chiudi");close.type="button";close.onclick=function(){setHidden(panel,true);};
   footer.appendChild(save);footer.appendChild(close);wrap.appendChild(footer);panel.appendChild(wrap);
   var accountScope=mode.value==="instance"?"instance":"family";
   function loadAccount(){
