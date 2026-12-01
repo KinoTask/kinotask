@@ -8916,15 +8916,18 @@ function renderDailyWeatherOptions(id, choices, selected){
 function openDailyWeatherConfig(){
   var panel = $("dailyWeatherConfigPanel");
   if(!panel) return;
+  if(!panel.hidden){ closeDailyWeatherConfig(); return; }
   var settings = readDailyWeatherSettings();
   $("dailyWeatherModeToggle").checked = settings.enabled;
   renderDailyWeatherOptions("dailyWeatherRainOptions",dailyWeatherDefault.rain,settings.rain);
   renderDailyWeatherOptions("dailyWeatherSunOptions",dailyWeatherDefault.sun,settings.sun);
   setText($("dailyWeatherStatus"),"");
   panel.hidden = false;
+  var button=$("dailyWeatherConfigButton"); if(button) button.setAttribute("aria-expanded","true");
 }
 function closeDailyWeatherConfig(){
   var panel = $("dailyWeatherConfigPanel"); if(panel) panel.hidden = true;
+  var button=$("dailyWeatherConfigButton"); if(button) button.setAttribute("aria-expanded","false");
 }
 function saveDailyWeatherConfig(){
   var settings = {
