@@ -115,62 +115,27 @@ h3 {
   padding-right:22px!important;
 }
 .dashboard-box[data-renderer-key="sharedTasks"] .section-heading .sync-label{
-  flex:0 1 auto!important;
-  min-width:0!important;
-  margin:0 4px 0 auto!important;
+  flex:0 1 auto!important;min-width:0!important;margin:0 58px 0 auto!important;
 }
+/* Stesso ingranaggio delle Attività ricorrenti, fra sync e refresh. */
 .dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button{
-  display:inline-flex!important;
-  position:relative!important;
-  top:-1px!important;
-  left:-4px!important;
-  right:auto!important;
-  flex:0 0 30px!important;
-  align-items:center!important;
-  justify-content:center!important;
-  width:30px!important;
-  height:30px!important;
-  min-width:30px!important;
-  margin:0 0 0 0!important;
-  padding:0!important;
-  box-sizing:border-box!important;
-  border:1px solid #c9bea6!important;
-  border-radius:12px!important;
-  background:#f2f0e6!important;
-  color:#111!important;
-  font-family:Arial,sans-serif!important;
-  font-size:12px!important;
-  line-height:1!important;
-  text-align:center!important;
-  cursor:pointer!important;
+  display:inline-flex!important;position:absolute!important;top:-1px!important;right:28px!important;left:auto!important;
+  flex:0 0 30px!important;align-items:center!important;justify-content:center!important;
+  width:30px!important;height:30px!important;min-width:30px!important;margin:0!important;padding:0!important;
+  box-sizing:border-box!important;border:1px solid #c9bea6!important;border-radius:12px!important;
+  background:#f2f0e6!important;color:#111!important;font-family:Arial,sans-serif!important;
+  font-size:12px!important;line-height:1!important;text-align:center!important;cursor:pointer!important;
 }
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button span{
-  display:block!important;
-  width:100%!important;
-  font-size:0!important;
-  line-height:1!important;
-}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button span{font-size:0!important;}
 .dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:before{
-  content:""!important;
-  position:absolute!important;
-  left:50%!important;
-  top:50%!important;
-  width:4px!important;
-  height:4px!important;
-  margin:-4px 0 0 -4px!important;
-  border:2px solid #111!important;
-  border-radius:50%!important;
+  content:""!important;position:absolute!important;left:50%!important;top:50%!important;
+  width:4px!important;height:4px!important;margin:-4px 0 0 -4px!important;
+  border:2px solid #111!important;border-radius:50%!important;
 }
 .dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:after{
-  content:""!important;
-  position:absolute!important;
-  left:50%!important;
-  top:50%!important;
-  width:2px!important;
-  height:2px!important;
-  margin:-7px 0 0 -1px!important;
-  background:#111!important;
-  box-shadow:0 12px 0 #111,6px 6px 0 #111,-6px 6px 0 #111!important;
+  content:""!important;position:absolute!important;left:50%!important;top:50%!important;
+  width:2px!important;height:2px!important;margin:-7px 0 0 -1px!important;
+  background:#111!important;box-shadow:0 12px 0 #111,6px 6px 0 #111,-6px 6px 0 #111!important;
 }
 
 
@@ -1049,17 +1014,25 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   color:#46545d!important;font-family:inherit!important;font-size:.9em!important;font-weight:600!important;
   line-height:1.2!important;text-transform:none!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important;cursor:pointer;
 }
-#dailyWeatherConfigPanel #dailyWeatherSave{background:#e8eef2!important;border-color:#9eafb9!important;color:#111!important;}
 #dailyWeatherConfigPanel .recurring-config-actions button:hover,#dailyWeatherConfigPanel .recurring-config-header-actions button:hover{background:#eaf0f3!important;border-color:#aebdc6!important;}
-#dailyWeatherConfigPanel #dailyWeatherSave:hover{background:#dce6ec!important;border-color:#899eaa!important;}
 #dailyWeatherConfigPanel .daily-weather-entry{display:flex;align-items:center;gap:7px;margin:5px 0;}
 #dailyWeatherConfigPanel .daily-weather-entry input{box-sizing:border-box;flex:1 1 auto;min-width:0;width:0;height:36px;padding:7px 9px;border:1px solid #c5d0d7;border-radius:6px;background:#fff;font:inherit;}
-#dailyWeatherConfigPanel .daily-weather-entry button{flex:0 0 auto;min-height:36px;margin:0;padding:7px 10px;border:1px solid #c5d0d7;border-radius:7px;background:#e8eef2;color:#263746;font:600 .82em/1.2 Arial,sans-serif;text-transform:uppercase;}
+#dailyWeatherConfigPanel .daily-weather-entry button{flex:0 0 auto;min-height:36px;margin:0;padding:7px 10px;border:1px solid #c5d0d7;border-radius:7px;background:#e8eef2;color:#263746;font:600 .82em/1.2 Arial,sans-serif;text-transform:none;}
 #dailyWeatherConfigPanel .daily-weather-items{display:flex;flex-direction:column;gap:4px;margin:5px 0 10px;}
 #dailyWeatherConfigPanel .daily-weather-item{display:flex;align-items:center;gap:8px;padding:5px 7px;border-bottom:1px solid #e2e8ec;font-size:.86em;}
 #dailyWeatherConfigPanel .daily-weather-item span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
 #dailyWeatherConfigPanel .daily-weather-item button{flex:0 0 auto;margin:0;padding:3px 8px;border:1px solid #d4dce1;border-radius:6px;background:#fff;color:#46545d;font-size:.78em;}
-#dailyWeatherConfigPanel .daily-weather-toggle input{width:16px;height:16px;margin:0 5px 0 0;vertical-align:middle;}
+#dailyWeatherConfigPanel .daily-weather-toggle{
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;
+}
+#dailyWeatherConfigPanel .daily-weather-toggle span{
+  display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;
+}
+#dailyWeatherConfigPanel .daily-weather-toggle input{
+  appearance:auto!important;-webkit-appearance:checkbox!important;display:inline-block!important;
+  position:static!important;float:none!important;width:16px!important;height:16px!important;min-width:16px!important;
+  margin:0!important;vertical-align:middle!important;accent-color:#5b6b75!important;
+}
 #dailyWeatherConfigPanel .recurring-config-section{margin:8px 0!important;}
 
 
