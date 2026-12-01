@@ -5934,6 +5934,9 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   font-weight:700;
 }
 
+/* Daily Task meteo: pulsante configurazione coerente con le altre rotelle. */
+.dashboard-box[data-renderer-key="sharedTasks"] #dailyWeatherConfigButton{position:absolute!important;top:-5px!important;right:0!important;left:auto!important;width:24px!important;height:24px!important;min-width:24px!important;margin:0!important;padding:0!important;border:1px solid #783B4A!important;border-radius:4px!important;background:#783B4A!important;color:#fff!important;font-size:14px!important;line-height:1!important;}
+.daily-weather-config-panel .daily-weather-text{display:block;width:100%;box-sizing:border-box;min-height:64px;margin:6px 0 10px;padding:8px;border:1px solid #c5d0d7;border-radius:6px;background:#fff;font:inherit;font-size:.86em;}
 /* Configurazione meteo dei Daily Task: riusa la grafica dei menu percorsi/ricorrenze. */
 .daily-weather-config-panel{margin:10px 0 4px;padding:12px;border:2px solid #9aaab5;border-radius:9px;background:#fbfcfd;box-shadow:0 2px 6px rgba(28,48,62,.07);}
 .daily-weather-config-panel[hidden]{display:none!important;}
@@ -8877,8 +8880,8 @@ var wData = null, wErr = false, sunData = null, sunDate = "";
 var dailyWeatherBusy = false, dailyWeatherLastCheck = 0;
 var dailyWeatherDefault = {
   enabled:false,
-  rain:["Ombrello","Stivaletti","Impermeabile"],
-  sun:["Cappello"]
+  rain:[],
+  sun:[]
 };
 function dailyWeatherStorageKey(){
   var family = "";
@@ -8888,12 +8891,12 @@ function dailyWeatherStorageKey(){
 function readDailyWeatherSettings(){
   try{
     var raw = localStorage.getItem(dailyWeatherStorageKey());
-    if(!raw) return {enabled:false,rain:dailyWeatherDefault.rain.slice(),sun:dailyWeatherDefault.sun.slice()};
+    if(!raw) return {enabled:false,rain:[],sun:[]};
     var saved = JSON.parse(raw);
     return {
       enabled: saved.enabled === true,
-      rain: Array.isArray(saved.rain) ? saved.rain : dailyWeatherDefault.rain.slice(),
-      sun: Array.isArray(saved.sun) ? saved.sun : dailyWeatherDefault.sun.slice()
+      rain: Array.isArray(saved.rain) ? saved.rain : [],
+      sun: Array.isArray(saved.sun) ? saved.sun : []
     };
   }catch(e){ return {enabled:false,rain:dailyWeatherDefault.rain.slice(),sun:dailyWeatherDefault.sun.slice()}; }
 }
@@ -8901,26 +8904,15 @@ function writeDailyWeatherSettings(settings){
   try{ localStorage.setItem(dailyWeatherStorageKey(), JSON.stringify(settings)); return true; }
   catch(e){ return false; }
 }
-function renderDailyWeatherOptions(id, choices, selected){
-  var host = $(id); if(!host) return;
-  clear(host);
-  for(var i=0;i<choices.length;i++){
-    var label = mk("label","route-config-day","");
-    var input = document.createElement("input");
-    input.type = "checkbox"; input.value = choices[i];
-    input.checked = selected.indexOf(choices[i]) !== -1;
-    label.appendChild(input); label.appendChild(document.createTextNode(choices[i]));
-    host.appendChild(label);
-  }
-}
+function dailyWeatherLines(id){ return String($(id).value || "").split(/\r?\n/).map(function(x){return x.trim();}).filter(function(x){return !!x;}); }
 function openDailyWeatherConfig(){
   var panel = $("dailyWeatherConfigPanel");
   if(!panel) return;
   if(!panel.hidden){ closeDailyWeatherConfig(); return; }
   var settings = readDailyWeatherSettings();
   $("dailyWeatherModeToggle").checked = settings.enabled;
-  renderDailyWeatherOptions("dailyWeatherRainOptions",dailyWeatherDefault.rain,settings.rain);
-  renderDailyWeatherOptions("dailyWeatherSunOptions",dailyWeatherDefault.sun,settings.sun);
+  $("dailyWeatherRainOptions").value = settings.rain.join("\n");
+  $("dailyWeatherSunOptions").value = settings.sun.join("\n");
   setText($("dailyWeatherStatus"),"");
   panel.hidden = false;
   var button=$("dailyWeatherConfigButton"); if(button) button.setAttribute("aria-expanded","true");
@@ -8932,8 +8924,8 @@ function closeDailyWeatherConfig(){
 function saveDailyWeatherConfig(){
   var settings = {
     enabled: !!$("dailyWeatherModeToggle").checked,
-    rain: Array.prototype.slice.call($("dailyWeatherRainOptions").querySelectorAll("input:checked")).map(function(x){return x.value;}),
-    sun: Array.prototype.slice.call($("dailyWeatherSunOptions").querySelectorAll("input:checked")).map(function(x){return x.value;})
+    rain: dailyWeatherLines("dailyWeatherRainOptions"),
+    sun: dailyWeatherLines("dailyWeatherSunOptions")
   };
   if(!writeDailyWeatherSettings(settings)){
     setText($("dailyWeatherStatus"),"Impossibile salvare la configurazione su questo dispositivo.");
