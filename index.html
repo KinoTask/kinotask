@@ -108,13 +108,21 @@ h3 {
 .dashboard-box[data-renderer-key="recurringTasks"] .section-heading .box-refresh{right:28px!important;}
 
 /* Daily Task: stesso ingranaggio delle Attività ricorrenti, fra sync e refresh. */
+/* Ingranaggio meteo: stesso pulsante reale delle Attività ricorrenti.
+   Rimane nel flusso della testata, subito dopo sync time. */
 .dashboard-box[data-renderer-key="sharedTasks"] .section-heading{align-items:center!important;padding-right:52px!important;}
 .dashboard-box[data-renderer-key="sharedTasks"] .section-heading .sync-label{flex:0 1 auto!important;min-width:0!important;margin:0 4px 0 auto!important;}
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button{display:inline-flex!important;position:relative!important;top:-1px!important;left:-4px!important;flex:0 0 30px!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;min-width:30px!important;margin:0 4px 0 0!important;padding:0!important;box-sizing:border-box!important;border:1px solid #c9bea6!important;border-radius:12px!important;background:#f2f0e6!important;color:#111!important;font-family:Arial,sans-serif!important;font-size:12px!important;line-height:1!important;text-align:center!important;cursor:pointer!important;}
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button span{display:block!important;width:100%!important;font-size:0!important;line-height:1!important;}
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:before,.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:after{content:""!important;position:absolute!important;left:50%!important;top:50%!important;}
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:before{width:4px!important;height:4px!important;margin:-4px 0 0 -4px!important;border:2px solid #111!important;border-radius:50%!important;}
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:after{width:2px!important;height:2px!important;margin:-7px 0 0 -1px!important;background:#111!important;box-shadow:0 12px 0 #111,6px 6px 0 #111,-6px 6px 0 #111!important;}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button{
+  display:inline-flex!important;position:relative!important;top:-1px!important;left:-4px!important;
+  flex:0 0 30px!important;align-items:center!important;justify-content:center!important;
+  width:30px!important;height:30px!important;min-width:30px!important;margin:0 4px 0 0!important;padding:0!important;
+  box-sizing:border-box!important;border:1px solid #c9bea6!important;border-radius:12px!important;
+  background:#f2f0e6!important;color:#111!important;font-family:Arial,sans-serif!important;
+  font-size:12px!important;line-height:1!important;text-align:center!important;cursor:pointer!important;
+}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button span{
+  display:block!important;width:100%!important;font-size:10px!important;line-height:1!important;text-align:center!important;transform:none!important;
+}
 
 
 .section-heading-title {
@@ -992,14 +1000,19 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   color:#46545d!important;font-family:inherit!important;font-size:.9em!important;font-weight:600!important;
   line-height:1.2!important;text-transform:capitalize!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important;cursor:pointer;
 }
-#dailyWeatherConfigPanel .recurring-config-actions button:hover,#dailyWeatherConfigPanel .recurring-config-header-actions button:hover{background:#eaf0f3!important;border-color:#aebdc6!important;}
+#dailyWeatherConfigPanel #dailyWeatherSave{background:#e8eef2!important;border-color:#9eafb9!important;color:#111!important;}\n#dailyWeatherConfigPanel #dailyWeatherSave:hover{background:#dce6ec!important;border-color:#899eaa!important;}\n#dailyWeatherConfigPanel .recurring-config-actions button:hover,#dailyWeatherConfigPanel .recurring-config-header-actions button:hover{background:#eaf0f3!important;border-color:#aebdc6!important;}
 #dailyWeatherConfigPanel .daily-weather-entry{display:flex;align-items:center;gap:7px;margin:5px 0;}\n#dailyWeatherConfigPanel .daily-weather-intro{margin-bottom:12px!important;}
 #dailyWeatherConfigPanel .daily-weather-entry input{box-sizing:border-box;flex:1 1 auto;min-width:0;width:0;height:36px;padding:7px 9px;border:1px solid #c5d0d7;border-radius:6px;background:#fff;font:inherit;}
 #dailyWeatherConfigPanel .daily-weather-entry button{flex:0 0 auto;min-height:36px;margin:0;padding:7px 10px;border:1px solid #c5d0d7;border-radius:7px;background:#e8eef2;color:#263746;font:600 .82em/1.2 Arial,sans-serif;text-transform:none;}
-#dailyWeatherConfigPanel .daily-weather-items{display:flex;flex-direction:column;gap:4px;margin:5px 0 10px;}
-#dailyWeatherConfigPanel .daily-weather-item{display:flex;align-items:center;gap:8px;padding:5px 7px;border-bottom:1px solid #e2e8ec;font-size:.86em;}
+#dailyWeatherConfigPanel .daily-weather-items{display:flex;flex-direction:column;gap:6px;margin:7px 0 12px;}
+#dailyWeatherConfigPanel .daily-weather-item{display:flex;align-items:center;gap:8px;padding:9px 8px;border:1px solid #e2e8ec;border-radius:7px;background:#fff;font-size:1em;line-height:1.3;}
 #dailyWeatherConfigPanel .daily-weather-item span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
-#dailyWeatherConfigPanel .daily-weather-item button{flex:0 0 auto;margin:0;padding:3px 8px;border:1px solid #d4dce1;border-radius:6px;background:#fff;color:#46545d;font-size:.78em;}
+#dailyWeatherConfigPanel .daily-weather-item button{flex:0 0 auto;min-height:32px;margin:0;padding:6px 10px;border:1px solid #c5d0d7;border-radius:7px;background:#fff;color:#46545d;font-size:.86em;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08);text-transform:capitalize;}
+#dailyWeatherConfigPanel .daily-weather-item .route-config-save{background:#e8eef2!important;border-color:#9eafb9!important;color:#111!important;}
+#dailyWeatherConfigPanel .daily-weather-item .daily-weather-assignment{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:.82em;}
+#dailyWeatherConfigPanel .daily-weather-item .daily-weather-assignment-menu{display:none;flex-basis:100%;padding:7px;border:1px solid #d5dee4;border-radius:6px;background:#f8fafb;}
+#dailyWeatherConfigPanel .daily-weather-item .daily-weather-assignment-menu.open{display:block;}
+#dailyWeatherConfigPanel .daily-weather-item .daily-weather-assignment-menu label{display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0;font-size:.9em;}
 /* Toggle meteo con la stessa pillola-checkbox usata in Attività ricorrenti. */
 #dailyWeatherConfigPanel .daily-weather-toggle{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;width:auto!important;gap:6px!important;}
 #dailyWeatherConfigPanel .daily-weather-toggle input[type="checkbox"]{display:none!important;}
@@ -8918,41 +8931,66 @@ function dailyWeatherStorageKey(){
   try{ family = String(localStorage.getItem("dashboardLoginFamily") || "").trim().toLowerCase(); }catch(e){}
   return "kinotask.dailyWeather.v1." + (family || "default");
 }
+function normalizeDailyWeatherItems(items){
+  return (Array.isArray(items)?items:[]).map(function(item){
+    if(typeof item==="string") return {text:item,assignees:[]};
+    if(!item||typeof item.text!=="string") return null;
+    return {text:item.text,assignees:Array.isArray(item.assignees)?item.assignees.map(String):[]};
+  }).filter(function(item){return item&&item.text.trim();});
+}
 function readDailyWeatherSettings(){
   try{
-    var raw = localStorage.getItem(dailyWeatherStorageKey());
-    if(!raw) return {enabled:false,rain:[],sun:[]};
-    var saved = JSON.parse(raw);
-    return {
-      enabled: saved.enabled === true,
-      rain: Array.isArray(saved.rain) ? saved.rain : [],
-      sun: Array.isArray(saved.sun) ? saved.sun : []
-    };
-  }catch(e){ return {enabled:false,rain:[],sun:[]}; }
+    var raw=localStorage.getItem(dailyWeatherStorageKey());
+    if(!raw)return {enabled:false,rain:[],sun:[]};
+    var saved=JSON.parse(raw);
+    return {enabled:saved.enabled===true,rain:normalizeDailyWeatherItems(saved.rain),sun:normalizeDailyWeatherItems(saved.sun)};
+  }catch(e){return {enabled:false,rain:[],sun:[]};}
 }
 function writeDailyWeatherSettings(settings){
-  try{ localStorage.setItem(dailyWeatherStorageKey(), JSON.stringify(settings)); return true; }
-  catch(e){ return false; }
+  try{localStorage.setItem(dailyWeatherStorageKey(),JSON.stringify(settings));return true;}
+  catch(e){return false;}
 }
-var dailyWeatherDraft = {rain:[],sun:[]};
+var dailyWeatherDraft={rain:[],sun:[]};
+function dailyWeatherUserName(id){
+  for(var i=0;i<USERS.length;i++)if(String(USERS[i].id)===String(id))return USERS[i].name;
+  return "";
+}
 function renderDailyWeatherItems(type){
   var host=$("dailyWeather"+(type==="rain"?"Rain":"Sun")+"Items");
   if(!host)return;
   host.innerHTML="";
-  dailyWeatherDraft[type].forEach(function(value,index){
+  dailyWeatherDraft[type].forEach(function(item,index){
     var row=document.createElement("div");row.className="daily-weather-item";
-    var label=document.createElement("span");label.textContent=value;row.appendChild(label);
-    var remove=document.createElement("button");remove.type="button";remove.textContent="Rimuovi";
-    remove.onclick=function(){dailyWeatherDraft[type].splice(index,1);renderDailyWeatherItems(type);};
-    row.appendChild(remove);host.appendChild(row);
+    var content=document.createElement("div");content.className="daily-weather-item-content";content.style.flex="1 1 auto";content.style.minWidth="0";
+    var label=document.createElement("div");label.className="daily-weather-item-label";label.textContent=item.text;label.style.fontSize="1.08em";label.style.fontWeight="600";content.appendChild(label);
+    var assigned=document.createElement("div");assigned.className="small";assigned.textContent=item.assignees.length?"Assegnata a: "+item.assignees.map(dailyWeatherUserName).filter(Boolean).join(", "):"Non assegnata";content.appendChild(assigned);
+    var assignment=document.createElement("div");assignment.className="daily-weather-assignment";
+    var assignButton=document.createElement("button");assignButton.type="button";assignButton.textContent="Assegna";assignButton.onclick=function(){menu.classList.toggle("open");};assignment.appendChild(assignButton);
+    var menu=document.createElement("div");menu.className="daily-weather-assignment-menu";
+    var checks=[];
+    if(!USERS.length){menu.appendChild(mk("div","small","Elenco utenti non disponibile."));}
+    else USERS.forEach(function(user){
+      var option=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=user.id;check.checked=item.assignees.indexOf(String(user.id))!==-1;
+      option.appendChild(check);option.appendChild(document.createTextNode(user.name));menu.appendChild(option);checks.push(check);
+    });
+    var saveAssign=document.createElement("button");saveAssign.type="button";saveAssign.textContent="Salva";saveAssign.className="route-config-save";
+    saveAssign.onclick=function(){item.assignees=checks.filter(function(c){return c.checked;}).map(function(c){return String(c.value);});renderDailyWeatherItems(type);};
+    var cancelAssign=document.createElement("button");cancelAssign.type="button";cancelAssign.textContent="Annulla";cancelAssign.onclick=function(){menu.classList.remove("open");};
+    menu.appendChild(saveAssign);menu.appendChild(cancelAssign);assignment.appendChild(menu);content.appendChild(assignment);
+    row.appendChild(content);
+    var actions=document.createElement("div");actions.className="recurring-definition-actions";
+    var edit=document.createElement("button");edit.type="button";edit.className="route-config-save";edit.textContent="Modifica";
+    edit.onclick=function(){var next=prompt("Modifica attività",item.text);if(next===null)return;next=String(next).trim();if(!next)return;item.text=next;renderDailyWeatherItems(type);};
+    var del=document.createElement("button");del.type="button";del.className="route-config-back";del.textContent="Elimina";
+    del.onclick=function(){if(!confirm("Eliminare questa attività?"))return;dailyWeatherDraft[type].splice(index,1);renderDailyWeatherItems(type);};
+    actions.appendChild(edit);actions.appendChild(del);row.appendChild(actions);host.appendChild(row);
   });
 }
 function addDailyWeatherItem(type){
   var input=$("dailyWeather"+(type==="rain"?"Rain":"Sun")+"Input");
   if(!input)return;
-  var value=String(input.value||"").trim();
-  if(!value)return;
-  if(!dailyWeatherDraft[type].some(function(x){return x.toLocaleLowerCase()===value.toLocaleLowerCase();})) dailyWeatherDraft[type].push(value);
+  var value=String(input.value||"").trim();if(!value)return;
+  if(!dailyWeatherDraft[type].some(function(x){return x.text.toLocaleLowerCase()===value.toLocaleLowerCase();}))dailyWeatherDraft[type].push({text:value,assignees:[]});
   input.value="";renderDailyWeatherItems(type);input.focus();
 }
 function openDailyWeatherConfig(){
@@ -8989,8 +9027,8 @@ function closeDailyWeatherConfig(){
 function saveDailyWeatherConfig(){
   var settings = {
     enabled: !!$("dailyWeatherModeToggle").checked,
-    rain: dailyWeatherDraft.rain.slice(),
-    sun: dailyWeatherDraft.sun.slice()
+    rain: normalizeDailyWeatherItems(dailyWeatherDraft.rain),
+    sun: normalizeDailyWeatherItems(dailyWeatherDraft.sun)
   };
   if(!writeDailyWeatherSettings(settings)){
     setText($("dailyWeatherStatus"),"Impossibile salvare la configurazione su questo dispositivo.");
@@ -9028,18 +9066,18 @@ function syncDailyWeatherTasks(force){
       for(var n=0;n<names.length;n++){
         var present = false;
         for(var e=0;e<existing.length;e++){
-          if(String(existing[e].text || existing[e].title || "").trim().toLowerCase() === names[n].toLowerCase()){
+          if(String(existing[e].text || existing[e].title || "").trim().toLowerCase() === names[n].text.toLowerCase()){
             present = true; break;
           }
         }
-        if(!present) queue.push({date:date,text:names[n]});
+        if(!present) queue.push({date:date,text:names[n].text,assignees:names[n].assignees||[]});
       }
     }
     function next(){
       if(!queue.length){ dailyWeatherBusy = false; return; }
       if(taskBusy){ setTimeout(next,500); return; }
       var item = queue.shift();
-      if(!taskPost({action:"add",date:item.date,text:item.text},false,function(ok){
+      if(!taskPost({action:"add",date:item.date,text:item.text,assignees:item.assignees},false,function(ok){
         if(!ok){ dailyWeatherBusy = false; return; }
         next();
       })){
