@@ -8874,7 +8874,7 @@ var wData = null, wErr = false, sunData = null, sunDate = "";
 
 /* Daily Task meteo: le preferenze sono locali al dispositivo, mentre i suggerimenti
    vengono inseriti nella lista condivisa attraverso lo stesso endpoint dei task normali. */
-var dailyWeatherBusy = false;
+var dailyWeatherBusy = false, dailyWeatherLastCheck = 0;
 var dailyWeatherDefault = {
   enabled:false,
   rain:["Ombrello","Stivaletti","Impermeabile"],
@@ -8940,23 +8940,26 @@ function saveDailyWeatherConfig(){
     return;
   }
   setText($("dailyWeatherStatus"),"Configurazione salvata.");
-  if(settings.enabled) syncDailyWeatherTasks();
+  if(settings.enabled) syncDailyWeatherTasks(true);
 }
 function weatherCodeType(code){
   if(code === 0 || code === 1) return "sun";
   if((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (code >= 95 && code <= 99)) return "rain";
   return "";
 }
-function syncDailyWeatherTasks(){
+function syncDailyWeatherTasks(force){
   if(dailyWeatherBusy || !taskReady) return;
   var settings = readDailyWeatherSettings();
   if(!settings.enabled) return;
+  if(!force && Date.now() - dailyWeatherLastCheck < 15 * 60000) return;
   dailyWeatherBusy = true;
+  dailyWeatherLastCheck = Date.now();
   var url = "https://api.open-meteo.com/v1/forecast?latitude=" + CONFIG.lat +
     "&longitude=" + CONFIG.lon + "&daily=weather_code&forecast_days=2&timezone=Europe%2FRome";
   getJson([url],function(err,data){
     if(err || !data || !data.daily || !Array.isArray(data.daily.time) || !Array.isArray(data.daily.weather_code)){
       dailyWeatherBusy = false;
+      dailyWeatherLastCheck = 0;
       setText($("dailyWeatherStatus"),"Previsioni non disponibili: riproverò al prossimo aggiornamento.");
       return;
     }
