@@ -104,8 +104,32 @@ h3 {
 
 .section-heading .sync-label{display:inline-block!important;position:static!important;float:none!important;flex:0 1 auto!important;min-width:0!important;margin:0 26px 0 auto!important;padding:0!important;text-align:right!important;white-space:nowrap!important;line-height:1.2!important;font-size:.65em!important;color:#888!important;}
 .section-heading .box-refresh{display:block!important;position:absolute!important;top:-6px!important;right:0!important;left:auto!important;z-index:5!important;width:22px!important;min-width:22px!important;height:26px!important;margin:0!important;padding:0 2px!important;font-size:20px!important;line-height:1!important;background:transparent!important;border:0!important;color:#000!important;cursor:pointer!important;visibility:visible!important;opacity:1!important;}
-/* Nel box attività ricorrenti refresh e configurazione restano affiancati. */
-.dashboard-box[data-renderer-key="recurringTasks"] .section-heading .box-refresh{right:28px!important;}
+/* Nei box con configurazione, il refresh resta a destra e la rotella
+   di configurazione è nel flusso della testata, dopo il sync time. */
+.dashboard-box[data-renderer-key="recurringTasks"] .section-heading .box-refresh,
+.dashboard-box[data-renderer-key="sharedTasks"] .section-heading .box-refresh{right:28px!important;}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button{
+  display:inline-flex;position:relative;top:-1px;left:-4px;flex:0 0 30px;
+  align-items:center;justify-content:center;width:30px;height:30px;min-width:30px;
+  margin:0 4px 0 0;padding:0;box-sizing:border-box;border:1px solid #c9bea6;
+  border-radius:12px;background:#f2f0e6;color:#111;font-family:Arial,sans-serif;
+  font-size:12px;line-height:1;text-align:center;cursor:pointer;
+}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button span{font-size:0!important;}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:before{
+  content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-4px 0 0 -4px;
+  border:2px solid #111;border-radius:50%;
+}
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:after{
+  content:"";position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-7px 0 0 -1px;
+  background:#111;box-shadow:0 12px 0 #111,6px 6px 0 #111,-6px 6px 0 #111;
+}
+.dashboard-box[data-renderer-key="sharedTasks"] .section-heading{align-items:center;}
+body.k .dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button{
+  float:left;display:flex;width:30px;height:30px;min-width:30px;flex-basis:30px;
+  margin:0 4px 0 7px;padding:0!important;top:-1px;border:1px solid #c9bea6;
+  border-radius:12px;background:#f2f0e6;color:#111;
+}
 
 
 .section-heading-title {
@@ -977,6 +1001,19 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   opacity:.55;
   cursor:default;
 }
+#dailyWeatherConfigPanel .recurring-config-actions button{
+  box-sizing:border-box!important;min-height:38px!important;margin:0!important;padding:8px 10px!important;
+  border:1px solid #c5d0d7!important;border-radius:7px!important;background:#fff!important;
+  color:#46545d!important;font-family:inherit!important;font-size:.9em!important;font-weight:600!important;
+  line-height:1.2!important;text-transform:none!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important;cursor:pointer;
+}
+#dailyWeatherConfigPanel #dailyWeatherSave{background:#e8eef2!important;border-color:#9eafb9!important;color:#111!important;}
+#dailyWeatherConfigPanel .recurring-config-actions button:hover,#dailyWeatherConfigPanel .recurring-config-header-actions button:hover{background:#eaf0f3!important;border-color:#aebdc6!important;}
+#dailyWeatherConfigPanel #dailyWeatherSave:hover{background:#dce6ec!important;border-color:#899eaa!important;}
+#dailyWeatherConfigPanel .daily-weather-text{box-sizing:border-box;width:100%;max-width:100%;min-height:72px;padding:7px;border:1px solid #555;background:#fff;color:#111;font:inherit;resize:vertical;}
+#dailyWeatherConfigPanel .daily-weather-toggle input{width:16px;height:16px;margin:0 5px 0 0;vertical-align:middle;}
+#dailyWeatherConfigPanel .recurring-config-section{margin:8px 0!important;}
+
 
 .recurring-config-popup button:disabled {
   opacity:.55;
@@ -8909,19 +8946,33 @@ function writeDailyWeatherSettings(settings){
 function dailyWeatherLines(id){ return String($(id).value || "").split(/\r?\n/).map(function(x){return x.trim();}).filter(function(x){return !!x;}); }
 function openDailyWeatherConfig(){
   var panel = $("dailyWeatherConfigPanel");
-  if(!panel) return;
+  var button = $("dailyWeatherConfigButton");
+  if(!panel || !button) return;
   if(!panel.hidden){ closeDailyWeatherConfig(); return; }
+  if(panel.parentNode !== document.body) document.body.appendChild(panel);
+  panel.style.position="fixed";panel.style.zIndex="10050";panel.style.width="680px";
+  panel.style.maxWidth="calc(100vw - 16px)";panel.style.maxHeight="calc(100vh - 16px)";
+  panel.style.overflowY="auto";panel.style.boxSizing="border-box";panel.style.padding="10px";
+  panel.style.background="#fff";panel.style.border="1px solid #9aaab5";panel.style.borderRadius="9px";
+  panel.style.boxShadow="0 4px 18px rgba(0,0,0,.25)";panel.style.left="8px";panel.style.top="8px";
   var settings = readDailyWeatherSettings();
   $("dailyWeatherModeToggle").checked = settings.enabled;
   $("dailyWeatherRainOptions").value = settings.rain.join("\n");
   $("dailyWeatherSunOptions").value = settings.sun.join("\n");
   setText($("dailyWeatherStatus"),"");
-  panel.hidden = false;
-  var button=$("dailyWeatherConfigButton"); if(button) button.setAttribute("aria-expanded","true");
+  panel.hidden = false;button.setAttribute("aria-expanded","true");
+  var anchorRect=button.getBoundingClientRect();
+  positionCustomBoxPanel(panel,anchorRect,true);
+  bindCustomBoxPanelPosition(panel,anchorRect,true);
 }
 function closeDailyWeatherConfig(){
-  var panel = $("dailyWeatherConfigPanel"); if(panel) panel.hidden = true;
-  var button=$("dailyWeatherConfigButton"); if(button) button.setAttribute("aria-expanded","false");
+  var panel=$("dailyWeatherConfigPanel");if(panel)setHidden(panel,true);
+  var button=$("dailyWeatherConfigButton");if(button)button.setAttribute("aria-expanded","false");
+  if(panel && panel._customBoxPositionHandler){
+    window.removeEventListener("resize",panel._customBoxPositionHandler);
+    window.removeEventListener("scroll",panel._customBoxPositionHandler,true);
+    panel._customBoxPositionHandler=null;
+  }
 }
 function saveDailyWeatherConfig(){
   var settings = {
@@ -8991,7 +9042,7 @@ function bindDailyWeatherConfig(){
   var button=$("dailyWeatherConfigButton");
   if(button && !button.__weatherBound){
     button.__weatherBound=true;
-    button.onclick=openDailyWeatherConfig;
+    button.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}openDailyWeatherConfig();};
   }
   var save=$("dailyWeatherSave");
   if(save && !save.__weatherBound){save.__weatherBound=true;save.onclick=saveDailyWeatherConfig;}
