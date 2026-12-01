@@ -108,26 +108,27 @@ h3 {
    di configurazione è nel flusso della testata, dopo il sync time. */
 .dashboard-box[data-renderer-key="recurringTasks"] .section-heading .box-refresh,
 .dashboard-box[data-renderer-key="sharedTasks"] .section-heading .box-refresh{right:28px!important;}
+/* Daily Task: stessa identica rotella delle Attività ricorrenti.
+   L'ordine della testata è titolo, sync time, configurazione, refresh. */
 .dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button{
-  display:inline-flex;position:relative;top:-1px;left:-4px;flex:0 0 30px;
+  display:inline-flex;position:relative;top:-1px;left:0;flex:0 0 30px;
   align-items:center;justify-content:center;width:30px;height:30px;min-width:30px;
-  margin:0 4px 0 0;padding:0;box-sizing:border-box;border:1px solid #c9bea6;
+  margin:0;padding:0;box-sizing:border-box;border:1px solid #c9bea6;
   border-radius:12px;background:#f2f0e6;color:#111;font-family:Arial,sans-serif;
   font-size:12px;line-height:1;text-align:center;cursor:pointer;
 }
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button span{font-size:0!important;}
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:before{
-  content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-4px 0 0 -4px;
-  border:2px solid #111;border-radius:50%;
+.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button span{
+  display:block;width:100%;font-size:10px;line-height:1;text-align:center;transform:none;
 }
-.dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button:after{
-  content:"";position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-7px 0 0 -1px;
-  background:#111;box-shadow:0 12px 0 #111,6px 6px 0 #111,-6px 6px 0 #111;
+.dashboard-box[data-renderer-key="sharedTasks"] .section-heading{
+  align-items:center;padding-right:50px;
 }
-.dashboard-box[data-renderer-key="sharedTasks"] .section-heading{align-items:center;}
+.dashboard-box[data-renderer-key="sharedTasks"] .section-heading .sync-label{
+  margin:0 4px 0 auto!important;flex:0 1 auto!important;
+}
 body.k .dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button{
   float:left;display:flex;width:30px;height:30px;min-width:30px;flex-basis:30px;
-  margin:0 4px 0 7px;padding:0!important;top:-1px;border:1px solid #c9bea6;
+  margin:0;padding:0!important;top:-1px;border:1px solid #c9bea6;
   border-radius:12px;background:#f2f0e6;color:#111;
 }
 
@@ -5971,10 +5972,6 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   font-weight:700;
 }
 
-/* Daily Task meteo: pulsante configurazione coerente con le altre rotelle. */
-.dashboard-box[data-renderer-key="sharedTasks"] #dailyWeatherConfigButton{display:inline-flex!important;position:static!important;float:none!important;order:2!important;flex:0 0 24px!important;width:24px!important;min-width:24px!important;max-width:24px!important;height:24px!important;margin:0 0 0 11px!important;padding:0!important;border:1px solid #783B4A!important;border-radius:4px!important;background:#783B4A!important;color:#fff!important;font-size:14px!important;line-height:1!important;align-items:center!important;justify-content:center!important;}
-.dashboard-box[data-renderer-key="sharedTasks"] .section-heading h2{order:1!important;}
-.dashboard-box[data-renderer-key="sharedTasks"] .section-heading .sync-label{order:3!important;margin-left:auto!important;}
 .daily-weather-config-panel .daily-weather-text{display:block;width:100%;box-sizing:border-box;min-height:64px;margin:6px 0 10px;padding:8px;border:1px solid #c5d0d7;border-radius:6px;background:#fff;font:inherit;font-size:.86em;}
 /* Configurazione meteo dei Daily Task: riusa la grafica dei menu percorsi/ricorrenze. */
 .daily-weather-config-panel{margin:10px 0 4px;padding:12px;border:2px solid #9aaab5;border-radius:9px;background:#fbfcfd;box-shadow:0 2px 6px rgba(28,48,62,.07);}
