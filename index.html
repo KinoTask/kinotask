@@ -8898,7 +8898,7 @@ function readDailyWeatherSettings(){
       rain: Array.isArray(saved.rain) ? saved.rain : [],
       sun: Array.isArray(saved.sun) ? saved.sun : []
     };
-  }catch(e){ return {enabled:false,rain:dailyWeatherDefault.rain.slice(),sun:dailyWeatherDefault.sun.slice()}; }
+  }catch(e){ return {enabled:false,rain:[],sun:[]}; }
 }
 function writeDailyWeatherSettings(settings){
   try{ localStorage.setItem(dailyWeatherStorageKey(), JSON.stringify(settings)); return true; }
