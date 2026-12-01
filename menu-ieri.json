@@ -1,33 +1,33 @@
 {
   "available": true,
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "site": "U003128",
-  "generated_at": "2026-12-01T00:01:03.123985+01:00",
+  "generated_at": "2026-12-02T00:01:03.305636+01:00",
   "plates": [
     {
-      "position": "4132",
-      "dishCode": "P101310",
-      "name": "Pasta di farro biologica alla Portofino"
+      "position": "4232",
+      "dishCode": "P100209",
+      "name": "Pasta biologica olio e parmigiano"
     },
     {
-      "position": "4133",
-      "dishCode": "P01057",
-      "name": "Formaggio (crescenza biologica)"
+      "position": "4233",
+      "dishCode": "P101049",
+      "name": "Purè contadino"
     },
     {
-      "position": "4136",
-      "dishCode": "P101206",
-      "name": "Mix di verdure al forno"
+      "position": "4236",
+      "dishCode": "P10434",
+      "name": "Cavolfiori gratinati"
     },
     {
-      "position": "4138",
-      "dishCode": "P00553",
-      "name": "Budino al cacao equosolidale"
+      "position": "4237",
+      "dishCode": "P00001",
+      "name": "Frutta fresca di stagione"
     },
     {
-      "position": "4139",
-      "dishCode": "P01889",
-      "name": "Pane tipo 0"
+      "position": "4239",
+      "dishCode": "P01891",
+      "name": "Pane ai cereali "
     }
   ]
 }
