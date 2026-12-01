@@ -5933,6 +5933,16 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   font-size:.9em;
   font-weight:700;
 }
+
+/* Configurazione meteo dei Daily Task: riusa la grafica dei menu percorsi/ricorrenze. */
+.daily-weather-config-panel{margin:10px 0 4px;padding:12px;border:2px solid #9aaab5;border-radius:9px;background:#fbfcfd;box-shadow:0 2px 6px rgba(28,48,62,.07);}
+.daily-weather-config-panel[hidden]{display:none!important;}
+.daily-weather-config-panel .route-config-panel-title{margin:0 0 10px;font-weight:800;text-transform:uppercase;}
+.daily-weather-toggle{display:flex;align-items:center;gap:8px;font-size:.86em;font-weight:700;margin:8px 0;}
+.daily-weather-toggle input{width:17px;height:17px;margin:0;}
+.daily-weather-options{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;}
+.daily-weather-config-panel .route-config-footer button{font:inherit;font-size:.78em;font-weight:700;text-transform:uppercase;}
+.daily-weather-config-panel .small{margin:6px 0;color:#53636e;}
 </style>
 </head>
 <body>
@@ -8113,11 +8123,13 @@ function loadTasks(silent){
     taskSyncError = false;
     taskSyncedAt = new Date();
     renderTasks();
+    bindDailyWeatherConfig();
+    syncDailyWeatherTasks();
     if(!silent){ setText($("taskStatus"), ""); }
   });
 }
 
-function taskPost(data, personal){
+function taskPost(data, personal, onDone){
   if(!taskReady || taskBusy){ return false; }
 
   var st = $(personal ? "personalGlobalTaskStatus" : "taskStatus");
@@ -8132,6 +8144,7 @@ function taskPost(data, personal){
       taskSyncError = true;
       renderTasks();
       setText(st, "Salvataggio non riuscito: " + (err || "errore"));
+      if(typeof onDone === "function") onDone(false);
       return;
     }
 
@@ -8140,6 +8153,7 @@ function taskPost(data, personal){
     taskSyncError = false;
     renderTasks();
     setText(st, "");
+    if(typeof onDone === "function") onDone(true);
   });
   return true;
 }
@@ -8857,6 +8871,133 @@ function taskRowEl(index, item, personal){
    11. METEO (Open-Meteo) E ORE DI LUCE
    ================================================== */
 var wData = null, wErr = false, sunData = null, sunDate = "";
+
+/* Daily Task meteo: le preferenze sono locali al dispositivo, mentre i suggerimenti
+   vengono inseriti nella lista condivisa attraverso lo stesso endpoint dei task normali. */
+var dailyWeatherBusy = false;
+var dailyWeatherDefault = {
+  enabled:false,
+  rain:["Ombrello","Stivaletti","Impermeabile"],
+  sun:["Cappello"]
+};
+function dailyWeatherStorageKey(){
+  var family = "";
+  try{ family = String(localStorage.getItem("dashboardLoginFamily") || "").trim().toLowerCase(); }catch(e){}
+  return "kinotask.dailyWeather.v1." + (family || "default");
+}
+function readDailyWeatherSettings(){
+  try{
+    var raw = localStorage.getItem(dailyWeatherStorageKey());
+    if(!raw) return {enabled:false,rain:dailyWeatherDefault.rain.slice(),sun:dailyWeatherDefault.sun.slice()};
+    var saved = JSON.parse(raw);
+    return {
+      enabled: saved.enabled === true,
+      rain: Array.isArray(saved.rain) ? saved.rain : dailyWeatherDefault.rain.slice(),
+      sun: Array.isArray(saved.sun) ? saved.sun : dailyWeatherDefault.sun.slice()
+    };
+  }catch(e){ return {enabled:false,rain:dailyWeatherDefault.rain.slice(),sun:dailyWeatherDefault.sun.slice()}; }
+}
+function writeDailyWeatherSettings(settings){
+  try{ localStorage.setItem(dailyWeatherStorageKey(), JSON.stringify(settings)); return true; }
+  catch(e){ return false; }
+}
+function renderDailyWeatherOptions(id, choices, selected){
+  var host = $(id); if(!host) return;
+  clear(host);
+  for(var i=0;i<choices.length;i++){
+    var label = mk("label","route-config-day","");
+    var input = document.createElement("input");
+    input.type = "checkbox"; input.value = choices[i];
+    input.checked = selected.indexOf(choices[i]) !== -1;
+    label.appendChild(input); label.appendChild(document.createTextNode(choices[i]));
+    host.appendChild(label);
+  }
+}
+function openDailyWeatherConfig(){
+  var panel = $("dailyWeatherConfigPanel");
+  if(!panel) return;
+  var settings = readDailyWeatherSettings();
+  $("dailyWeatherModeToggle").checked = settings.enabled;
+  renderDailyWeatherOptions("dailyWeatherRainOptions",dailyWeatherDefault.rain,settings.rain);
+  renderDailyWeatherOptions("dailyWeatherSunOptions",dailyWeatherDefault.sun,settings.sun);
+  setText($("dailyWeatherStatus"),"");
+  panel.hidden = false;
+}
+function closeDailyWeatherConfig(){
+  var panel = $("dailyWeatherConfigPanel"); if(panel) panel.hidden = true;
+}
+function saveDailyWeatherConfig(){
+  var settings = {
+    enabled: !!$("dailyWeatherModeToggle").checked,
+    rain: Array.prototype.slice.call($("dailyWeatherRainOptions").querySelectorAll("input:checked")).map(function(x){return x.value;}),
+    sun: Array.prototype.slice.call($("dailyWeatherSunOptions").querySelectorAll("input:checked")).map(function(x){return x.value;})
+  };
+  if(!writeDailyWeatherSettings(settings)){
+    setText($("dailyWeatherStatus"),"Impossibile salvare la configurazione su questo dispositivo.");
+    return;
+  }
+  setText($("dailyWeatherStatus"),"Configurazione salvata.");
+  if(settings.enabled) syncDailyWeatherTasks();
+}
+function weatherCodeType(code){
+  if(code === 0 || code === 1) return "sun";
+  if((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (code >= 95 && code <= 99)) return "rain";
+  return "";
+}
+function syncDailyWeatherTasks(){
+  if(dailyWeatherBusy || !taskReady) return;
+  var settings = readDailyWeatherSettings();
+  if(!settings.enabled) return;
+  dailyWeatherBusy = true;
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + CONFIG.lat +
+    "&longitude=" + CONFIG.lon + "&daily=weather_code&forecast_days=2&timezone=Europe%2FRome";
+  getJson([url],function(err,data){
+    if(err || !data || !data.daily || !Array.isArray(data.daily.time) || !Array.isArray(data.daily.weather_code)){
+      dailyWeatherBusy = false;
+      setText($("dailyWeatherStatus"),"Previsioni non disponibili: riproverò al prossimo aggiornamento.");
+      return;
+    }
+    var queue = [];
+    for(var day=0;day<data.daily.time.length;day++){
+      var date = data.daily.time[day], type = weatherCodeType(Number(data.daily.weather_code[day]));
+      var names = type === "rain" ? settings.rain : (type === "sun" ? settings.sun : []);
+      var existing = taskDays[date] || [];
+      for(var n=0;n<names.length;n++){
+        var present = false;
+        for(var e=0;e<existing.length;e++){
+          if(String(existing[e].text || existing[e].title || "").trim().toLowerCase() === names[n].toLowerCase()){
+            present = true; break;
+          }
+        }
+        if(!present) queue.push({date:date,text:names[n]});
+      }
+    }
+    function next(){
+      if(!queue.length){ dailyWeatherBusy = false; return; }
+      if(taskBusy){ setTimeout(next,500); return; }
+      var item = queue.shift();
+      if(!taskPost({action:"add",date:item.date,text:item.text},false,function(ok){
+        if(!ok){ dailyWeatherBusy = false; return; }
+        next();
+      })){
+        queue.unshift(item);
+        setTimeout(next,500);
+      }
+    }
+    next();
+  },true);
+}
+function bindDailyWeatherConfig(){
+  var button=$("dailyWeatherConfigButton");
+  if(button && !button.__weatherBound){
+    button.__weatherBound=true;
+    button.onclick=openDailyWeatherConfig;
+  }
+  var save=$("dailyWeatherSave");
+  if(save && !save.__weatherBound){save.__weatherBound=true;save.onclick=saveDailyWeatherConfig;}
+  var close=$("dailyWeatherClose");
+  if(close && !close.__weatherBound){close.__weatherBound=true;close.onclick=closeDailyWeatherConfig;}
+}
 
 function loadWeather(){
   var u = "https://api.open-meteo.com/v1/forecast?latitude=" + CONFIG.lat + "&longitude=" + CONFIG.lon +
@@ -16542,6 +16683,7 @@ function startDashboard(preferredView){
 	  }
 	};
 
+	bindDailyWeatherConfig();
 	initBoxRefresh();
 
 	safe(loadAgenda, "loadAgenda");
