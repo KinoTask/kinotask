@@ -996,10 +996,6 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
 #dailyWeatherConfigPanel .daily-weather-item .route-config-save{background:#e8eef2!important;border-color:#9eafb9!important;color:#111!important;}
 #dailyWeatherConfigPanel .daily-weather-item .daily-weather-assignment{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:.82em;}
 #dailyWeatherConfigPanel .daily-weather-item .recurring-definition-actions{display:flex;flex:0 0 auto;gap:4px;align-items:center;}
-#dailyWeatherConfigPanel .daily-weather-item .recurring-definition-actions button{box-sizing:border-box;min-height:38px;margin:0;padding:8px 10px;border:1px solid #c5d0d7;border-radius:7px;background:#fff;color:#46545d;font-family:inherit;font-size:.9em;font-weight:600;line-height:1.2;box-shadow:0 1px 2px rgba(0,0,0,.08);text-transform:capitalize;}
-#dailyWeatherConfigPanel .daily-weather-item .recurring-definition-actions .route-config-save{background:#e8eef2;border-color:#9eafb9;color:#111;}
-#dailyWeatherConfigPanel .daily-weather-item .recurring-definition-actions button:hover{background:#eaf0f3;border-color:#aebdc6;}
-#dailyWeatherConfigPanel .daily-weather-item .recurring-definition-actions .route-config-save:hover{background:#dce6ec;border-color:#899eaa;}
 #dailyWeatherConfigPanel .daily-weather-item .daily-weather-assignment-menu{display:none;flex-basis:100%;padding:7px;border:1px solid #d5dee4;border-radius:6px;background:#f8fafb;}
 #dailyWeatherConfigPanel .daily-weather-item .daily-weather-assignment-menu.open{display:block;}
 #dailyWeatherConfigPanel .daily-weather-item .daily-weather-assignment-menu label{display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0;font-size:.9em;}
@@ -1210,6 +1206,7 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
 /* Pulsanti ricorrenti uniformati ai pulsanti della configurazione agenda:
    secondari bianchi e Salva attività con il fondo grigio-azzurro. */
 #recurringConfigOverlay .recurring-config-header-actions button,
+#dailyWeatherConfigPanel .recurring-config-header-actions button,
 #recurringConfigOverlay .recurring-config-actions button,
 #recurringConfigOverlay .recurring-permission-row button {
   box-sizing:border-box!important;
@@ -1234,6 +1231,7 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   color:#111!important;
 }
 #recurringConfigOverlay .recurring-config-header-actions button:hover,
+#dailyWeatherConfigPanel .recurring-config-header-actions button:hover,
 #recurringConfigOverlay .recurring-config-actions button:hover,
 #recurringConfigOverlay .recurring-definition-actions button:hover,
 #recurringConfigOverlay .recurring-permission-row button:hover {
@@ -9005,28 +9003,28 @@ function renderDailyWeatherItems(type){
     var content=document.createElement("div");content.className="daily-weather-item-content";content.style.flex="1 1 auto";content.style.minWidth="0";
     var label=document.createElement("div");label.className="daily-weather-item-label";label.textContent=item.text;label.style.fontSize="1.08em";label.style.fontWeight="600";content.appendChild(label);
     var assigned=document.createElement("div");assigned.className="small";assigned.textContent=item.assignees.length?"Assegnata a: "+item.assignees.map(dailyWeatherUserName).filter(Boolean).join(", "):"Non assegnata";content.appendChild(assigned);
-    var assignment=document.createElement("div");assignment.className="daily-weather-assignment";
-    var assignButton=document.createElement("button");assignButton.type="button";assignButton.textContent="Assegna";assignButton.onclick=function(){menu.classList.toggle("open");};assignment.appendChild(assignButton);
-    var menu=document.createElement("div");menu.className="daily-weather-assignment-menu";
+    row.appendChild(content);
+    var actions=mk("div","recurring-config-header-actions recurring-definition-actions");
+    var assignButton=mk("button","","Assegna");assignButton.type="button";
+    var edit=mk("button","","Modifica");edit.type="button";
+    edit.onclick=function(){var next=prompt("Modifica attività",item.text);if(next===null)return;next=String(next).trim();if(!next)return;item.text=next;renderDailyWeatherItems(type);};
+    var del=mk("button","","Elimina");del.type="button";
+    del.onclick=function(){if(!confirm("Eliminare questa attività?"))return;dailyWeatherDraft[type].splice(index,1);renderDailyWeatherItems(type);};
+    var menu=mk("div","daily-weather-assignment-menu");
     var choices=mk("div","recurring-owner-options");
     renderRecurringOwnerChoices(choices,item.assignees,function(){});
     menu.appendChild(choices);
-    var actions=mk("div","recurring-config-actions");
+    var assignActions=mk("div","recurring-config-actions");
     var saveAssign=mk("button","route-config-save","Salva");saveAssign.type="button";
     saveAssign.onclick=function(){
       item.assignees=Array.prototype.slice.call(choices.querySelectorAll('input[type="checkbox"]:checked')).map(function(check){return String(check.value);});
       renderDailyWeatherItems(type);
     };
     var cancelAssign=mk("button","route-config-back","Annulla");cancelAssign.type="button";cancelAssign.onclick=function(){menu.classList.remove("open");};
-    actions.appendChild(saveAssign);actions.appendChild(cancelAssign);menu.appendChild(actions);
-    assignment.appendChild(menu);content.appendChild(assignment);
-    row.appendChild(content);
-    var actions=mk("div","recurring-definition-actions");
-    var edit=mk("button","route-config-save","Modifica");edit.type="button";
-    edit.onclick=function(){var next=prompt("Modifica attività",item.text);if(next===null)return;next=String(next).trim();if(!next)return;item.text=next;renderDailyWeatherItems(type);};
-    var del=mk("button","route-config-back","Elimina");del.type="button";
-    del.onclick=function(){if(!confirm("Eliminare questa attività?"))return;dailyWeatherDraft[type].splice(index,1);renderDailyWeatherItems(type);};
-    actions.appendChild(edit);actions.appendChild(del);row.appendChild(actions);host.appendChild(row);
+    assignActions.appendChild(saveAssign);assignActions.appendChild(cancelAssign);menu.appendChild(assignActions);
+    assignButton.onclick=function(){menu.classList.toggle("open");};
+    actions.appendChild(assignButton);actions.appendChild(edit);actions.appendChild(del);
+    row.appendChild(actions);row.appendChild(menu);host.appendChild(row);
   });
 }
 function addDailyWeatherItem(type){
