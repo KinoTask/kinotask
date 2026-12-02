@@ -1264,12 +1264,14 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   border-color:#c9bea6!important;
 }
 .recurring-definition {
-  display:flex;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
   gap:8px;
   padding:7px 0;
   border-bottom:1px solid #ccc;
 }
+.recurring-definition-assign-menu-wrap{grid-column:1 / -1;}
 .recurring-definition-main {
   flex:1 1 auto;
   min-width:0;
@@ -5802,7 +5804,7 @@ body:has(#loginPage:not([hidden])) #dashboardToolbar {
 .recurring-definition-assign-menu-wrap .recurring-owner-options{gap:5px 6px;padding:0 0 8px;}
 .recurring-definition-assign-menu-wrap .recurring-config-actions{display:flex;gap:8px;}
 .recurring-definition-assign-menu-wrap .recurring-config-actions button{flex:1 1 0;margin:0;}
-.recurring-definition{flex-wrap:wrap;}
+
 </style>
 
 <style>#dashboardToolbar #dashboardReorderButton{background:#edf4ff;border:1px solid #9bbce5;color:#174a7e;white-space:nowrap;}#dashboardToolbar #dashboardReorderButton[hidden]{display:none!important;}.dashboard-layout-row{width:100%;box-sizing:border-box;}.dashboard-layout-row>.col{margin:0!important;}@media(max-width:800px){#dashboardToolbar #dashboardReorderButton{padding:5px 6px;font-size:11px;}}</style>
