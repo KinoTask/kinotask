@@ -1207,13 +1207,6 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   flex:1 1 0;
   margin:0;
 }
-.recurring-definition-actions button {
-  margin:0;
-  padding:7px 12px;
-  font-size:.9em;
-  font-weight:600;
-  white-space:nowrap;
-}
 /* Pulsanti ricorrenti uniformati ai pulsanti della configurazione agenda:
    secondari bianchi e Salva attività con il fondo grigio-azzurro. */
 #recurringConfigOverlay .recurring-config-header-actions button,
@@ -6000,30 +5993,6 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 .daily-weather-config-panel .small{margin:6px 0;color:#53636e;}
 </style>
 
-<style>
-/* Unico stile condiviso per i pulsanti di azione nelle configurazioni. */
-button.kt-config-button{
-  box-sizing:border-box;
-  min-height:38px;
-  margin:0;
-  padding:8px 10px;
-  border:1px solid #c5d0d7;
-  border-radius:7px;
-  background:#fff;
-  color:#46545d;
-  font-family:inherit;
-  font-size:.9em;
-  font-weight:600;
-  line-height:1.2;
-  text-transform:none;
-  box-shadow:0 1px 2px rgba(0,0,0,.08);
-  cursor:pointer;
-}
-button.kt-config-button:hover{
-  background:#eaf0f3;
-  border-color:#aebdc6;
-}
-</style>
 </head>
 <body>
 <div class="wrap">
@@ -8595,10 +8564,10 @@ function renderRecurringDefinitions() {
       if (item.subtasks && item.subtasks.length) detail += " · " + item.subtasks.length + " sottoattività";
       main.appendChild(mk("div", "small", detail));
       row.appendChild(main);
-      var actions = mk("div", "recurring-definition-actions");
-      var assign = mk("button", "kt-config-button", "Assegna");
+      var actions = mk("div", "recurring-config-header-actions recurring-definition-actions");
+      var assign = mk("button", "", "Assegna");
       assign.type = "button";
-      var edit = mk("button", "kt-config-button", "Modifica");
+      var edit = mk("button", "", "Modifica");
       edit.type = "button";
       edit.onclick = function() { editRecurringDefinition(item.id); };
       var assignMenu = mk("div", "recurring-definition-assign-menu");
@@ -8637,7 +8606,7 @@ function renderRecurringDefinitions() {
         });
       };
       assignActions.appendChild(assignSave);assignActions.appendChild(assignCancel);assignMenu.appendChild(assignActions);
-      var del = mk("button", "kt-config-button", "Elimina");
+      var del = mk("button", "", "Elimina");
       del.type = "button";
       del.onclick = function() {
         if (!confirm("Eliminare questa attività ricorrente?")) return;
