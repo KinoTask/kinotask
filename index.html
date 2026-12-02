@@ -1207,8 +1207,6 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   flex:1 1 0;
   margin:0;
 }
-.recurring-definition-actions .recurring-assign-heading{margin:0;padding:7px 8px;border:0;background:transparent;color:#000;font-size:.76em;font-weight:800;letter-spacing:.05em;text-transform:uppercase;box-shadow:none;cursor:pointer;}
-.recurring-definition-actions .recurring-assign-heading:hover{background:#f2f5f7;color:#000;}
 .recurring-definition-actions button {
   margin:0;
   padding:7px 12px;
@@ -1220,7 +1218,6 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
    secondari bianchi e Salva attività con il fondo grigio-azzurro. */
 #recurringConfigOverlay .recurring-config-header-actions button,
 #recurringConfigOverlay .recurring-config-actions button,
-#recurringConfigOverlay .recurring-definition-actions button,
 #recurringConfigOverlay .recurring-permission-row button {
   box-sizing:border-box!important;
   min-height:38px!important;
@@ -6002,10 +5999,28 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 </style>
 
 <style>
-/* Assegna nella lista attività: replica il titolo ATTIVITÀ CONFIGURATE,
-   prevalendo sulle regole generiche dei pulsanti dell'overlay. */
-#recurringConfigOverlay .recurring-definition-actions button.recurring-assign-heading{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;margin:0!important;padding:0 7px 0 0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#000!important;box-shadow:none!important;font-family:inherit!important;font-size:.76em!important;font-weight:800!important;letter-spacing:.05em!important;line-height:1.3!important;text-transform:uppercase!important;}
-#recurringConfigOverlay .recurring-definition-actions button.recurring-assign-heading:hover{background:transparent!important;border:0!important;color:#000!important;text-decoration:underline;}
+/* Unico stile condiviso per i pulsanti di azione nelle configurazioni. */
+button.kt-config-button{
+  box-sizing:border-box;
+  min-height:38px;
+  margin:0;
+  padding:8px 10px;
+  border:1px solid #c5d0d7;
+  border-radius:7px;
+  background:#fff;
+  color:#46545d;
+  font-family:inherit;
+  font-size:.9em;
+  font-weight:600;
+  line-height:1.2;
+  text-transform:none;
+  box-shadow:0 1px 2px rgba(0,0,0,.08);
+  cursor:pointer;
+}
+button.kt-config-button:hover{
+  background:#eaf0f3;
+  border-color:#aebdc6;
+}
 </style>
 </head>
 <body>
@@ -8579,11 +8594,11 @@ function renderRecurringDefinitions() {
       main.appendChild(mk("div", "small", detail));
       row.appendChild(main);
       var actions = mk("div", "recurring-definition-actions");
-      var edit = mk("button", "route-config-save", "Modifica");
+      var assign = mk("button", "kt-config-button", "Assegna");
+      assign.type = "button";
+      var edit = mk("button", "kt-config-button", "Modifica");
       edit.type = "button";
       edit.onclick = function() { editRecurringDefinition(item.id); };
-      var assign = mk("button", "recurring-assign-heading", "Assegna");
-      assign.type = "button";
       var assignMenu = mk("div", "recurring-definition-assign-menu");
       var ownerChoices = mk("div", "recurring-owner-options");
       renderRecurringOwnerChoices(ownerChoices, item.owners || [], function(){});
@@ -8620,7 +8635,7 @@ function renderRecurringDefinitions() {
         });
       };
       assignActions.appendChild(assignSave);assignActions.appendChild(assignCancel);assignMenu.appendChild(assignActions);
-      var del = mk("button", "route-config-back", "Elimina");
+      var del = mk("button", "kt-config-button", "Elimina");
       del.type = "button";
       del.onclick = function() {
         if (!confirm("Eliminare questa attività ricorrente?")) return;
