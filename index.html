@@ -1207,6 +1207,8 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   flex:1 1 0;
   margin:0;
 }
+.recurring-definition-actions .recurring-assign-heading{margin:0;padding:7px 8px;border:0;background:transparent;color:#000;font-size:.76em;font-weight:800;letter-spacing:.05em;text-transform:uppercase;box-shadow:none;cursor:pointer;}
+.recurring-definition-actions .recurring-assign-heading:hover{background:#f2f5f7;color:#000;}
 .recurring-definition-actions button {
   margin:0;
   padding:7px 12px;
@@ -8573,7 +8575,7 @@ function renderRecurringDefinitions() {
       var edit = mk("button", "route-config-save", "Modifica");
       edit.type = "button";
       edit.onclick = function() { editRecurringDefinition(item.id); };
-      var assign = mk("button", "route-config-back", "Assegna");
+      var assign = mk("button", "recurring-assign-heading", "Assegna");
       assign.type = "button";
       var assignMenu = mk("div", "recurring-definition-assign-menu");
       var ownerChoices = mk("div", "recurring-owner-options");
