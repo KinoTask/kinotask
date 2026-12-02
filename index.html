@@ -5791,6 +5791,19 @@ body:has(#loginPage:not([hidden])) #dashboardToolbar {
 .dashboard-box[data-renderer-key="sharedTasks"] .section-heading .box-refresh{right:28px!important;}
 .dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button{position:absolute!important;top:-5px!important;right:0!important;left:auto!important;width:24px!important;height:24px!important;min-width:24px!important;flex:0 0 24px!important;margin:0!important;padding:0!important;border:1px solid #783B4A!important;border-radius:4px!important;background:#783B4A!important;color:#fff!important;font-size:14px!important;line-height:1!important;}
 .dashboard-box[data-renderer-key="sharedTasks"] .recurring-config-button span{font-size:14px!important;}
+
+/* Assegnazioni meteo: riuso le stesse pillole-checkbox delle attività ricorrenti. */
+#dailyWeatherConfigPanel .daily-weather-assignment-menu{display:none;flex-basis:100%;padding:8px;border:1px solid #d5dee4;border-radius:6px;background:#f8fafb;}
+#dailyWeatherConfigPanel .daily-weather-assignment-menu.open{display:block;}
+#dailyWeatherConfigPanel .daily-weather-assignment-menu .recurring-owner-options{gap:5px 6px;padding:0 0 8px;}
+#dailyWeatherConfigPanel .daily-weather-assignment-menu .recurring-config-actions{display:flex;gap:8px;}
+#dailyWeatherConfigPanel .daily-weather-assignment-menu .recurring-config-actions button{flex:1 1 0;margin:0;}
+.recurring-definition-assign-menu-wrap{display:none;flex:1 1 100%;min-width:0;padding:8px;border:1px solid #d5dee4;border-radius:6px;background:#f8fafb;}
+.recurring-definition-assign-menu-wrap.open{display:block;}
+.recurring-definition-assign-menu-wrap .recurring-owner-options{gap:5px 6px;padding:0 0 8px;}
+.recurring-definition-assign-menu-wrap .recurring-config-actions{display:flex;gap:8px;}
+.recurring-definition-assign-menu-wrap .recurring-config-actions button{flex:1 1 0;margin:0;}
+.recurring-definition{flex-wrap:wrap;}
 </style>
 
 <style>#dashboardToolbar #dashboardReorderButton{background:#edf4ff;border:1px solid #9bbce5;color:#174a7e;white-space:nowrap;}#dashboardToolbar #dashboardReorderButton[hidden]{display:none!important;}.dashboard-layout-row{width:100%;box-sizing:border-box;}.dashboard-layout-row>.col{margin:0!important;}@media(max-width:800px){#dashboardToolbar #dashboardReorderButton{padding:5px 6px;font-size:11px;}}</style>
@@ -8560,6 +8573,44 @@ function renderRecurringDefinitions() {
       var edit = mk("button", "route-config-save", "Modifica");
       edit.type = "button";
       edit.onclick = function() { editRecurringDefinition(item.id); };
+      var assign = mk("button", "route-config-back", "Assegna");
+      assign.type = "button";
+      var assignMenu = mk("div", "recurring-definition-assign-menu");
+      var ownerChoices = mk("div", "recurring-owner-options");
+      renderRecurringOwnerChoices(ownerChoices, item.owners || [], function(){});
+      assignMenu.appendChild(ownerChoices);
+      var assignActions = mk("div", "recurring-config-actions");
+      var assignSave = mk("button", "route-config-save", "Salva");
+      assignSave.type = "button";
+      var assignCancel = mk("button", "route-config-back", "Annulla");
+      assignCancel.type = "button";
+      assign.onclick = function(){ assignMenu.classList.toggle("open"); };
+      assignCancel.onclick = function(){ assignMenu.classList.remove("open"); };
+      assignSave.onclick = function(){
+        var owners = Array.prototype.slice.call(ownerChoices.querySelectorAll('input[type="checkbox"]:checked')).map(function(check){return String(check.value);});
+        assignSave.disabled = true;
+        recurringConfigBusy = true;
+        setText($("recurringConfigStatus"), "Salvataggio assegnazioni...");
+        api("POST", "?list=recurring-tasks&date=" + encodeURIComponent(recurringDateKey(recurringSel)), {
+          action:"update", task_id:item.id, text:item.text, recurrence_type:item.recurrence_type,
+          time:item.time || null, all_day:!!item.all_day, weekday:item.weekday,
+          day_of_month:item.day_of_month, month_of_year:item.month_of_year,
+          owners:owners, subtasks:item.subtasks || []
+        }, function(err,result){
+          recurringConfigBusy = false;
+          assignSave.disabled = false;
+          if(err || !result || !result.definitions || !result.days){
+            setText($("recurringConfigStatus"), "Assegnazione non salvata: " + (err || "risposta non valida"));
+            return;
+          }
+          recurringDefinitions = result.definitions;
+          recurringTasksDays = result.days;
+          renderRecurringDefinitions();
+          renderRecurringTasks();
+          setText($("recurringConfigStatus"), "Assegnazioni salvate.");
+        });
+      };
+      assignActions.appendChild(assignSave);assignActions.appendChild(assignCancel);assignMenu.appendChild(assignActions);
       var del = mk("button", "route-config-back", "Elimina");
       del.type = "button";
       del.onclick = function() {
@@ -8582,14 +8633,14 @@ function renderRecurringDefinitions() {
           setText($("recurringConfigStatus"), "");
         });
       };
-      actions.appendChild(edit);
-      actions.appendChild(del);
+      actions.appendChild(assign);actions.appendChild(edit);actions.appendChild(del);
       row.appendChild(actions);
+      assignMenu.classList.add("recurring-definition-assign-menu-wrap");
+      row.appendChild(assignMenu);
       list.appendChild(row);
     })(recurringDefinitions[i]);
   }
 }
-
 function renderRecurringPermissions(users) {
   var panel = $("recurringPermissionsPanel");
   clear(panel);
@@ -8962,21 +9013,23 @@ function renderDailyWeatherItems(type){
     var assignment=document.createElement("div");assignment.className="daily-weather-assignment";
     var assignButton=document.createElement("button");assignButton.type="button";assignButton.textContent="Assegna";assignButton.onclick=function(){menu.classList.toggle("open");};assignment.appendChild(assignButton);
     var menu=document.createElement("div");menu.className="daily-weather-assignment-menu";
-    var checks=[];
-    if(!USERS.length){menu.appendChild(mk("div","small","Elenco utenti non disponibile."));}
-    else USERS.forEach(function(user){
-      var option=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.value=user.id;check.checked=item.assignees.indexOf(String(user.id))!==-1;
-      option.appendChild(check);option.appendChild(document.createTextNode(user.name));menu.appendChild(option);checks.push(check);
-    });
-    var saveAssign=document.createElement("button");saveAssign.type="button";saveAssign.textContent="Salva";saveAssign.className="route-config-save";
-    saveAssign.onclick=function(){item.assignees=checks.filter(function(c){return c.checked;}).map(function(c){return String(c.value);});renderDailyWeatherItems(type);};
-    var cancelAssign=document.createElement("button");cancelAssign.type="button";cancelAssign.textContent="Annulla";cancelAssign.onclick=function(){menu.classList.remove("open");};
-    menu.appendChild(saveAssign);menu.appendChild(cancelAssign);assignment.appendChild(menu);content.appendChild(assignment);
+    var choices=mk("div","recurring-owner-options");
+    renderRecurringOwnerChoices(choices,item.assignees,function(){});
+    menu.appendChild(choices);
+    var actions=mk("div","recurring-config-actions");
+    var saveAssign=mk("button","route-config-save","Salva");saveAssign.type="button";
+    saveAssign.onclick=function(){
+      item.assignees=Array.prototype.slice.call(choices.querySelectorAll('input[type="checkbox"]:checked')).map(function(check){return String(check.value);});
+      renderDailyWeatherItems(type);
+    };
+    var cancelAssign=mk("button","route-config-back","Annulla");cancelAssign.type="button";cancelAssign.onclick=function(){menu.classList.remove("open");};
+    actions.appendChild(saveAssign);actions.appendChild(cancelAssign);menu.appendChild(actions);
+    assignment.appendChild(menu);content.appendChild(assignment);
     row.appendChild(content);
-    var actions=document.createElement("div");actions.className="recurring-definition-actions";
-    var edit=document.createElement("button");edit.type="button";edit.className="route-config-save";edit.textContent="Modifica";
+    var actions=mk("div","recurring-definition-actions");
+    var edit=mk("button","route-config-save","Modifica");edit.type="button";
     edit.onclick=function(){var next=prompt("Modifica attività",item.text);if(next===null)return;next=String(next).trim();if(!next)return;item.text=next;renderDailyWeatherItems(type);};
-    var del=document.createElement("button");del.type="button";del.className="route-config-back";del.textContent="Elimina";
+    var del=mk("button","route-config-back","Elimina");del.type="button";
     del.onclick=function(){if(!confirm("Eliminare questa attività?"))return;dailyWeatherDraft[type].splice(index,1);renderDailyWeatherItems(type);};
     actions.appendChild(edit);actions.appendChild(del);row.appendChild(actions);host.appendChild(row);
   });
