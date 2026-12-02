@@ -1,140 +1,8 @@
 {
-  "generated_at": "2026-12-02T00:01:03.305636+01:00",
+  "generated_at": "2026-12-03T00:01:03.563306+01:00",
   "site": "U003128",
   "siteType": "02",
   "menus": {
-    "2026-12-01": {
-      "P100209": {
-        "dishCode": "P100209",
-        "name": "Pasta biologica olio e parmigiano",
-        "alternative": 40,
-        "label": "Ricetta Infanzia",
-        "photo": "band",
-        "ingredients": [
-          {
-            "name": "PASTA BIOLOGICA",
-            "quantity": "50",
-            "unit": "Gr"
-          },
-          {
-            "name": "OLIO DI OLIVA EXTRAVERGINE",
-            "quantity": "5",
-            "unit": "Gr"
-          },
-          {
-            "name": "PARMIGIANO REGGIANO",
-            "quantity": "3",
-            "unit": "Gr"
-          },
-          {
-            "name": "SALE IODATO",
-            "quantity": "0,2",
-            "unit": "Gr"
-          }
-        ]
-      },
-      "P101049": {
-        "dishCode": "P101049",
-        "name": "Purè contadino",
-        "alternative": 40,
-        "label": "Ricetta Infanzia",
-        "photo": "band",
-        "ingredients": [
-          {
-            "name": "CECI",
-            "quantity": "42,6",
-            "unit": "Gr"
-          },
-          {
-            "name": "LENTICCHIE",
-            "quantity": "15",
-            "unit": "Gr"
-          },
-          {
-            "name": "PATATE",
-            "quantity": "15",
-            "unit": "Gr"
-          },
-          {
-            "name": "OLIO DI OLIVA EXTRAVERGINE",
-            "quantity": "4,5",
-            "unit": "Gr"
-          },
-          {
-            "name": "CIPOLLE",
-            "quantity": "3",
-            "unit": "Gr"
-          },
-          {
-            "name": "SALE IODATO",
-            "quantity": "0,2",
-            "unit": "Gr"
-          }
-        ]
-      },
-      "P10434": {
-        "dishCode": "P10434",
-        "name": "Cavolfiori gratinati",
-        "alternative": 40,
-        "label": "Ricetta Infanzia",
-        "photo": "band",
-        "ingredients": [
-          {
-            "name": "CAVOLFIORI",
-            "quantity": "70",
-            "unit": "Gr"
-          },
-          {
-            "name": "SALE IODATO",
-            "quantity": "0,2",
-            "unit": "Gr"
-          },
-          {
-            "name": "OLIO DI OLIVA EXTRAVERGINE",
-            "quantity": "3,5",
-            "unit": "Gr"
-          },
-          {
-            "name": "PARMIGIANO REGGIANO",
-            "quantity": "2,6",
-            "unit": "Gr"
-          },
-          {
-            "name": "BURRO",
-            "quantity": "1,8",
-            "unit": "Gr"
-          }
-        ]
-      },
-      "P00001": {
-        "dishCode": "P00001",
-        "name": "Frutta fresca di stagione",
-        "alternative": 40,
-        "label": "Ricetta Infanzia",
-        "photo": "band",
-        "ingredients": [
-          {
-            "name": "MELE",
-            "quantity": "150",
-            "unit": "Gr"
-          }
-        ]
-      },
-      "P01891": {
-        "dishCode": "P01891",
-        "name": "Pane ai cereali ",
-        "alternative": 40,
-        "label": "Ricetta Infanzia",
-        "photo": "band",
-        "ingredients": [
-          {
-            "name": "PANE AI CEREALI",
-            "quantity": "30",
-            "unit": "Gr"
-          }
-        ]
-      }
-    },
     "2026-12-02": {
       "P283": {
         "dishCode": "P283",
@@ -387,6 +255,138 @@
         "ingredients": [
           {
             "name": "PANE DI FARINA INTEGRALE BIOLOGICA",
+            "quantity": "30",
+            "unit": "Gr"
+          }
+        ]
+      }
+    },
+    "2026-12-04": {
+      "P101311": {
+        "dishCode": "P101311",
+        "name": "Riso con ragù di cefalo",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "RISO",
+            "quantity": "50",
+            "unit": "Gr"
+          },
+          {
+            "name": "POLPA DI POMODORO",
+            "quantity": "33",
+            "unit": "Gr"
+          },
+          {
+            "name": "CEFALO",
+            "quantity": "15",
+            "unit": "Gr"
+          },
+          {
+            "name": "OLIO DI OLIVA EXTRAVERGINE",
+            "quantity": "3,6",
+            "unit": "Gr"
+          },
+          {
+            "name": "CAROTE",
+            "quantity": "3,3",
+            "unit": "Gr"
+          },
+          {
+            "name": "CIPOLLE",
+            "quantity": "2,8",
+            "unit": "Gr"
+          },
+          {
+            "name": "PREZZEMOLO",
+            "quantity": "1,3",
+            "unit": "Gr"
+          },
+          {
+            "name": "AGLIO",
+            "quantity": "0,3",
+            "unit": "Gr"
+          },
+          {
+            "name": "SALE IODATO",
+            "quantity": "0,2",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P100839": {
+        "dishCode": "P100839",
+        "name": "Pepite di merluzzo",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "PEPITE DI MERLUZZO",
+            "quantity": "84",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P100002": {
+        "dishCode": "P100002",
+        "name": "Zucchine trifolate",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "ZUCCHINE",
+            "quantity": "80",
+            "unit": "Gr"
+          },
+          {
+            "name": "OLIO DI OLIVA EXTRAVERGINE",
+            "quantity": "3",
+            "unit": "Gr"
+          },
+          {
+            "name": "PREZZEMOLO",
+            "quantity": "1,6",
+            "unit": "Gr"
+          },
+          {
+            "name": "SALE IODATO",
+            "quantity": "0,24",
+            "unit": "Gr"
+          },
+          {
+            "name": "AGLIO",
+            "quantity": "0,2",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P10085": {
+        "dishCode": "P10085",
+        "name": "Frutta fresca di stagione",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "PRUGNE",
+            "quantity": "151,3",
+            "unit": "Gr"
+          }
+        ]
+      },
+      "P01889": {
+        "dishCode": "P01889",
+        "name": "Pane tipo 0",
+        "alternative": 40,
+        "label": "Ricetta Infanzia",
+        "photo": "band",
+        "ingredients": [
+          {
+            "name": "PANE",
             "quantity": "30",
             "unit": "Gr"
           }
