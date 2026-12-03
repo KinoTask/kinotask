@@ -9439,7 +9439,7 @@ function renderRoutes(){
         if(err){ setText(tools,"Spostamenti: "+err); return; }
         if(status && status.connected){
           tools.appendChild(mk("span","google-calendar-account","Spostamenti collegati · "+(status.route_count||0)+" percorsi"));
-          var config=mk("button","recurring-config-button","⚙");config.type="button";config.title="Configura percorsi";config.setAttribute("aria-label","Configura percorsi");config.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}openRoutesConfig(config);};tools.appendChild(config);var refresh=mk("button","routes-refresh-button","↻ AGGIORNA ORA");refresh.type="button";refresh.onclick=function(){refresh.disabled=true;refresh.textContent="AGGIORNAMENTO…";routesRequest("POST","/refresh?user_id="+encodeURIComponent(userId),{},function(e){refresh.disabled=false;refresh.textContent="↻ AGGIORNA ORA";if(e){showErr("Aggiornamento percorsi: "+e);return;}loadRoutes(currentView);});};/* Configurazione disponibile dalla rotella nell’intestazione. */
+          var config=mk("button","google-calendar-manage","⚙");config.type="button";config.title="Configura percorsi";config.setAttribute("aria-label","Configura percorsi");config.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}openRoutesConfig(config);};tools.appendChild(config);var refresh=mk("button","routes-refresh-button","↻ AGGIORNA ORA");refresh.type="button";refresh.onclick=function(){refresh.disabled=true;refresh.textContent="AGGIORNAMENTO…";routesRequest("POST","/refresh?user_id="+encodeURIComponent(userId),{},function(e){refresh.disabled=false;refresh.textContent="↻ AGGIORNA ORA";if(e){showErr("Aggiornamento percorsi: "+e);return;}loadRoutes(currentView);});};/* Configurazione disponibile dalla rotella nell’intestazione. */
           modify.type="button";modify.onclick=function(){openRoutesConfig(modify);};
           var disconnect=mk("button","google-calendar-disconnect","SCOLLEGA");
           disconnect.type="button";
@@ -9453,7 +9453,7 @@ function renderRoutes(){
           };
           tools.appendChild(refresh);tools.appendChild(modify);tools.appendChild(disconnect);
         }else{
-          var config=mk("button","recurring-config-button","⚙");config.type="button";config.title="Configura percorsi";config.setAttribute("aria-label","Configura percorsi");config.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}openRoutesConfig(config);};tools.appendChild(config);
+          var config=mk("button","google-calendar-manage","⚙");config.type="button";config.title="Configura percorsi";config.setAttribute("aria-label","Configura percorsi");config.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}openRoutesConfig(config);};tools.appendChild(config);
           var connect=mk("button","google-calendar-connect","COLLEGA");
           connect.type="button";
           connect.onclick=function(){
