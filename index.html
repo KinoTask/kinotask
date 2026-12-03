@@ -7128,7 +7128,7 @@ function agendaConnect(scope,userId,instanceId,callback){
 }
 function openAgendaInstanceConfig(box){
    var existingPanel=$("dashboardAddBoxPanel");
-   if(existingPanel && !existingPanel.hidden && existingPanel._configAnchor===box){setHidden(existingPanel,true);existingPanel._configAnchor=null;return;}
+   if(existingPanel && !existingPanel.hidden){setHidden(existingPanel,true);existingPanel._configAnchor=null;return;}
   var id=agendaInstanceId(box),owner=agendaOwnerForCurrentView();
   if(!id){alert("Salva prima il layout per assegnare un identificativo a questa agenda.");return;}
   var panel=$("dashboardAddBoxPanel");
@@ -7316,7 +7316,7 @@ function renderGoogleCalendarTools(){
 function openSharedAgendaConfig(anchor){
   var panel=$("dashboardAddBoxPanel");
   if(!panel)return;
-   if(!panel.hidden && panel._configAnchor===anchor){setHidden(panel,true);panel._configAnchor=null;return;}
+   if(!panel.hidden){setHidden(panel,true);panel._configAnchor=null;return;}
    panel._configAnchor=anchor;
   if(panel.parentNode!==document.body)document.body.appendChild(panel);
   setHidden($("dashboardLayoutMenu"),true);
@@ -8693,7 +8693,7 @@ function openRecurringConfig(anchor) {
   if(!canManageRecurringTasks()) return;
   var panel = $("recurringConfigOverlay");
   if(!panel) return;
-   if(!panel.hidden && panel._configAnchor===anchor){closeRecurringConfig();return;}
+   if(!panel.hidden){closeRecurringConfig();panel._configAnchor=null;return;}
    panel._configAnchor=anchor;
   if(panel.parentNode !== document.body) document.body.appendChild(panel);
   panel.style.position = "fixed";
@@ -9284,7 +9284,7 @@ function loadRoutes(userId){
 
 function openRoutesConfig(anchor){
    var existingPanel=$("dashboardAddBoxPanel");
-   if(existingPanel && !existingPanel.hidden && existingPanel._configAnchor===anchor){setHidden(existingPanel,true);existingPanel._configAnchor=null;return;}
+   if(existingPanel && !existingPanel.hidden){setHidden(existingPanel,true);existingPanel._configAnchor=null;return;}
   var userId=routeUserIdForView(currentView);
   if(!userId){showErr("Non riesco a identificare l'utente della vista.");return;}
   var panel=$("dashboardAddBoxPanel");
