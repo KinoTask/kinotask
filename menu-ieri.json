@@ -1,33 +1,33 @@
 {
   "available": true,
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "site": "U003128",
-  "generated_at": "2026-12-03T00:01:03.563306+01:00",
+  "generated_at": "2026-12-04T00:01:04.057897+01:00",
   "plates": [
     {
-      "position": "4332",
-      "dishCode": "P283",
-      "name": "Polenta biologica"
+      "position": "4432",
+      "dishCode": "P00764",
+      "name": "Vellutata con zucca con crostini con farina integrale biologica"
     },
     {
-      "position": "4333",
-      "dishCode": "P01959",
-      "name": "Bocconcini di tacchino alla cacciatora"
+      "position": "4433",
+      "dishCode": "P100194",
+      "name": "Frittata"
     },
     {
-      "position": "4336",
-      "dishCode": "P01991",
-      "name": "Carote julienne"
+      "position": "4436",
+      "dishCode": "P01887",
+      "name": "Finocchi in insalata"
     },
     {
-      "position": "4337",
-      "dishCode": "P00005",
+      "position": "4437",
+      "dishCode": "P00959",
       "name": "Frutta fresca di stagione"
     },
     {
-      "position": "4339",
-      "dishCode": "P01889",
-      "name": "Pane tipo 0"
+      "position": "4439",
+      "dishCode": "P01890",
+      "name": "Pane di farina integrale biologica "
     }
   ]
 }
