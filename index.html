@@ -9450,14 +9450,13 @@ function renderRoutes(){
         var routeBox=box.closest?box.closest(".dashboard-box"):null;
         var routeHeading=routeBox&&routeBox.querySelector(".section-heading");
         if(status && status.connected){
-          var accountLabel=String(status.email||status.username||status.account||authUserName||userId||"utenza collegata");
-          var account=mk("span","google-calendar-account",accountLabel);
+          var account=mk("span","google-calendar-account","Google Maps");
           account.setAttribute("data-routes-account","");
-          var disconnect=mk("button","google-calendar-disconnect","SCOLLEGA");
+          var disconnect=mk("button","google-calendar-disconnect","DISATTIVA");
           disconnect.type="button";
           disconnect.onclick=function(ev){
             if(ev){ev.preventDefault();ev.stopPropagation();}
-            if(!window.confirm("Scollegare gli spostamenti da questo profilo? I percorsi saranno disattivati, non eliminati.")) return;
+            if(!window.confirm("Disattivare temporaneamente i percorsi per questo profilo? La configurazione non verrà eliminata.")) return;
             disconnect.disabled=true;
             routesRequest("POST","/disconnect?user_id="+encodeURIComponent(userId),{},function(e){
               if(e){disconnect.disabled=false;showErr(e);return;}
@@ -9472,7 +9471,7 @@ function renderRoutes(){
             else routeHeading.insertBefore(account,routeHeading.firstChild);
           }else tools.appendChild(account);
         }else{
-          var connect=mk("button","google-calendar-connect","COLLEGA");
+          var connect=mk("button","google-calendar-connect","ATTIVA");
           connect.type="button";
           connect.onclick=function(ev){
             if(ev){ev.preventDefault();ev.stopPropagation();}
