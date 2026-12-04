@@ -9351,7 +9351,7 @@ function openRoutesConfig(anchor){
       var disable=mk("button","route-config-remove",data.enabled===false?"Attiva":"Disattiva");disable.type="button";
       disable.onclick=function(){data.enabled=data.enabled===false;card.classList.toggle("is-disabled",data.enabled===false);disable.textContent=data.enabled===false?"Attiva":"Disattiva";save.disabled=false;};
       edit.onclick=function(){
-        var inputs=card.querySelectorAll("input,select");
+        var inputs=card.querySelectorAll("input,select,.recurring-owner-choice");
         var editable=edit.getAttribute("aria-pressed")!=="true";
         inputs.forEach(function(input){input.disabled=!editable;});
         edit.setAttribute("aria-pressed",editable?"true":"false");
@@ -9360,6 +9360,10 @@ function openRoutesConfig(anchor){
       cardActions.appendChild(edit);cardActions.appendChild(disable);cardActions.appendChild(remove);
       head.appendChild(cardActions);card.appendChild(head);
       card.classList.toggle("is-disabled",data.enabled===false);
+      if(!data._isNew){
+        var locked=card.querySelectorAll("input,select,.recurring-owner-choice");
+        locked.forEach(function(input){input.disabled=true;});
+      }
       var grid=mk("div","route-config-grid","");
       data.originLabel=makeInput(grid,"Partenza · nome",data.origin_label,"text","Casa");
       data.originAddress=makeInput(grid,"Indirizzo di partenza",data.origin_address,"text","Via, numero, città");
