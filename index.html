@@ -9360,10 +9360,6 @@ function openRoutesConfig(anchor){
       cardActions.appendChild(edit);cardActions.appendChild(disable);cardActions.appendChild(remove);
       head.appendChild(cardActions);card.appendChild(head);
       card.classList.toggle("is-disabled",data.enabled===false);
-      if(!data._isNew){
-        var locked=card.querySelectorAll("input,select,.recurring-owner-choice");
-        locked.forEach(function(input){input.disabled=true;});
-      }
       var grid=mk("div","route-config-grid","");
       data.originLabel=makeInput(grid,"Partenza · nome",data.origin_label,"text","Casa");
       data.originAddress=makeInput(grid,"Indirizzo di partenza",data.origin_address,"text","Via, numero, città");
@@ -9401,6 +9397,10 @@ function openRoutesConfig(anchor){
       data.targetMode.value=data.target_mode||"arrival";
       data.targetMode.onchange=function(){data.target_mode=this.value;};
       modeField.appendChild(data.targetMode);timing.appendChild(modeField);timingSection.appendChild(timing);card.appendChild(timingSection);
+      if(!data._isNew){
+        var locked=card.querySelectorAll("input,select,.recurring-owner-choice");
+        locked.forEach(function(input){input.disabled=true;});
+      }
       rows.appendChild(card);
     });
     status.textContent=routeRows.length?"Configura i giorni e l'orario di ogni percorso.":"Nessun percorso: premi + AGGIUNGI PERCORSO.";
