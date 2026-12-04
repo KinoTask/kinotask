@@ -268,8 +268,15 @@ input[type=checkbox] {
 .route-config-save{background:#29495b;color:#fff;border-color:#29495b}
 .route-config-back{background:#fff;border-color:#d4dce1;color:#46545d}
 .routes-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
-.routes-toolbar .google-calendar-account{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;margin:0;padding:3px 7px;border:1px solid #9bb9a9;border-radius:999px;background:#e8f2ec;color:#245b43;font-size:.68em;font-weight:700;line-height:1.2}
-.routes-toolbar .google-calendar-account .google-calendar-disconnect{margin:0;padding:2px 6px;border:1px solid #b9c9bf;border-radius:5px;background:#fff;color:#783B4A;font-size:.9em;font-weight:700}
+.dashboard-box[data-renderer-key="personalRoutes"] [data-routes-account]{
+  display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;
+  margin:0;padding:3px 7px;border:1px solid #9bb9a9;border-radius:999px;
+  background:#e8f2ec;color:#245b43;font-size:.68em;font-weight:700;line-height:1.2
+}
+.dashboard-box[data-renderer-key="personalRoutes"] [data-routes-account] .google-calendar-disconnect{
+  margin:0;padding:2px 6px;border:1px solid #b9c9bf;border-radius:5px;
+  background:#fff;color:#783B4A;font-size:.9em;font-weight:700
+}
 .dashboard-box[data-renderer-key="personalRoutes"] .section-heading{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding-right:32px;position:relative}
 .dashboard-box[data-renderer-key="personalRoutes"] .section-heading h2{float:none!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;margin-right:0!important}
 .dashboard-box[data-renderer-key="personalRoutes"] .section-heading .google-calendar-account{flex:0 1 auto!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -9444,7 +9451,8 @@ function renderRoutes(){
         var routeHeading=routeBox&&routeBox.querySelector(".section-heading");
         if(status && status.connected){
           var accountLabel=String(status.email||status.username||status.account||authUserName||userId||"utenza collegata");
-          var account=mk("span","google-calendar-account","Spostamenti · "+accountLabel);
+          var account=mk("span","google-calendar-account",accountLabel);
+          account.setAttribute("data-routes-account","");
           var disconnect=mk("button","google-calendar-disconnect","SCOLLEGA");
           disconnect.type="button";
           disconnect.onclick=function(ev){
@@ -9458,7 +9466,11 @@ function renderRoutes(){
             });
           };
           account.appendChild(disconnect);
-          if(routeHeading)routeHeading.appendChild(account);else tools.appendChild(account);
+          if(routeHeading){
+            var routeTitle=routeHeading.querySelector("h2");
+            if(routeTitle&&routeTitle.parentNode===routeHeading)routeTitle.insertAdjacentElement("afterend",account);
+            else routeHeading.insertBefore(account,routeHeading.firstChild);
+          }else tools.appendChild(account);
         }else{
           var connect=mk("button","google-calendar-connect","COLLEGA");
           connect.type="button";
