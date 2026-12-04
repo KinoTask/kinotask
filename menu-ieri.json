@@ -1,33 +1,33 @@
 {
   "available": true,
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "site": "U003128",
-  "generated_at": "2026-12-04T00:01:04.057897+01:00",
+  "generated_at": "2026-12-05T00:01:03.302586+01:00",
   "plates": [
     {
-      "position": "4432",
-      "dishCode": "P00764",
-      "name": "Vellutata con zucca con crostini con farina integrale biologica"
+      "position": "4532",
+      "dishCode": "P101311",
+      "name": "Riso con ragù di cefalo"
     },
     {
-      "position": "4433",
-      "dishCode": "P100194",
-      "name": "Frittata"
+      "position": "4533",
+      "dishCode": "P100839",
+      "name": "Pepite di merluzzo"
     },
     {
-      "position": "4436",
-      "dishCode": "P01887",
-      "name": "Finocchi in insalata"
+      "position": "4536",
+      "dishCode": "P100002",
+      "name": "Zucchine trifolate"
     },
     {
-      "position": "4437",
-      "dishCode": "P00959",
+      "position": "4537",
+      "dishCode": "P10085",
       "name": "Frutta fresca di stagione"
     },
     {
-      "position": "4439",
-      "dishCode": "P01890",
-      "name": "Pane di farina integrale biologica "
+      "position": "4539",
+      "dishCode": "P01889",
+      "name": "Pane tipo 0"
     }
   ]
 }
