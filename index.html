@@ -9481,23 +9481,6 @@ function renderRoutes(){
         config.type="button";config.title="Configura percorsi";config.setAttribute("aria-label","Configura percorsi");
         config.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}openRoutesConfig(config);};
         if(routeHeading)routeHeading.appendChild(config);else tools.appendChild(config);
-          var connect=mk("button","google-calendar-connect","COLLEGA");
-          connect.type="button";
-          connect.onclick=function(){
-            connect.disabled=true;
-            routesRequest("POST","/connect?user_id="+encodeURIComponent(userId),{},function(err,data){
-              if(err){connect.disabled=false;showErr(err);return;}
-              if(data && Number(data.route_count)>0){
-                routesData=null;
-                loadRoutes(currentView);
-                renderRoutes();
-              }else{
-                openRoutesConfig(connect);
-              }
-            });
-          };
-          tools.appendChild(connect);
-        }
       });
     }
   }
