@@ -15742,6 +15742,7 @@ function initViewMenu(){
       while(configToggle && configToggle!==document &&
             !(configToggle.matches && (configToggle.matches("[data-agenda-config]") ||
               configToggle.matches(".google-calendar-manage") ||
+              configToggle.matches(".google-calendar-disconnect") ||
               configToggle.matches("[aria-label='Configura percorsi']")))){
         configToggle=configToggle.parentNode;
       }
