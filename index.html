@@ -9487,7 +9487,7 @@ function renderRoutes(){
     var title=mk("strong","",""+d.from+" → "+d.to);title.style.display="block";line.appendChild(title);
     line.appendChild(mk("div","","partenza "+hhmmRome(dep)+" arrivo "+hhmmRome(arr)+" · "+d.duration_minutes+" min"));
     line.appendChild(mk("div","small",(d.mode==="arrival"?"Arrivare entro ":"Partire alle ")+(d.target_time||"")));
-remove route display actions    box.appendChild(line);
+    box.appendChild(line);
   }
   if(!found)box.appendChild(mk("div","rt","I tempi vengono calcolati automaticamente nelle due ore precedenti all'orario configurato."));
   scheduleAlign();
