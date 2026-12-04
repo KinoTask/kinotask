@@ -262,21 +262,19 @@ input[type=checkbox] {
 .route-config-day{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #d5dee4;border-radius:6px;background:#fff;font-size:.8em}
 .route-config-day input{width:15px;height:15px;margin:0}
 .route-config-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.route-config-footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid #e5eaee}
+.route-config-footer{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:0 0 10px;border-bottom:1px solid #e5eaee}
 .route-config-footer button{flex:1 1 130px;margin:0;border-radius:7px;padding:9px 10px;font-size:.82em;font-weight:700}
+.route-config-day{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;width:auto!important;min-width:0!important;margin:0!important;padding:6px 8px!important;border:1px solid #d5dee4!important;border-radius:6px!important;background:#fff!important;color:#202a30!important;font-size:.8em!important;line-height:1.2!important;cursor:pointer!important}
+.route-config-day[aria-pressed="true"]{border-color:#29495b!important;background:#29495b!important;color:#fff!important}
+.route-config-day input[type="checkbox"]{display:none!important}
+.route-config-day-mark{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:15px;height:15px;min-width:15px;border:1px solid #697780;border-radius:3px;background:#fff;color:#29495b;font-size:11px;font-weight:bold}
+.route-config-day[aria-pressed="true"] .route-config-day-mark{border-color:#fff;background:#fff;color:#29495b}
+.route-display-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.route-display-actions button{margin:0;padding:4px 9px;border-radius:7px;font-size:.72em;font-weight:700;text-transform:uppercase}
 .route-config-add{background:#edf3f6;border-color:#b9cbd5;color:#29495b}
 .route-config-save{background:#29495b;color:#fff;border-color:#29495b}
 .route-config-back{background:#fff;border-color:#d4dce1;color:#46545d}
 .routes-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
-.dashboard-box[data-renderer-key="personalRoutes"] [data-routes-account]{
-  display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;
-  margin:0;padding:3px 7px;border:1px solid #9bb9a9;border-radius:999px;
-  background:#e8f2ec;color:#245b43;font-size:.68em;font-weight:700;line-height:1.2
-}
-.dashboard-box[data-renderer-key="personalRoutes"] [data-routes-account] .google-calendar-disconnect{
-  margin:0;padding:2px 6px;border:1px solid #b9c9bf;border-radius:5px;
-  background:#fff;color:#783B4A;font-size:.9em;font-weight:700
-}
 .dashboard-box[data-renderer-key="personalRoutes"] .section-heading{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding-right:32px;position:relative}
 .dashboard-box[data-renderer-key="personalRoutes"] .section-heading h2{float:none!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;margin-right:0!important}
 .dashboard-box[data-renderer-key="personalRoutes"] .section-heading .google-calendar-account{flex:0 1 auto!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -9323,14 +9321,14 @@ function openRoutesConfig(anchor){
   wrap.style.gap="9px";
   wrap.appendChild(mk("div","route-config-panel-title","I TUOI PERCORSI"));
   wrap.appendChild(mk("div","route-config-intro","Imposta indirizzi, giorni e orari. Il traffico si aggiorna automaticamente due volte al giorno oppure su richiesta."));
-  var rows=mk("div","","");wrap.appendChild(rows);
-  var status=mk("div","small","Caricamento configurazione…");wrap.appendChild(status);
-  var actions=mk("div","route-config-footer","");
+  var actions=mk("div","route-config-footer recurring-config-header-actions","");
   var add=mk("button","route-config-add","+ AGGIUNGI PERCORSO");add.type="button";
   var save=mk("button","route-config-save","SALVA MODIFICHE");save.type="button";save.disabled=true;
   var back=mk("button","route-config-back","CHIUDI");back.type="button";
   back.onclick=function(){setHidden(panel,true);setHidden($("dashboardLayoutMenu"),true);};
   actions.appendChild(add);actions.appendChild(save);actions.appendChild(back);wrap.appendChild(actions);
+  var rows=mk("div","","");wrap.appendChild(rows);
+  var status=mk("div","small","Caricamento configurazione…");wrap.appendChild(status);
   panel.appendChild(wrap);
   positionCustomBoxPanel(panel,anchorRect);
   bindCustomBoxPanelPosition(panel,anchorRect);
@@ -9369,8 +9367,9 @@ function openRoutesConfig(anchor){
       dayOptions.forEach(function(day){
         var label=mk("label","route-config-day","");
         var cb=document.createElement("input");cb.type="checkbox";cb.value=String(day.value);cb.checked=(data.days||[]).indexOf(day.value)!==-1;
-        label.appendChild(cb);label.appendChild(document.createTextNode(day.label));days.appendChild(label);data.dayChecks.push(cb);
-        cb.onchange=function(){data.days=data.dayChecks.filter(function(x){return x.checked;}).map(function(x){return Number(x.value);});};
+        var mark=mk("span","route-config-day-mark",cb.checked?"✓":"");
+        label.appendChild(cb);label.appendChild(mark);label.appendChild(document.createTextNode(day.label));label.setAttribute("aria-pressed",cb.checked?"true":"false");days.appendChild(label);data.dayChecks.push(cb);
+        cb.onchange=function(){label.setAttribute("aria-pressed",cb.checked?"true":"false");mark.textContent=cb.checked?"✓":"";data.days=data.dayChecks.filter(function(x){return x.checked;}).map(function(x){return Number(x.value);});};
       });
       daysSection.appendChild(days);card.appendChild(daysSection);
       var timingSection=mk("div","route-config-section","");timingSection.appendChild(mk("div","route-config-section-title","Orari e calcolo"));var timing=mk("div","route-config-times","");
@@ -9435,111 +9434,70 @@ function openRoutesConfig(anchor){
 }
 
 function renderRoutes(){
-  var box = $("personalRoutes");
-  if(!box){ return; }
+  var box=$("personalRoutes");
+  if(!box)return;
   var tools=$("routesConnectionTools");
-  if(tools && authToken){
-    clear(tools);tools.className="routes-toolbar google-calendar-tools";
-    var userId=routeUserIdForView(currentView);
-    if(userId){
-      setText(tools,"Verifica collegamento…");
-      routesRequest("GET","/status?user_id="+encodeURIComponent(userId),null,function(err,status){
-        if(!tools || !tools.parentNode) return;
-        clear(tools);
-        if(err){ setText(tools,"Spostamenti: "+err); return; }
-        var routeBox=box.closest?box.closest(".dashboard-box"):null;
-        var routeHeading=routeBox&&routeBox.querySelector(".section-heading");
-        if(status && status.connected){
-          var account=mk("span","google-calendar-account","Google Maps");
-          account.setAttribute("data-routes-account","");
-          var disconnect=mk("button","google-calendar-disconnect","DISATTIVA");
-          disconnect.type="button";
-          disconnect.onclick=function(ev){
-            if(ev){ev.preventDefault();ev.stopPropagation();}
-            if(!window.confirm("Disattivare temporaneamente i percorsi per questo profilo? La configurazione non verrà eliminata.")) return;
-            disconnect.disabled=true;
-            routesRequest("POST","/disconnect?user_id="+encodeURIComponent(userId),{},function(e){
-              if(e){disconnect.disabled=false;showErr(e);return;}
-              routesData=null;routesErr=false;routesSyncedAt=null;
-              renderRoutes();
-            });
-          };
-          account.appendChild(disconnect);
-          if(routeHeading){
-            var routeTitle=routeHeading.querySelector("h2");
-            if(routeTitle&&routeTitle.parentNode===routeHeading)routeTitle.insertAdjacentElement("afterend",account);
-            else routeHeading.insertBefore(account,routeHeading.firstChild);
-          }else tools.appendChild(account);
-        }else{
-          var connect=mk("button","google-calendar-connect","ATTIVA");
-          connect.type="button";
-          connect.onclick=function(ev){
-            if(ev){ev.preventDefault();ev.stopPropagation();}
-            connect.disabled=true;
-            routesRequest("POST","/connect?user_id="+encodeURIComponent(userId),{},function(err,data){
-              if(err){connect.disabled=false;showErr(err);return;}
-              if(data && Number(data.route_count)>0){
-                routesData=null;
-                loadRoutes(currentView);
-              }else{
-                openRoutesConfig(connect);
-              }
-            });
-          };
-          tools.appendChild(connect);
-        }
-        var config=mk("button","google-calendar-manage routes-config-gear","⚙");
-        config.type="button";config.title="Configura percorsi";config.setAttribute("aria-label","Configura percorsi");
-        config.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}openRoutesConfig(config);};
-        if(routeHeading)routeHeading.appendChild(config);else tools.appendChild(config);
-      });
-    }
+  if(tools){clear(tools);tools.hidden=true;}
+  var routeBox=box.closest?box.closest(".dashboard-box"):null;
+  var routeHeading=routeBox&&routeBox.querySelector(".section-heading");
+  if(routeHeading){
+    var oldGear=routeHeading.querySelector(".routes-config-gear");
+    if(oldGear)oldGear.remove();
+    var config=mk("button","google-calendar-manage routes-config-gear","⚙");
+    config.type="button";config.title="Configura percorsi";config.setAttribute("aria-label","Configura percorsi");
+    config.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}openRoutesConfig(config);};
+    routeHeading.appendChild(config);
   }
   clear(box);
-
   setTimes($("personalRoutesTimes"),
-           routesData ? parseIso(routesData.generated_at || routesData.updated_at) : null,
-           routesSyncedAt, routesErr, 0);
-  setText($("personalRoutesStatus"), routesErr ? "Tempi non raggiungibili." : "");
-
-  var day = toRome(Date.now()).getUTCDay();
-
-  if(!routesData || routesData.day !== GIORNI_JSON[day] || !routesData.routes){
-    box.appendChild(mk("div", "rt", "Percorsi non ancora calcolati per oggi."));
-    scheduleAlign();
-    return;
+    routesData?parseIso(routesData.generated_at||routesData.updated_at):null,
+    routesSyncedAt,routesErr,0);
+  setText($("personalRoutesStatus"),routesErr?"Tempi non raggiungibili.":"");
+  var day=toRome(Date.now()).getUTCDay();
+  if(!routesData||routesData.day!==GIORNI_JSON[day]||!routesData.routes){
+    box.appendChild(mk("div","rt","Percorsi non ancora calcolati per oggi."));
+    scheduleAlign();return;
   }
-
-  var today = fmtDay(todayNum()), found = false;
-
+  var today=fmtDay(todayNum()),found=false;
   for(var id in routesData.routes){
-    if(!Object.prototype.hasOwnProperty.call(routesData.routes, id)){ continue; }
-
-    var d = routesData.routes[id];
-    if(!d || !d.departure || !d.arrival){ continue; }
-
-    var calc = parseIso(d.calculated_at);
-    if(calc === null || fmtDay(dayNumOfRome(toRome(calc))) !== today){ continue; }
-
-    var dep = parseIso(d.departure), arr = parseIso(d.arrival);
-    if(dep === null || arr === null){ continue; }
-
-    found = true;
-    var line = mk("div", "rt");
-    var title = mk("strong", "", d.from + " \u2192 " + d.to);
-    title.style.display = "block";
-    line.appendChild(title);
-    line.appendChild(mk("div", "",
-      "partenza " + hhmmRome(dep) + " arrivo " + hhmmRome(arr) + " · " + d.duration_minutes + " min"));
-    line.appendChild(mk("div", "small",
-      (d.mode === "arrival" ? "Arrivare entro " : "Partire alle ") + (d.target_time || "")));
+    if(!Object.prototype.hasOwnProperty.call(routesData.routes,id))continue;
+    var d=routesData.routes[id];
+    if(!d||!d.departure||!d.arrival)continue;
+    var calc=parseIso(d.calculated_at);
+    if(calc===null||fmtDay(dayNumOfRome(toRome(calc)))!==today)continue;
+    var dep=parseIso(d.departure),arr=parseIso(d.arrival);
+    if(dep===null||arr===null)continue;
+    found=true;
+    var line=mk("div","rt");
+    var title=mk("strong","",""+d.from+" → "+d.to);title.style.display="block";line.appendChild(title);
+    line.appendChild(mk("div","","partenza "+hhmmRome(dep)+" arrivo "+hhmmRome(arr)+" · "+d.duration_minutes+" min"));
+    line.appendChild(mk("div","small",(d.mode==="arrival"?"Arrivare entro ":"Partire alle ")+(d.target_time||"")));
+    var actions=mk("div","route-display-actions","");
+    var edit=mk("button","route-config-back","MODIFICA");edit.type="button";
+    edit.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}openRoutesConfig(config||routeHeading);};
+    var disable=mk("button","route-config-remove","DISATTIVA");disable.type="button";
+    disable.onclick=(function(routeId,button){
+      return function(ev){
+        if(ev){ev.preventDefault();ev.stopPropagation();}
+        if(!window.confirm("Disattivare questo percorso? La configurazione resterà salvata e potrai riattivarlo dalla configurazione."))return;
+        button.disabled=true;
+        var userId=routeUserIdForView(currentView);
+        routesRequest("GET","/config?user_id="+encodeURIComponent(userId),null,function(err,data){
+          if(err||!data||!Array.isArray(data.routes)){button.disabled=false;showErr(err||"Configurazione non disponibile.");return;}
+          var remaining=data.routes.filter(function(route){return String(route.id)!==String(routeId);});
+          routesRequest("POST","/config?user_id="+encodeURIComponent(userId),{routes:remaining},function(saveErr){
+            if(saveErr){button.disabled=false;showErr(saveErr);return;}
+            routesData=null;loadRoutes(currentView);
+          });
+        });
+      };
+    })(id,disable);
+    actions.appendChild(edit);actions.appendChild(disable);line.appendChild(actions);
     box.appendChild(line);
   }
-
-  if(!found){ box.appendChild(mk("div", "rt", "I tempi vengono calcolati automaticamente nelle due ore precedenti all'orario configurato.")); }
+  if(!found)box.appendChild(mk("div","rt","I tempi vengono calcolati automaticamente nelle due ore precedenti all'orario configurato."));
   scheduleAlign();
 }
-
 
 /* ==================================================
    LISTA DELLA SPESA INTERNA FAMIGLIA
