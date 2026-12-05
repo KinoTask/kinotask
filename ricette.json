@@ -1,54 +1,39 @@
 {
-  "generated_at": "2026-12-05T00:01:03.302586+01:00",
+  "generated_at": "2026-12-06T00:01:03.758341+01:00",
   "site": "U003128",
   "siteType": "02",
   "menus": {
-    "2026-12-04": {
-      "P101311": {
-        "dishCode": "P101311",
-        "name": "Riso con ragù di cefalo",
+    "2026-12-07": {
+      "P02029": {
+        "dishCode": "P02029",
+        "name": "Passato di verdura con crostini con farina integrale biologica",
         "alternative": 40,
         "label": "Ricetta Infanzia",
         "photo": "band",
         "ingredients": [
           {
-            "name": "RISO",
-            "quantity": "50",
+            "name": "MINESTRONE",
+            "quantity": "72",
             "unit": "Gr"
           },
           {
-            "name": "POLPA DI POMODORO",
-            "quantity": "33",
+            "name": "CROSTINI CON FARINA INTEGRALE BIOLOGICA",
+            "quantity": "20",
             "unit": "Gr"
           },
           {
-            "name": "CEFALO",
-            "quantity": "15",
+            "name": "PATATE",
+            "quantity": "8",
             "unit": "Gr"
           },
           {
             "name": "OLIO DI OLIVA EXTRAVERGINE",
-            "quantity": "3,6",
+            "quantity": "4",
             "unit": "Gr"
           },
           {
-            "name": "CAROTE",
-            "quantity": "3,3",
-            "unit": "Gr"
-          },
-          {
-            "name": "CIPOLLE",
-            "quantity": "2,8",
-            "unit": "Gr"
-          },
-          {
-            "name": "PREZZEMOLO",
-            "quantity": "1,3",
-            "unit": "Gr"
-          },
-          {
-            "name": "AGLIO",
-            "quantity": "0,3",
+            "name": "PARMIGIANO REGGIANO",
+            "quantity": "3",
             "unit": "Gr"
           },
           {
@@ -58,64 +43,79 @@
           }
         ]
       },
-      "P100839": {
-        "dishCode": "P100839",
-        "name": "Pepite di merluzzo",
+      "P100196": {
+        "dishCode": "P100196",
+        "name": "Rustichelle di pollo biologico",
         "alternative": 40,
         "label": "Ricetta Infanzia",
         "photo": "band",
         "ingredients": [
           {
-            "name": "PEPITE DI MERLUZZO",
-            "quantity": "84",
+            "name": "SOVRACOSCE DI POLLO BIOLOGICO",
+            "quantity": "67",
+            "unit": "Gr"
+          },
+          {
+            "name": "PANE GRATTUGIATO",
+            "quantity": "8",
+            "unit": "Gr"
+          },
+          {
+            "name": "UOVA BIOLOGICHE",
+            "quantity": "5,3",
+            "unit": "Gr"
+          },
+          {
+            "name": "OLIO DI OLIVA EXTRAVERGINE",
+            "quantity": "3,5",
+            "unit": "Gr"
+          },
+          {
+            "name": "AMIDO DI MAIS",
+            "quantity": "2",
+            "unit": "Gr"
+          },
+          {
+            "name": "SALE IODATO",
+            "quantity": "0,2",
             "unit": "Gr"
           }
         ]
       },
-      "P100002": {
-        "dishCode": "P100002",
-        "name": "Zucchine trifolate",
+      "P00439": {
+        "dishCode": "P00439",
+        "name": "Erbette all'olio",
         "alternative": 40,
         "label": "Ricetta Infanzia",
         "photo": "band",
         "ingredients": [
           {
-            "name": "ZUCCHINE",
+            "name": "ERBETTE",
             "quantity": "80",
             "unit": "Gr"
           },
           {
             "name": "OLIO DI OLIVA EXTRAVERGINE",
-            "quantity": "3",
-            "unit": "Gr"
-          },
-          {
-            "name": "PREZZEMOLO",
-            "quantity": "1,6",
+            "quantity": "2,8",
             "unit": "Gr"
           },
           {
             "name": "SALE IODATO",
-            "quantity": "0,24",
-            "unit": "Gr"
-          },
-          {
-            "name": "AGLIO",
             "quantity": "0,2",
             "unit": "Gr"
           }
         ]
       },
-      "P10085": {
-        "dishCode": "P10085",
+      "P00007": {
+        "dishCode": "P00007",
         "name": "Frutta fresca di stagione",
         "alternative": 40,
         "label": "Ricetta Infanzia",
         "photo": "band",
         "ingredients": [
           {
-            "name": "PRUGNE",
-            "quantity": "151,3",
+            "name": "ARANCE",
+            "quantity": "143",
             "unit": "Gr"
           }
         ]
