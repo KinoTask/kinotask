@@ -1,31 +1,31 @@
 {
   "available": true,
-  "date": "2026-12-04",
+  "date": "2026-12-07",
   "site": "U003128",
-  "generated_at": "2026-12-05T00:01:03.302586+01:00",
+  "generated_at": "2026-12-08T00:01:03.966430+01:00",
   "plates": [
     {
-      "position": "4532",
-      "dishCode": "P101311",
-      "name": "Riso con ragù di cefalo"
+      "position": "1132",
+      "dishCode": "P02029",
+      "name": "Passato di verdura con crostini con farina integrale biologica"
     },
     {
-      "position": "4533",
-      "dishCode": "P100839",
-      "name": "Pepite di merluzzo"
+      "position": "1133",
+      "dishCode": "P100196",
+      "name": "Rustichelle di pollo biologico"
     },
     {
-      "position": "4536",
-      "dishCode": "P100002",
-      "name": "Zucchine trifolate"
+      "position": "1136",
+      "dishCode": "P00439",
+      "name": "Erbette all'olio"
     },
     {
-      "position": "4537",
-      "dishCode": "P10085",
+      "position": "1137",
+      "dishCode": "P00007",
       "name": "Frutta fresca di stagione"
     },
     {
-      "position": "4539",
+      "position": "1139",
       "dishCode": "P01889",
       "name": "Pane tipo 0"
     }
