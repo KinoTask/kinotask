@@ -10106,7 +10106,7 @@ function loadShoppingList() {
       );
 
       setText($("shoppingTimes"), "rete non disponibile");
-      renderAmazonConnectionPanel(box);
+      
 
       return;
     }
@@ -10114,7 +10114,7 @@ function loadShoppingList() {
     shoppingSyncedAt = new Date();
 	
 	clear(box);
-    renderAmazonConnectionPanel(box);
+    
 	var lists = data.lists || [];
 	
     if (!lists.length) {
