@@ -10038,8 +10038,9 @@ function renderAmazonConnectionPanel(box) {
         list_id: option.value, list_name: option.textContent
       }, function(ok, data) {
         if (!ok) { setText(status, data.error || "Impossibile selezionare la lista."); return; }
-        setText(status, "Lista Amazon collegata e importata.");
-        loadShoppingList();
+        setText(status, "Lista Amazon collegata. Importazione pianificata.");
+        if (typeof loadShoppingList === "function") loadShoppingList();
+        if (typeof loadFamilyShoppingList === "function") loadFamilyShoppingList();
       });
     });
   }
@@ -10055,8 +10056,10 @@ function renderAmazonConnectionPanel(box) {
       action("Scollega Amazon", function() {
         if (!confirm("Scollegare l'account Amazon da questa famiglia?")) return;
         amazonPanelRequest("POST", "/amazon/disconnect", {}, function(done) {
-          if (done) loadShoppingList();
-          else setText(status, "Impossibile scollegare Amazon.");
+          if (done) {
+            if (typeof loadShoppingList === "function") loadShoppingList();
+            if (typeof loadFamilyShoppingList === "function") loadFamilyShoppingList();
+          } else setText(status, "Impossibile scollegare Amazon.");
         });
       });
       return;
