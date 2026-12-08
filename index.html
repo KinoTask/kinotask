@@ -9997,7 +9997,12 @@ function renderAmazonConnectionPanel(box) {
       return;
     }
     if (connection && connection.status === "connected" && !connection.selected_list_id) {
-      setText(status, "Account collegato. Seleziona una lista riconnettendo l'account.");
+      setText(status, "Caricamento delle liste Amazon...");
+      amazonPanelRequest("GET", "/amazon/lists", null, function(listsOk, listData) {
+        if (listsOk) showListPicker(listData.lists || []);
+        else setText(status, listData.error || "Impossibile recuperare le liste Amazon.");
+      });
+      return;
     } else if (connection && connection.status === "reauth_required") {
       setText(status, "Sessione Amazon scaduta: è necessario ricollegare l'account.");
     } else {
