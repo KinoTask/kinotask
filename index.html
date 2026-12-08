@@ -10002,7 +10002,7 @@ function renderAmazonConnectionPanel(box) {
       if (data.status === "failed") {
         setText(status, data.error || "Autenticazione Amazon non riuscita. Verifica password, MFA o eventuali richieste di sicurezza.");
         var retryButton = action("Riprova collegamento", function() {
-          clear(panel);
+          if (panel.parentNode) panel.parentNode.removeChild(panel);
           renderAmazonConnectionPanel(box);
         });
         retryButton.style.marginTop = "8px";
