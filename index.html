@@ -9985,6 +9985,38 @@ function renderAmazonConnectionPanel(box) {
     panel.appendChild(b);
     return b;
   }
+  function pollAmazonConnectJob(jobId, attempt) {
+    amazonPanelRequest("GET", "/amazon/connect-status?id=" + encodeURIComponent(jobId), null, function(ok, data) {
+      if (!ok) {
+        if (attempt < 140) {
+          setTimeout(function() { pollAmazonConnectJob(jobId, attempt + 1); }, 3000);
+        } else {
+          setText(status, data.error || "Collegamento ancora in elaborazione. Riapri la configurazione per verificarne lo stato.");
+        }
+        return;
+      }
+      if (data.status === "succeeded") {
+        showListPicker(data.lists || []);
+        return;
+      }
+      if (data.status === "failed") {
+        setText(status, data.error || "Autenticazione Amazon non riuscita. Verifica password, MFA o eventuali richieste di sicurezza.");
+        var retryButton = action("Riprova collegamento", function() {
+          clear(panel);
+          renderAmazonConnectionPanel(box);
+        });
+        retryButton.style.marginTop = "8px";
+        return;
+      }
+      if (attempt >= 140) {
+        setText(status, "Amazon sta impiegando più tempo del previsto. Il collegamento continua in background: riapri la configurazione tra poco.");
+        return;
+      }
+      setText(status, "Autenticazione Amazon in corso... (" + data.status + ")");
+      setTimeout(function() { pollAmazonConnectJob(jobId, attempt + 1); }, 3000);
+    });
+  }
+
   function showListPicker(lists) {
     clear(panel);
     panel.appendChild(heading);
@@ -10054,9 +10086,22 @@ function renderAmazonConnectionPanel(box) {
       }, function(connected, result) {
         password.value = "";
         otp.value = "";
+        if (!connected) {
+          if (button) button.disabled = false;
+          setText(status, result.error || "Accesso Amazon non riuscito.");
+          return;
+        }
+        if (result.job_id) {
+          setText(status, "Richiesta ricevuta. In attesa dell'autenticazione Amazon...");
+          pollAmazonConnectJob(result.job_id, 0);
+          return;
+        }
         if (button) button.disabled = false;
-        if (!connected) { setText(status, result.error || "Accesso Amazon non riuscito."); return; }
-        showListPicker(result.lists || []);
+        if (Array.isArray(result.lists) && result.lists.length) {
+          showListPicker(result.lists);
+        } else {
+          setText(status, "Amazon non ha restituito le liste disponibili.");
+        }
       });
     });
   });
