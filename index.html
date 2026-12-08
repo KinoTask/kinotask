@@ -10094,6 +10094,7 @@ function loadShoppingList() {
     shoppingSyncedAt = new Date();
 	
 	clear(box);
+    renderAmazonConnectionPanel(box);
 	var lists = data.lists || [];
 	
     if (!lists.length) {
