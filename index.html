@@ -5804,6 +5804,9 @@ body:has(#loginPage:not([hidden])) #dashboardToolbar {
 .dashboard-box[data-renderer-key="shopping"] .shopping-config-gear{position:absolute;top:-5px;right:0;z-index:6;width:26px;min-width:26px;height:26px;margin:0;padding:0;border:1px solid #783B4A;border-radius:7px;background:#783B4A;color:#fff;font-size:16px;line-height:1;cursor:pointer;}
 .dashboard-box[data-renderer-key="shopping"] .section-heading{padding-right:32px;}
 .dashboard-box[data-renderer-key="shopping"] .shopping-amazon-config{margin:5px 0 9px;padding:8px 0;border-bottom:1px solid #bbb;}
+.dashboard-box[data-renderer-key="familyShopping"] .shopping-config-gear{position:absolute;top:-5px;right:0;z-index:6;width:26px;min-width:26px;height:26px;margin:0;padding:0;border:1px solid #783B4A;border-radius:7px;background:#783B4A;color:#fff;font-size:16px;line-height:1;cursor:pointer;}
+.dashboard-box[data-renderer-key="familyShopping"] .section-heading{padding-right:32px;}
+.dashboard-box[data-renderer-key="familyShopping"] .shopping-amazon-config{margin:5px 0 9px;padding:8px 0;border-bottom:1px solid #bbb;}
 </style>
 
 <style>#dashboardToolbar #dashboardReorderButton{background:#edf4ff;border:1px solid #9bbce5;color:#174a7e;white-space:nowrap;}#dashboardToolbar #dashboardReorderButton[hidden]{display:none!important;}.dashboard-layout-row{width:100%;box-sizing:border-box;}.dashboard-layout-row>.col{margin:0!important;}@media(max-width:800px){#dashboardToolbar #dashboardReorderButton{padding:5px 6px;font-size:11px;}}</style>
@@ -6323,7 +6326,7 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 
 </div>
 
-<script src="dashboard-box-renderers.js?v=d8ec21da"></script>
+<script src="dashboard-box-renderers.js?v=family-amazon-gear-20261208"></script>
 <script>
 /* ==================================================
    1. CONFIGURAZIONE E STATO
@@ -9701,6 +9704,19 @@ function addFamilyShoppingItem() {
   if (quantity) quantity.onkeydown = function(event) {
     if (event.key === "Enter") addFamilyShoppingItem();
   };
+
+  var configButton = $("familyShoppingConfigButton");
+  var configPanel = $("familyShoppingAmazonConfig");
+  if (configButton && configPanel) {
+    configButton.onclick = function() {
+      var opening = configPanel.hidden;
+      configPanel.hidden = !opening;
+      configButton.setAttribute("aria-expanded", opening ? "true" : "false");
+      if (opening && !configPanel.firstChild) {
+        renderAmazonConnectionPanel(configPanel);
+      }
+    };
+  }
 })();
 
 /* ==================================================
