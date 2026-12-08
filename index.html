@@ -9526,6 +9526,18 @@ function familyShoppingRequest(method, path, payload, done) {
 }
 
 function loadFamilyShoppingList() {
+  var amazonConfigButton = $("familyShoppingConfigButton");
+  var amazonConfigPanel = $("familyShoppingAmazonConfig");
+  if (amazonConfigButton && amazonConfigPanel) {
+    amazonConfigButton.onclick = function() {
+      var opening = amazonConfigPanel.hidden;
+      amazonConfigPanel.hidden = !opening;
+      amazonConfigButton.setAttribute("aria-expanded", opening ? "true" : "false");
+      if (opening && !amazonConfigPanel.firstChild) {
+        renderAmazonConnectionPanel(amazonConfigPanel);
+      }
+    };
+  }
   if (familyShoppingLoading) return;
   var list = $("familyShoppingList");
   if (!list) return;
