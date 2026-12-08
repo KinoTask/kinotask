@@ -9991,7 +9991,11 @@ function renderAmazonConnectionPanel(box) {
         if (attempt < 140) {
           setTimeout(function() { pollAmazonConnectJob(jobId, attempt + 1); }, 3000);
         } else {
-          setText(status, data.error || "Collegamento ancora in elaborazione. Riapri la configurazione per verificarne lo stato.");
+          setText(status, data.error || "Collegamento ancora in elaborazione.");
+          var verifyButton = action("Verifica stato", function() {
+            verifyButton.disabled = true;
+            pollAmazonConnectJob(jobId, 0);
+          });
         }
         return;
       }
@@ -10009,7 +10013,10 @@ function renderAmazonConnectionPanel(box) {
         return;
       }
       if (attempt >= 140) {
-        setText(status, "Amazon sta impiegando più tempo del previsto. Il collegamento continua in background: riapri la configurazione tra poco.");
+        setText(status, "Amazon sta impiegando più tempo del previsto. Il collegamento continua in background.");
+        action("Verifica stato", function() {
+          pollAmazonConnectJob(jobId, 0);
+        });
         return;
       }
       setText(status, "Autenticazione Amazon in corso... (" + data.status + ")");
