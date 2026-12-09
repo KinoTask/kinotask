@@ -9956,8 +9956,9 @@ function amazonPanelRequest(method, path, payload, callback) {
 function renderAmazonConnectionPanel(box, trigger, reopen) {
   if (!box || !authToken) return;
   var menu = $("dashboardAddBoxPanel");
-  if (!menu) { menu = mk("div", "dashboard-add-box-panel", ""); menu.id = "dashboardAddBoxPanel"; document.body.appendChild(menu); }
-  if (!reopen && !menu.hidden) {
+  var menuCreated = false;
+  if (!menu) { menu = mk("div", "dashboard-add-box-panel", ""); menu.id = "dashboardAddBoxPanel"; document.body.appendChild(menu); menuCreated = true; }
+  if (!reopen && !menuCreated && !menu.hidden) {
     setHidden(menu, true);
     menu._configAnchor = null;
     if (trigger) trigger.setAttribute("aria-expanded", "false");
