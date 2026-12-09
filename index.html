@@ -9962,7 +9962,7 @@ function refreshAmazonAccountBadge(box) {
   var badge = box.querySelector("[data-amazon-account]");
   if (!badge || !authToken) return;
   amazonPanelRequest("GET", "/amazon/connection", null, function(ok, data) {
-    if (!badge.isConnected) return;
+    if (!document.documentElement.contains(badge)) return;
     clear(badge);
     badge.hidden = true;
     var connection = ok && data && data.connection;
@@ -10061,6 +10061,7 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
         return;
       }
       if (data.status === "succeeded") {
+        refreshAmazonAccountBadge(box && box.closest ? box.closest(".dashboard-box") : null);
         showListPicker(data.lists || []);
         return;
       }
