@@ -9953,12 +9953,17 @@ function amazonPanelRequest(method, path, payload, callback) {
   req.send(payload === null ? null : JSON.stringify(payload));
 }
 
-function renderAmazonConnectionPanel(box, trigger) {
+function renderAmazonConnectionPanel(box, trigger, reopen) {
   if (!box || !authToken) return;
   var menu = $("dashboardAddBoxPanel");
   if (!menu) { menu = mk("div", "dashboard-add-box-panel", ""); menu.id = "dashboardAddBoxPanel"; document.body.appendChild(menu); }
+  if (!reopen && !menu.hidden) {
+    setHidden(menu, true);
+    menu._configAnchor = null;
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
+    return;
+  }
   if (menu.parentNode !== document.body) document.body.appendChild(menu);
-  if (menu._configAnchor && menu._configAnchor !== trigger) menu._configAnchor = null;
   menu._configAnchor = trigger || box;
   setHidden($("dashboardLayoutMenu"), true);
   setHidden(menu, false);
@@ -10027,7 +10032,7 @@ function renderAmazonConnectionPanel(box, trigger) {
       if (data.status === "failed") {
         setText(status, data.error || "Autenticazione Amazon non riuscita. Verifica password, MFA o eventuali richieste di sicurezza.");
         var retryButton = action("Riprova collegamento", function() {
-          renderAmazonConnectionPanel(box, trigger);
+          renderAmazonConnectionPanel(box, trigger, true);
         });
         retryButton.style.marginTop = "8px";
         return;
