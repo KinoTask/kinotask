@@ -9721,12 +9721,8 @@ function addFamilyShoppingItem() {
   var configPanel = $("familyShoppingAmazonConfig");
   if (configButton && configPanel) {
     configButton.onclick = function() {
-      var opening = configPanel.hidden;
-      configPanel.hidden = !opening;
-      configButton.setAttribute("aria-expanded", opening ? "true" : "false");
-      if (opening && !configPanel.firstChild) {
-        renderAmazonConnectionPanel(configPanel);
-      }
+      configButton.setAttribute("aria-expanded", "true");
+      renderAmazonConnectionPanel(configPanel, configButton);
     };
   }
 })();
@@ -9957,16 +9953,41 @@ function amazonPanelRequest(method, path, payload, callback) {
   req.send(payload === null ? null : JSON.stringify(payload));
 }
 
-function renderAmazonConnectionPanel(box) {
+function renderAmazonConnectionPanel(box, trigger) {
   if (!box || !authToken) return;
+  var menu = $("dashboardAddBoxPanel");
+  if (!menu) { menu = mk("div", "dashboard-add-box-panel", ""); menu.id = "dashboardAddBoxPanel"; document.body.appendChild(menu); }
+  if (menu.parentNode !== document.body) document.body.appendChild(menu);
+  if (menu._configAnchor && menu._configAnchor !== trigger) menu._configAnchor = null;
+  menu._configAnchor = trigger || box;
+  setHidden($("dashboardLayoutMenu"), true);
+  setHidden(menu, false);
+  clear(menu);
+  menu.style.position = "fixed";
+  menu.style.zIndex = "10050";
+  menu.style.width = "390px";
+  menu.style.maxWidth = "calc(100vw - 16px)";
+  menu.style.boxSizing = "border-box";
+  var wrap = mk("div", "agenda-config-card", "");
+  wrap.style.cssText = "padding:12px;display:flex;flex-direction:column;gap:9px;";
+  var heading = mk("div", "agenda-config-title", "CONFIGURA AMAZON");
+  wrap.appendChild(heading);
   var panel = mk("div", "amazon-connection-panel");
-  panel.style.cssText = "border-bottom:1px solid #bbb;padding:5px 0 8px;margin-bottom:8px;";
-  var heading = mk("div", "", "ACCOUNT AMAZON");
-  heading.style.cssText = "font-weight:bold;font-size:.78em;margin-bottom:5px;";
-  panel.appendChild(heading);
+  panel.style.cssText = "display:flex;flex-direction:column;gap:5px;";
+  wrap.appendChild(panel);
   var status = mk("div", "small", "Verifica collegamento Amazon...");
   panel.appendChild(status);
-  box.insertBefore(panel, box.firstChild);
+  var footer = mk("div", "route-config-footer", "");
+  var close = mk("button", "route-config-back", "Chiudi");
+  close.type = "button";
+  close.onclick = function() { setHidden(menu, true); menu._configAnchor = null; };
+  footer.appendChild(close);
+  wrap.appendChild(footer);
+  menu.appendChild(wrap);
+  var anchor = trigger || box;
+  var rect = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : box.getBoundingClientRect();
+  positionCustomBoxPanel(menu, rect, true);
+  bindCustomBoxPanelPosition(menu, rect, true);
 
   function field(type, placeholder, autocomplete) {
     var el = document.createElement("input");
@@ -9978,7 +9999,7 @@ function renderAmazonConnectionPanel(box) {
     return el;
   }
   function action(label, callback) {
-    var b = mk("button", "shopping-commit-button", label);
+    var b = mk("button", "route-config-add", label);
     b.type = "button";
     b.style.margin = "4px 4px 4px 0";
     b.onclick = callback;
@@ -10006,8 +10027,7 @@ function renderAmazonConnectionPanel(box) {
       if (data.status === "failed") {
         setText(status, data.error || "Autenticazione Amazon non riuscita. Verifica password, MFA o eventuali richieste di sicurezza.");
         var retryButton = action("Riprova collegamento", function() {
-          if (panel.parentNode) panel.parentNode.removeChild(panel);
-          renderAmazonConnectionPanel(box);
+          renderAmazonConnectionPanel(box, trigger);
         });
         retryButton.style.marginTop = "8px";
         return;
@@ -10125,10 +10145,8 @@ function loadShoppingList() {
   var amazonConfigButton = $("shoppingConfigButton");
   if (amazonConfigButton && amazonConfig) {
     amazonConfigButton.onclick = function() {
-      var opening = amazonConfig.hidden;
-      amazonConfig.hidden = !opening;
-      amazonConfigButton.setAttribute("aria-expanded", opening ? "true" : "false");
-      if (opening && !amazonConfig.firstChild) renderAmazonConnectionPanel(amazonConfig);
+      amazonConfigButton.setAttribute("aria-expanded", "true");
+      renderAmazonConnectionPanel(amazonConfig, amazonConfigButton);
     };
   }
 
