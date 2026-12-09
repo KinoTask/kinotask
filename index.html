@@ -10111,8 +10111,9 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
     }
     var email = field("email", "Email Amazon", "username");
     var password = field("password", "Password Amazon", "new-password");
-    var otp = field("text", "Codice MFA (6-8 cifre)", "one-time-code");
+    var otp = field("text", "Codice MFA (solo se richiesto da Amazon)", "one-time-code");
     otp.inputMode = "numeric";
+    otp.required = false;
     action("Collega Amazon", function() {
       var button = panel.querySelector("button");
       if (button) button.disabled = true;
