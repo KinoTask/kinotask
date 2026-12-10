@@ -10085,10 +10085,13 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
     });
   }
 
-  function showListPicker(lists) {
+  function showListPicker(lists, selectedListId, selectedListName) {
     clear(panel);
     panel.appendChild(heading);
-    setText(status, "Account Amazon collegato. Seleziona la lista da sincronizzare.");
+    var changing = !!selectedListId;
+    setText(status, changing
+      ? "Lista attualmente sincronizzata: " + (selectedListName || "non disponibile") + ". Puoi selezionarne un'altra."
+      : "Account Amazon collegato. Seleziona la lista da sincronizzare.");
     panel.appendChild(status);
     var select = document.createElement("select");
     select.style.cssText = "box-sizing:border-box;width:100%;max-width:360px;margin:5px 0;padding:7px;";
@@ -10096,17 +10099,34 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
       var option = document.createElement("option");
       option.value = item.id;
       option.textContent = item.name;
+      if (selectedListId && item.id === selectedListId) option.selected = true;
       select.appendChild(option);
     });
+    if (!select.options.length) {
+      setText(status, "Non risultano liste Amazon disponibili per questo account.");
+      return;
+    }
     panel.appendChild(select);
-    action("Usa questa lista", function() {
+    action(changing ? "Salva lista" : "Usa questa lista", function() {
       var option = select.options[select.selectedIndex];
       if (!option) return;
+      if (changing && option.value === selectedListId) {
+        setText(status, "La lista selezionata è già quella attualmente sincronizzata.");
+        return;
+      }
+      var saveButton = panel.querySelector("button");
+      if (saveButton) saveButton.disabled = true;
       amazonPanelRequest("POST", "/amazon/select-list", {
         list_id: option.value, list_name: option.textContent
       }, function(ok, data) {
-        if (!ok) { setText(status, data.error || "Impossibile selezionare la lista."); return; }
-        setText(status, "Lista Amazon collegata. Importazione pianificata.");
+        if (!ok) {
+          if (saveButton) saveButton.disabled = false;
+          setText(status, data.error || "Impossibile selezionare la lista.");
+          return;
+        }
+        selectedListId = option.value;
+        selectedListName = option.textContent;
+        setText(status, "Lista aggiornata: " + selectedListName + ". Importazione pianificata.");
         if (typeof loadShoppingList === "function") loadShoppingList();
         if (typeof loadFamilyShoppingList === "function") loadFamilyShoppingList();
       });
@@ -10121,6 +10141,13 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
     var connection = data.connection;
     if (connection && connection.status === "connected" && connection.selected_list_id) {
       setText(status, "Collegato: " + connection.amazon_email + " · " + connection.selected_list_name);
+      amazonPanelRequest("GET", "/amazon/lists", null, function(listsOk, listData) {
+        if (!listsOk) {
+          setText(status, (listData && listData.error) || "Impossibile caricare le liste Amazon.");
+          return;
+        }
+        showListPicker(listData.lists || [], connection.selected_list_id, connection.selected_list_name);
+      });
       action("Scollega Amazon", function() {
         if (!confirm("Scollegare l'account Amazon da questa famiglia?")) return;
         amazonPanelRequest("POST", "/amazon/disconnect", {}, function(done) {
