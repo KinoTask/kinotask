@@ -9653,11 +9653,60 @@ function loadFamilyShoppingList() {
             remove.type = "button";
             remove.title = "Elimina articolo";
             remove.setAttribute("aria-label", "Elimina " + item.name);
-            remove.disabled = familyShoppingBusy || item.source === "amazon";
-            remove.hidden = item.source === "amazon";
+            remove.disabled = familyShoppingBusy;
+            remove.hidden = false;
             remove.onclick = function() {
               if (!window.confirm("Eliminare " + item.name + "?")) return;
               familyShoppingBusy = true;
+
+              if (item.source === "amazon") {
+                if (!item.amazon_item_id || !item.view_item_id || !item.shopping_list_id) {
+                  familyShoppingBusy = false;
+                  alert("Impossibile individuare la lista Amazon associata a questo articolo.");
+                  return;
+                }
+                amazonPanelRequest("POST", "/shopping/delete", {
+                  view_id: currentView,
+                  view_item_id: item.view_item_id,
+                  shopping_list_id: item.shopping_list_id,
+                  item_id: item.amazon_item_id
+                }, function(queued, result) {
+                  if (!queued || !result.command_id) {
+                    familyShoppingBusy = false;
+                    alert(result && result.error ? result.error : "Eliminazione Amazon non riuscita.");
+                    return;
+                  }
+                  var commandId = result.command_id;
+                  var attempts = 0;
+                  function checkAmazonDelete() {
+                    amazonPanelRequest("GET", "/shopping/command-status?id=" + encodeURIComponent(commandId), null, function(checked, status) {
+                      if (checked && status.status === "succeeded") {
+                        familyShoppingBusy = false;
+                        loadFamilyShoppingList();
+                        loadShoppingList();
+                        return;
+                      }
+                      if (checked && status.status === "failed") {
+                        familyShoppingBusy = false;
+                        alert(status.error || "Amazon non ha accettato l'eliminazione.");
+                        loadFamilyShoppingList();
+                        return;
+                      }
+                      attempts++;
+                      if (attempts >= 240) {
+                        familyShoppingBusy = false;
+                        alert("Eliminazione ancora in elaborazione. La lista verrà aggiornata alla prossima sincronizzazione.");
+                        loadFamilyShoppingList();
+                        return;
+                      }
+                      setTimeout(checkAmazonDelete, 500);
+                    });
+                  }
+                  checkAmazonDelete();
+                });
+                return;
+              }
+
               familyShoppingRequest(
                 "DELETE",
                 "/shopping/" + encodeURIComponent(item.id) + "?view_id=" + encodeURIComponent(currentView),
