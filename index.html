@@ -9619,7 +9619,7 @@ function loadFamilyShoppingList() {
             var checkbox = mk("input", "todo-check");
             checkbox.type = "checkbox";
             checkbox.checked = !!item.completed;
-            checkbox.disabled = familyShoppingBusy;
+            checkbox.disabled = familyShoppingBusy || item.source === "amazon";
             checkbox.setAttribute("aria-label", item.completed ?
               "Segna come da comprare" : "Segna come comprato");
             checkbox.onchange = function() {
@@ -9645,11 +9645,16 @@ function loadFamilyShoppingList() {
             row.appendChild(label);
 
             var actions = mk("span", "todo-actions");
+            if (item.source === "amazon") {
+              label.title = "Articolo importato dalla lista Amazon";
+              label.textContent += " · Amazon";
+            }
             var remove = mk("button", "todo-delete trash-button", "");
             remove.type = "button";
             remove.title = "Elimina articolo";
             remove.setAttribute("aria-label", "Elimina " + item.name);
-            remove.disabled = familyShoppingBusy;
+            remove.disabled = familyShoppingBusy || item.source === "amazon";
+            remove.hidden = item.source === "amazon";
             remove.onclick = function() {
               if (!window.confirm("Eliminare " + item.name + "?")) return;
               familyShoppingBusy = true;
