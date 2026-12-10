@@ -10130,9 +10130,32 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
         }
         selectedListId = option.value;
         selectedListName = option.textContent;
-        setText(status, "Lista aggiornata: " + selectedListName + ". Importazione pianificata.");
-        if (typeof loadShoppingList === "function") loadShoppingList();
-        if (typeof loadFamilyShoppingList === "function") loadFamilyShoppingList();
+        if (data.runner_started === false) {
+          setText(status, "Lista aggiornata: " + selectedListName + ". Avvio sincronizzazione non riuscito: " + (data.warning || "verrà riprovato dal controllo programmato."));
+          if (typeof loadShoppingList === "function") loadShoppingList();
+          if (typeof loadFamilyShoppingList === "function") loadFamilyShoppingList();
+          return;
+        }
+        setText(status, "Lista aggiornata: " + selectedListName + ". Sincronizzazione Amazon avviata...");
+        function waitForAmazonListSync(attempt) {
+          amazonPanelRequest("GET", "/amazon/connection", null, function(syncOk, syncData) {
+            var current = syncOk && syncData && syncData.connection;
+            if (current && current.selected_list_id === selectedListId && current.last_sync_at) {
+              setText(status, "Sincronizzazione completata: " + selectedListName + ".");
+              if (typeof loadShoppingList === "function") loadShoppingList();
+              if (typeof loadFamilyShoppingList === "function") loadFamilyShoppingList();
+              return;
+            }
+            if (attempt >= 60) {
+              setText(status, "Lista aggiornata. La sincronizzazione è ancora in corso; la lista si aggiornerà automaticamente.");
+              if (typeof loadShoppingList === "function") loadShoppingList();
+              if (typeof loadFamilyShoppingList === "function") loadFamilyShoppingList();
+              return;
+            }
+            setTimeout(function() { waitForAmazonListSync(attempt + 1); }, 3000);
+          });
+        }
+        waitForAmazonListSync(0);
       });
     });
   }
