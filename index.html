@@ -9575,8 +9575,8 @@ function loadFamilyShoppingList() {
       }
 
       var tabs = mk("div", "seg two family-shopping-tabs");
-      var pendingButton = mk("button", "", "DA COMPRARE");
-      var completedButton = mk("button", "", "COMPRATO");
+      var pendingButton = mk("button", "", "DA COMPRARE (" + pending.length + ")");
+      var completedButton = mk("button", "", "COMPRATO (" + completed.length + ")");
       pendingButton.type = "button";
       completedButton.type = "button";
       pendingButton.classList.add("active");
@@ -10020,7 +10020,11 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
   var footer = mk("div", "route-config-footer", "");
   var close = mk("button", "route-config-back", "Chiudi");
   close.type = "button";
-  close.onclick = function() { setHidden(menu, true); menu._configAnchor = null; };
+  close.onclick = function() {
+    setHidden(menu, true);
+    menu._configAnchor = null;
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
+  };
   footer.appendChild(close);
   wrap.appendChild(footer);
   menu.appendChild(wrap);
@@ -10214,9 +10218,17 @@ function loadShoppingList() {
   var amazonConfig = $("shoppingAmazonConfig");
   var amazonConfigButton = $("shoppingConfigButton");
   if (amazonConfigButton && amazonConfig) {
-    amazonConfigButton.onclick = function() {
+    amazonConfigButton.onclick = function(ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      var openMenu = $("dashboardAddBoxPanel");
+      if (openMenu && !openMenu.hidden && openMenu._configAnchor === amazonConfigButton) {
+        setHidden(openMenu, true);
+        openMenu._configAnchor = null;
+        amazonConfigButton.setAttribute("aria-expanded", "false");
+        return;
+      }
       amazonConfigButton.setAttribute("aria-expanded", "true");
-      renderAmazonConnectionPanel(amazonConfig, amazonConfigButton);
+      renderAmazonConnectionPanel(amazonConfig, amazonConfigButton, true);
     };
   }
 
