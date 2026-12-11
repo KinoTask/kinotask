@@ -9654,7 +9654,9 @@ function loadFamilyShoppingList() {
             remove.title = "Elimina articolo";
             remove.setAttribute("aria-label", "Elimina " + item.name);
             remove.disabled = familyShoppingBusy;
-            remove.hidden = false;
+            // Senza il box Amazon nella vista non esiste un'associazione
+            // utilizzabile per inviare comandi di modifica/eliminazione.
+            remove.hidden = item.source === "amazon" && !item.view_item_id;
             remove.onclick = function() {
               if (!window.confirm("Eliminare " + item.name + "?")) return;
               familyShoppingBusy = true;
