@@ -9654,22 +9654,18 @@ function loadFamilyShoppingList() {
             remove.title = "Elimina articolo";
             remove.setAttribute("aria-label", "Elimina " + item.name);
             remove.disabled = familyShoppingBusy;
-            // Senza il box Amazon nella vista non esiste un'associazione
-            // utilizzabile per inviare comandi di modifica/eliminazione.
-            remove.hidden = item.source === "amazon" && !item.view_item_id;
             remove.onclick = function() {
               if (!window.confirm("Eliminare " + item.name + "?")) return;
               familyShoppingBusy = true;
 
               if (item.source === "amazon") {
-                if (!item.amazon_item_id || !item.view_item_id || !item.shopping_list_id) {
+                if (!item.amazon_item_id || !item.shopping_list_id) {
                   familyShoppingBusy = false;
                   alert("Impossibile individuare la lista Amazon associata a questo articolo.");
                   return;
                 }
                 amazonPanelRequest("POST", "/shopping/delete", {
                   view_id: currentView,
-                  view_item_id: item.view_item_id,
                   shopping_list_id: item.shopping_list_id,
                   item_id: item.amazon_item_id
                 }, function(queued, result) {
