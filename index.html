@@ -15275,7 +15275,7 @@ function openLayoutManagement(){
 			if(used.indexOf(catalogBox.id) !== -1){ continue; }
 			var option = document.createElement("option");
 			option.value = catalogBox.id;
-			option.textContent = catalogBox.title;
+			option.textContent = catalogBox.element_key === "shopping" ? catalogBox.title + " (Beta)" : catalogBox.title;
 			addSelect.appendChild(option);
 		}
 
