@@ -10066,7 +10066,12 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
   menu.style.boxSizing = "border-box";
   var wrap = mk("div", "agenda-config-card", "");
   wrap.style.cssText = "padding:12px;display:flex;flex-direction:column;gap:9px;";
-  var heading = mk("div", "agenda-config-title", "CONFIGURA AMAZON");
+  var heading = mk("div", "agenda-config-title", "");
+  var headingText = mk("span", "", "CONFIGURA AMAZON");
+  var betaLabel = mk("span", "", "(Beta)");
+  betaLabel.style.cssText = "display:inline-block;margin-left:7px;font-size:0.78em;font-weight:400;color:#8a6b22;vertical-align:baseline;";
+  heading.appendChild(headingText);
+  heading.appendChild(betaLabel);
   wrap.appendChild(heading);
   var panel = mk("div", "amazon-connection-panel");
   panel.style.cssText = "display:flex;flex-direction:column;gap:5px;";
