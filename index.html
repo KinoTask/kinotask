@@ -9626,12 +9626,65 @@ function loadFamilyShoppingList() {
             var checkbox = mk("input", "todo-check");
             checkbox.type = "checkbox";
             checkbox.checked = !!item.completed;
-            checkbox.disabled = familyShoppingBusy || item.source === "amazon";
+            var amazonItemEditable = item.source !== "amazon" ||
+              (!!item.amazon_item_id && !!item.shopping_list_id &&
+               !!item.amazon_created_at && Number.isInteger(item.version));
+            checkbox.disabled = familyShoppingBusy || !amazonItemEditable;
+            if (!amazonItemEditable && item.source === "amazon") {
+              checkbox.title = "Articolo Amazon non modificabile: mancano i dati di creazione o versione restituiti da Amazon.";
+            }
             checkbox.setAttribute("aria-label", item.completed ?
               "Segna come da comprare" : "Segna come comprato");
             checkbox.onchange = function() {
               if (familyShoppingBusy) return;
               familyShoppingBusy = true;
+              checkbox.disabled = true;
+
+              if (item.source === "amazon") {
+                amazonPanelRequest("POST", "/shopping/update", {
+                  view_id: currentView,
+                  shopping_list_id: item.shopping_list_id,
+                  item_id: item.amazon_item_id,
+                  completed: checkbox.checked
+                }, function(queued, result) {
+                  if (!queued || !result.command_id) {
+                    familyShoppingBusy = false;
+                    alert(result && result.error ? result.error : "Aggiornamento Amazon non riuscito.");
+                    loadFamilyShoppingList();
+                    return;
+                  }
+
+                  var commandId = result.command_id;
+                  var attempts = 0;
+                  function checkAmazonUpdate() {
+                    amazonPanelRequest("GET", "/shopping/command-status?id=" + encodeURIComponent(commandId), null, function(checked, status) {
+                      if (checked && status.status === "succeeded") {
+                        familyShoppingBusy = false;
+                        loadFamilyShoppingList();
+                        loadShoppingList();
+                        return;
+                      }
+                      if (checked && status.status === "failed") {
+                        familyShoppingBusy = false;
+                        alert(status.error || "Amazon non ha accettato la modifica.");
+                        loadFamilyShoppingList();
+                        return;
+                      }
+                      attempts++;
+                      if (attempts >= 240) {
+                        familyShoppingBusy = false;
+                        alert("Modifica ancora in elaborazione. La lista verrà aggiornata alla prossima sincronizzazione.");
+                        loadFamilyShoppingList();
+                        return;
+                      }
+                      setTimeout(checkAmazonUpdate, 500);
+                    });
+                  }
+                  checkAmazonUpdate();
+                });
+                return;
+              }
+
               familyShoppingRequest(
                 "PATCH",
                 "/shopping/" + encodeURIComponent(item.id) + "?view_id=" + encodeURIComponent(currentView),
