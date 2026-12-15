@@ -9577,40 +9577,50 @@ function loadFamilyShoppingList() {
       var items = Array.isArray(data.items) ? data.items : [];
       var pending = [];
       var completed = [];
+      var pendingCommits = [];
       for (var i=0; i<items.length; i++) {
         (items[i].completed ? completed : pending).push(items[i]);
       }
 
-      var tabs = mk("div", "seg two family-shopping-tabs");
+      var tabs = mk("div", "seg family-shopping-tabs");
       var pendingButton = mk("button", "", "DA COMPRARE (" + pending.length + ")");
+      var committingButton = mk("button", "", "PENDING (0)");
       var completedButton = mk("button", "", "COMPRATO (" + completed.length + ")");
       pendingButton.type = "button";
+      committingButton.type = "button";
       completedButton.type = "button";
       pendingButton.classList.add("active");
       tabs.appendChild(pendingButton);
+      tabs.appendChild(committingButton);
       tabs.appendChild(completedButton);
       list.appendChild(tabs);
 
       var pendingSection = mk("div", "family-shopping-section");
+      var committingSection = mk("div", "family-shopping-section");
       var completedSection = mk("div", "family-shopping-section");
+      committingSection.style.display = "none";
       completedSection.style.display = "none";
       list.appendChild(pendingSection);
+      list.appendChild(committingSection);
       list.appendChild(completedSection);
 
-      pendingButton.onclick = function() {
-        pendingSection.style.display = "block";
-        completedSection.style.display = "none";
-        pendingButton.classList.add("active");
-        completedButton.classList.remove("active");
+      function updateFamilyShoppingTabCounts() {
+        pendingButton.textContent = "DA COMPRARE (" + pending.length + ")";
+        committingButton.textContent = "PENDING (" + pendingCommits.length + ")";
+        completedButton.textContent = "COMPRATO (" + completed.length + ")";
+      }
+      function showFamilyShoppingSection(which) {
+        pendingSection.style.display = which === "pending" ? "block" : "none";
+        committingSection.style.display = which === "committing" ? "block" : "none";
+        completedSection.style.display = which === "completed" ? "block" : "none";
+        pendingButton.classList.toggle("active", which === "pending");
+        committingButton.classList.toggle("active", which === "committing");
+        completedButton.classList.toggle("active", which === "completed");
         scheduleAlign();
-      };
-      completedButton.onclick = function() {
-        pendingSection.style.display = "none";
-        completedSection.style.display = "block";
-        pendingButton.classList.remove("active");
-        completedButton.classList.add("active");
-        scheduleAlign();
-      };
+      }
+      pendingButton.onclick = function() { showFamilyShoppingSection("pending"); };
+      committingButton.onclick = function() { showFamilyShoppingSection("committing"); };
+      completedButton.onclick = function() { showFamilyShoppingSection("completed"); };
 
       function renderRows(target, rows, isCompleted) {
         if (!rows.length) {
@@ -9641,6 +9651,15 @@ function loadFamilyShoppingList() {
               checkbox.disabled = true;
 
               if (item.source === "amazon") {
+                if (checkbox.checked) {
+                  var pendingIndex = pending.indexOf(item);
+                  if (pendingIndex !== -1) pending.splice(pendingIndex, 1);
+                  if (pendingCommits.indexOf(item) === -1) pendingCommits.push(item);
+                  row.classList.add("family-shopping-committing");
+                  committingSection.appendChild(row);
+                  updateFamilyShoppingTabCounts();
+                  if (pending.length === 0) showFamilyShoppingSection("committing");
+                }
                 amazonPanelRequest("POST", "/shopping/update", {
                   view_id: currentView,
                   shopping_list_id: item.shopping_list_id,
@@ -9785,6 +9804,8 @@ function loadFamilyShoppingList() {
 
       renderRows(pendingSection, pending, false);
       renderRows(completedSection, completed, true);
+      updateFamilyShoppingTabCounts();
+      if (!pending.length && pendingCommits.length) showFamilyShoppingSection("committing");
       setTimes($("familyShoppingTimes"), null, new Date(), false, 0, false);
       scheduleAlign();
     }
