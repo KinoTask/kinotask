@@ -9628,10 +9628,10 @@ function loadFamilyShoppingList() {
             checkbox.checked = !!item.completed;
             var amazonItemEditable = item.source !== "amazon" ||
               (!!item.amazon_item_id && !!item.shopping_list_id &&
-               !!item.amazon_created_at && Number.isInteger(item.version));
+               Number.isInteger(item.version));
             checkbox.disabled = familyShoppingBusy || !amazonItemEditable;
             if (!amazonItemEditable && item.source === "amazon") {
-              checkbox.title = "Articolo Amazon non modificabile: mancano i dati di creazione o versione restituiti da Amazon.";
+              checkbox.title = "Articolo Amazon non modificabile: manca la versione necessaria per l'aggiornamento.";
             }
             checkbox.setAttribute("aria-label", item.completed ?
               "Segna come da comprare" : "Segna come comprato");
