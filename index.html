@@ -10958,7 +10958,15 @@ function loadShoppingList() {
           updateCommitButtons();
         });
 
-        container.appendChild(row);
+        if (draft && draft.desiredStatus !== isCompleted) {
+          row.classList.remove("completed");
+          var pendingDirection = mk("span", "small shopping-pending-direction",
+            draft.desiredStatus ? " → COMPRATO" : " → DA COMPRARE");
+          label.appendChild(pendingDirection);
+          committingSection.appendChild(row);
+        } else {
+          container.appendChild(row);
+        }
       }
 
 	  // Inserimento pulsanti sopra le rispettive liste
