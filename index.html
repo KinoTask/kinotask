@@ -9659,6 +9659,7 @@ function loadFamilyShoppingList() {
                 if (nextIndex !== -1) nextRows.splice(nextIndex, 1);
                 if (pendingCommits.indexOf(item) === -1) pendingCommits.push(item);
                 row.classList.add("family-shopping-committing");
+                row.classList.toggle("completed", checkbox.checked);
                 var direction = row.querySelector(".family-shopping-pending-direction");
                 if (!direction) {
                   direction = mk("span", "small family-shopping-pending-direction");
@@ -10932,8 +10933,10 @@ function loadShoppingList() {
           if (desiredStatus === isCompleted) {
             delete shoppingDrafts[key];
             if (directionLabel && directionLabel.parentNode) directionLabel.parentNode.removeChild(directionLabel);
+            row.classList.toggle("completed", isCompleted);
             (isCompleted ? completedSection : pendingSection).appendChild(row);
           } else {
+            row.classList.remove("completed");
             shoppingDrafts[key] = {
               view_id: currentView,
               view_item_id: list.view_item_id,
