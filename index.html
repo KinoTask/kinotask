@@ -9651,15 +9651,23 @@ function loadFamilyShoppingList() {
               checkbox.disabled = true;
 
               if (item.source === "amazon") {
-                if (checkbox.checked) {
-                  var pendingIndex = pending.indexOf(item);
-                  if (pendingIndex !== -1) pending.splice(pendingIndex, 1);
-                  if (pendingCommits.indexOf(item) === -1) pendingCommits.push(item);
-                  row.classList.add("family-shopping-committing");
-                  committingSection.appendChild(row);
-                  updateFamilyShoppingTabCounts();
-                  if (pending.length === 0) showFamilyShoppingSection("committing");
+                var oldRows = checkbox.checked ? pending : completed;
+                var oldIndex = oldRows.indexOf(item);
+                if (oldIndex !== -1) oldRows.splice(oldIndex, 1);
+                var nextRows = checkbox.checked ? completed : pending;
+                var nextIndex = nextRows.indexOf(item);
+                if (nextIndex !== -1) nextRows.splice(nextIndex, 1);
+                if (pendingCommits.indexOf(item) === -1) pendingCommits.push(item);
+                row.classList.add("family-shopping-committing");
+                var direction = row.querySelector(".family-shopping-pending-direction");
+                if (!direction) {
+                  direction = mk("span", "small family-shopping-pending-direction");
+                  label.appendChild(direction);
                 }
+                direction.textContent = checkbox.checked ? " → COMPRATO" : " → DA COMPRARE";
+                committingSection.appendChild(row);
+                updateFamilyShoppingTabCounts();
+                showFamilyShoppingSection("committing");
                 amazonPanelRequest("POST", "/shopping/update", {
                   view_id: currentView,
                   shopping_list_id: item.shopping_list_id,
@@ -10486,25 +10494,45 @@ function loadShoppingList() {
       // TABS
       // --------------------------------------------------
 
-      var tabs = mk("div", "seg two");
+      var tabs = mk("div", "seg family-shopping-tabs");
 
-      var pendingButton = mk("button", "", "DA COMPRARE");
-      var completedButton = mk("button", "", "COMPRATO");
+      var pendingButton = mk("button", "", "DA COMPRARE (" + pending.length + ")");
+      var committingButton = mk("button", "", "PENDING (0)");
+      var completedButton = mk("button", "", "COMPRATO (" + completed.length + ")");
 
       pendingButton.type = "button";
+      committingButton.type = "button";
       completedButton.type = "button";
 
       tabs.appendChild(pendingButton);
+      tabs.appendChild(committingButton);
       tabs.appendChild(completedButton);
-
       box.appendChild(tabs);
 
       var pendingSection = mk("div", "shopping-section");
+      var committingSection = mk("div", "shopping-section");
       var completedSection = mk("div", "shopping-section");
-
+      committingSection.style.display = "none";
       completedSection.style.display = "none";
 
       pendingButton.classList.add("active");
+      function updateShoppingTabCounts() {
+        pendingButton.textContent = "DA COMPRARE (" + pendingSection.querySelectorAll(".shopping-item").length + ")";
+        committingButton.textContent = "PENDING (" + committingSection.querySelectorAll(".shopping-item").length + ")";
+        completedButton.textContent = "COMPRATO (" + completedSection.querySelectorAll(".shopping-item").length + ")";
+      }
+      function showShoppingSection(which) {
+        pendingSection.style.display = which === "pending" ? "block" : "none";
+        committingSection.style.display = which === "committing" ? "block" : "none";
+        completedSection.style.display = which === "completed" ? "block" : "none";
+        pendingButton.classList.toggle("active", which === "pending");
+        committingButton.classList.toggle("active", which === "committing");
+        completedButton.classList.toggle("active", which === "completed");
+        scheduleAlign();
+      }
+      pendingButton.onclick = function(){ showShoppingSection("pending"); };
+      committingButton.onclick = function(){ showShoppingSection("committing"); };
+      completedButton.onclick = function(){ showShoppingSection("completed"); };
 
       pendingButton.addEventListener(
         "click",
@@ -10546,6 +10574,10 @@ function loadShoppingList() {
         )
       );
 
+
+      box.appendChild(pendingSection);
+      box.appendChild(committingSection);
+      box.appendChild(completedSection);
 
       // --------------------------------------------------
       // PULSANTI DI CONFERMA
@@ -10896,12 +10928,12 @@ function loadShoppingList() {
 
           var desiredStatus = checkbox.checked;
 
+          var directionLabel = row.querySelector(".shopping-pending-direction");
           if (desiredStatus === isCompleted) {
-
             delete shoppingDrafts[key];
-
+            if (directionLabel && directionLabel.parentNode) directionLabel.parentNode.removeChild(directionLabel);
+            (isCompleted ? completedSection : pendingSection).appendChild(row);
           } else {
-
             shoppingDrafts[key] = {
               view_id: currentView,
               view_item_id: list.view_item_id,
@@ -10910,9 +10942,16 @@ function loadShoppingList() {
               desiredStatus: desiredStatus,
               originalStatus: isCompleted
             };
-
+            if (!directionLabel) {
+              directionLabel = mk("span", "small shopping-pending-direction");
+              label.appendChild(directionLabel);
+            }
+            directionLabel.textContent = desiredStatus ? " → COMPRATO" : " → DA COMPRARE";
+            committingSection.appendChild(row);
+            showShoppingSection("committing");
           }
 
+          updateShoppingTabCounts();
           updateCommitButtons();
         });
 
@@ -10984,6 +11023,8 @@ function loadShoppingList() {
         );
       }
 
+
+      updateShoppingTabCounts();
 
       // --------------------------------------------------
       // INVIO MODIFICHE RAGGRUPPATE
