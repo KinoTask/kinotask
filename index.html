@@ -15769,8 +15769,8 @@ function openViewSchedule(){
       var wrap=mk("label","","");wrap.style.display="flex";wrap.style.flexDirection="column";wrap.style.gap="3px";wrap.style.fontSize="12px";
       wrap.appendChild(mk("span","small",caption));var input=document.createElement("input");input.type="time";input.value=value;input.step="900";input.min=min;input.max=max;input.disabled=!!disabled;input.style.width="118px";input.style.margin="0";wrap.appendChild(input);editor.appendChild(wrap);return input;
     }
-    var start=field("Inizio",timeText(it.start),timeText(index?items[selected-1].start:0),timeText(it.end),selected===0);
-    var end=field("Fine",timeText(it.end),timeText(it.start),timeText(index<items.length-1?items[selected+1].end:1440),selected===items.length-1);
+    var start=field("Inizio",timeText(it.start),timeText(selected>0?items[selected-1].start:0),timeText(it.end),selected===0);
+    var end=field("Fine",timeText(it.end),timeText(it.start),timeText(selected<items.length-1?items[selected+1].end:1440),selected===items.length-1);
     var apply=mk("button","","Applica orari");apply.type="button";apply.style.margin="0";apply.style.width="auto";apply.onclick=function(){
       var a=parseTime(start.value),b=parseTime(end.value);
       if(!start.value||!end.value||a%15||b%15||b<=a){status.textContent="Inserisci orari validi, a intervalli di 15 minuti.";status.style.color="#b3261e";return;}
