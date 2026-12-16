@@ -15788,7 +15788,7 @@ function openViewSchedule(){
   }
   function buildLegacy(){
     var legacy=[];
-    for(var i=0;i<USERS.length;i++){var u=USERS[i];if(!u.schedule_start||!u.schedule_end||!u.view_id)continue;
+    for(var i=0;i<USERS.length;i++){var u=USERS[i];if(!u.schedule_start||!u.schedule_end||!u.view_id||!findItem(DASHBOARD_VIEWS,function(v){return String(v.id)===String(u.view_id);}))continue;
       var st=parseTime(u.schedule_start),en=parseTime(u.schedule_end);if(en>st)legacy.push({start:st,end:en,view_id:u.view_id});}
     for(var d=0;d<7;d++)days[d]=normalize(legacy);
   }
