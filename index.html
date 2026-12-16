@@ -15703,66 +15703,111 @@ function openViewSchedule(){
   closeViewSchedule();
   var trigger=document.querySelector(".view-switcher-schedule-button");if(!trigger)return;
   var panel=mk("div","","");panel.id="viewSchedulePopup";panel.style.position="fixed";panel.style.zIndex="10000";
-  panel.style.width="680px";panel.style.maxWidth="calc(100vw - 16px)";panel.style.maxHeight="85vh";panel.style.overflowY="auto";
+  panel.style.width="760px";panel.style.maxWidth="calc(100vw - 16px)";panel.style.maxHeight="88vh";panel.style.overflowY="auto";
   panel.style.boxSizing="border-box";panel.style.padding="14px";panel.style.background="#fff";panel.style.border="1px solid #d8d8d0";
   panel.style.borderRadius="14px";panel.style.boxShadow="0 8px 28px rgba(0,0,0,.2)";document.body.appendChild(panel);
-  var rect=trigger.getBoundingClientRect(),w=Math.min(680,window.innerWidth-16);
-  var left=Math.max(8,Math.min(rect.right-w,window.innerWidth-w-8)),top=rect.bottom+8;
-  if(top+Math.min(panel.scrollHeight,window.innerHeight*.85)>window.innerHeight-8)top=Math.max(8,rect.top-Math.min(panel.scrollHeight,window.innerHeight*.85)-8);
-  panel.style.left=left+"px";panel.style.top=top+"px";
-  var box=mk("div","user-management-panel","");box.style.padding="0";box.style.display="flex";box.style.flexDirection="column";
-  box.style.gap="10px";box.style.width="100%";box.style.boxSizing="border-box";panel.appendChild(box);
+  var rect=trigger.getBoundingClientRect(),w=Math.min(760,window.innerWidth-16);
+  panel.style.left=Math.max(8,Math.min(rect.right-w,window.innerWidth-w-8))+"px";
+  panel.style.top=Math.max(8,Math.min(rect.bottom+8,window.innerHeight-520))+"px";
+  var box=mk("div","user-management-panel","");box.style.padding="0";box.style.display="flex";box.style.flexDirection="column";box.style.gap="10px";box.style.width="100%";box.style.boxSizing="border-box";panel.appendChild(box);
   var heading=mk("div","","ORARI DELLE VISTE");heading.style.fontWeight="bold";heading.style.fontSize="18px";box.appendChild(heading);
-  box.appendChild(mk("div","small","Imposta una o più fasce per ogni giorno della settimana. Durante ciascuna fascia verrà mostrata automaticamente la vista selezionata."));
-  var content=mk("div","","");content.style.display="flex";content.style.flexDirection="column";content.style.gap="9px";box.appendChild(content);
+  box.appendChild(mk("div","small","Ogni giorno è rappresentato da una timeline completa 00:00–24:00. Le fasce sono contigue: modificando un confine si sposta automaticamente quello della fascia adiacente."));
+  var tabs=mk("div","","");tabs.style.display="flex";tabs.style.flexWrap="wrap";tabs.style.gap="4px";box.appendChild(tabs);
+  var timeline=mk("div","","");timeline.style.display="flex";timeline.style.flexDirection="column";timeline.style.gap="8px";box.appendChild(timeline);
   var status=mk("div","small","Caricamento configurazione...");box.appendChild(status);
   var actions=mk("div","","");actions.style.display="flex";actions.style.gap="8px";actions.style.justifyContent="flex-end";box.appendChild(actions);
   var close=mk("button","","Chiudi");close.type="button";close.style.margin="0";close.style.width="auto";close.onclick=closeViewSchedule;actions.appendChild(close);
   var save=mk("button","","Salva orari");save.type="button";save.style.margin="0";save.style.width="auto";actions.appendChild(save);
-  var dayNames=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"],rules=[],dayRules=[];
-  function makeRule(day,rule){
-    var row=mk("div","","");row.style.display="flex";row.style.alignItems="center";row.style.flexWrap="wrap";row.style.gap="6px";row.style.padding="5px 0";
-    var start=document.createElement("input");start.type="time";start.value=rule.start||"07:00";start.style.width="112px";start.style.margin="0";row.appendChild(start);
-    row.appendChild(mk("span","small","–"));
-    var end=document.createElement("input");end.type="time";end.value=rule.end||"08:00";end.style.width="112px";end.style.margin="0";row.appendChild(end);
-    var select=document.createElement("select");select.style.flex="1 1 180px";select.style.minWidth="150px";select.style.margin="0";
-    for(var vi=0;vi<DASHBOARD_VIEWS.length;vi++){var view=DASHBOARD_VIEWS[vi],option=document.createElement("option");option.value=String(view.id);option.textContent=view.title||view.name||view.id;if(String(rule.view_id||"")===String(view.id))option.selected=true;select.appendChild(option);}
-    if(!rule.view_id&&select.options.length)select.selectedIndex=0;row.appendChild(select);
-    var entry={day:day,startInput:start,endInput:end,viewSelect:select,row:row};
-    var remove=mk("button","","×");remove.type="button";remove.title="Rimuovi fascia";remove.style.margin="0";remove.style.width="34px";remove.style.minWidth="34px";
-    remove.onclick=function(){dayRules.splice(dayRules.indexOf(entry),1);drawRows();};row.appendChild(remove);dayRules.push(entry);return row;
-  }
-  function drawRows(){
-    for(var i=0;i<content.children.length;i++){var section=content.children[i],day=section._day;clear(section._rows);
-      for(var j=0;j<dayRules.length;j++)if(dayRules[j].day===day)section._rows.appendChild(dayRules[j].row);}
+  var names=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"],days=[],activeDay=1,selected=0,shared=null;
+  for(var v=0;v<DASHBOARD_VIEWS.length;v++)if(DASHBOARD_VIEWS[v].view_type==="shared"){shared=DASHBOARD_VIEWS[v].id;break;}
+  if(shared===null&&DASHBOARD_VIEWS.length)shared=DASHBOARD_VIEWS[0].id;
+  function viewName(id){for(var i=0;i<DASHBOARD_VIEWS.length;i++)if(String(DASHBOARD_VIEWS[i].id)===String(id))return DASHBOARD_VIEWS[i].title||DASHBOARD_VIEWS[i].name||id;return String(id||"Vista");}
+  function timeText(n){var h=Math.floor(n/60),m=n%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m;}
+  function parseTime(s){var p=String(s||"").split(":");return Number(p[0])*60+Number(p[1]);}
+  function normalize(items){
+    var sorted=(items||[]).filter(function(x){return x&&isFinite(x.start)&&isFinite(x.end)&&x.end>x.start&&x.start>=0&&x.end<=1440;}).sort(function(a,b){return a.start-b.start;});
+    var out=[],cursor=0;
+    for(var i=0;i<sorted.length;i++){
+      var x=sorted[i],st=Math.max(cursor,x.start),en=Math.min(1440,x.end);
+      if(st>cursor)out.push({start:cursor,end:st,view_id:shared});
+      if(en>st)out.push({start:st,end:en,view_id:x.view_id||shared});
+      cursor=Math.max(cursor,en);
+    }
+    if(cursor<1440)out.push({start:cursor,end:1440,view_id:shared});
+    return out.length?out:[{start:0,end:1440,view_id:shared}];
   }
   function draw(){
-    clear(content);dayRules=[];
-    for(var d=1;d<=7;d++){(function(day){
-      var section=mk("div","","");section.style.border="1px solid #deded6";section.style.borderRadius="8px";section.style.padding="7px 9px";
-      var header=mk("div","","");header.style.display="flex";header.style.alignItems="center";header.style.justifyContent="space-between";header.style.gap="8px";
-      var title=mk("div","",dayNames[day-1]);title.style.fontWeight="bold";header.appendChild(title);
-      var add=mk("button","","+ Aggiungi fascia");add.type="button";add.style.margin="0";add.style.width="auto";add.style.padding="4px 8px";
-      add.onclick=function(){makeRule(day,{start:"07:00",end:"08:00",view_id:DASHBOARD_VIEWS[0]&&DASHBOARD_VIEWS[0].id});drawRows();};header.appendChild(add);section.appendChild(header);
-      var rowsHost=mk("div","","");rowsHost.style.display="flex";rowsHost.style.flexDirection="column";rowsHost.style.gap="2px";section.appendChild(rowsHost);
-      section._rows=rowsHost;section._day=day;content.appendChild(section);
-    })(d);}
-    for(var ri=0;ri<rules.length;ri++){var section=content.children[Number(rules[ri].day)-1];if(section)section._rows.appendChild(makeRule(Number(rules[ri].day),rules[ri]));}
+    clear(tabs);clear(timeline);
+    for(var d=1;d<=7;d++)(function(day){
+      var tab=mk("button","",names[day-1]);tab.type="button";tab.style.margin="0";tab.style.width="auto";tab.style.padding="5px 8px";
+      if(day===activeDay)tab.classList.add("sel");tab.onclick=function(){activeDay=day;selected=0;draw();};tabs.appendChild(tab);
+    })(d);
+    var items=days[activeDay-1],track=mk("div","","");track.style.display="flex";track.style.height="54px";track.style.border="1px solid #bbb";track.style.borderRadius="6px";track.style.overflow="hidden";timeline.appendChild(track);
+    for(var i=0;i<items.length;i++)(function(index){
+      var it=items[index],block=mk("button","",viewName(it.view_id)+"\n"+timeText(it.start)+"–"+timeText(it.end));
+      block.type="button";block.style.margin="0";block.style.padding="3px 2px";block.style.width=((it.end-it.start)/1440*100)+"%";block.style.minWidth="0";block.style.borderRadius="0";block.style.borderRight="1px solid #fff";block.style.whiteSpace="pre-line";block.style.fontSize="10px";block.style.lineHeight="1.2";block.style.overflow="hidden";block.title=viewName(it.view_id)+" "+timeText(it.start)+"–"+timeText(it.end);
+      if(index===selected)block.style.outline="3px solid #555";block.onclick=function(){selected=index;draw();};track.appendChild(block);
+    })(i);
+    var scale=mk("div","small","00:00　　　　　　　　　　　　　　　　　　　　　　　　　12:00　　　　　　　　　　　　　　　　　　　　　　　　　24:00");timeline.appendChild(scale);
+    var list=mk("div","","");list.style.display="flex";list.style.flexDirection="column";list.style.gap="5px";timeline.appendChild(list);
+    for(var ri=0;ri<items.length;ri++)(function(index){
+      var it=items[index],row=mk("div","","");row.style.display="flex";row.style.alignItems="center";row.style.flexWrap="wrap";row.style.gap="6px";row.style.padding="6px";row.style.border="1px solid "+(index===selected?"#777":"#ddd");row.style.borderRadius="6px";
+      var label=mk("div","",timeText(it.start)+" – "+timeText(it.end));label.style.minWidth="105px";label.style.fontWeight="bold";row.appendChild(label);
+      var sel=document.createElement("select");sel.style.flex="1 1 180px";sel.style.margin="0";
+      for(var vi=0;vi<DASHBOARD_VIEWS.length;vi++){var op=document.createElement("option");op.value=DASHBOARD_VIEWS[vi].id;op.textContent=viewName(op.value);if(String(it.view_id)===String(op.value))op.selected=true;sel.appendChild(op);}
+      sel.onchange=function(){it.view_id=sel.value;selected=index;draw();};row.appendChild(sel);
+      var choose=mk("button","","Modifica fascia");choose.type="button";choose.style.margin="0";choose.style.width="auto";choose.onclick=function(){selected=index;drawEditor();};row.appendChild(choose);
+      list.appendChild(row);
+    })(ri);
+    drawEditor();
   }
-  function collectRules(){var result=[];for(var i=0;i<dayRules.length;i++){var item=dayRules[i];if(item.startInput.value&&item.endInput.value&&item.viewSelect.value)result.push({day:item.day,start:item.startInput.value,end:item.endInput.value,view_id:item.viewSelect.value});}return result;}
+  function drawEditor(){
+    var old=document.getElementById("viewScheduleEditor");if(old&&old.parentNode)old.parentNode.removeChild(old);
+    var items=days[activeDay-1],it=items[selected];if(!it)return;
+    var editor=mk("div","","");editor.id="viewScheduleEditor";editor.style.borderTop="1px solid #ddd";editor.style.paddingTop="9px";editor.style.display="flex";editor.style.flexWrap="wrap";editor.style.alignItems="end";editor.style.gap="8px";timeline.appendChild(editor);
+    function field(caption,value,min,max,disabled){
+      var wrap=mk("label","","");wrap.style.display="flex";wrap.style.flexDirection="column";wrap.style.gap="3px";wrap.style.fontSize="12px";
+      wrap.appendChild(mk("span","small",caption));var input=document.createElement("input");input.type="time";input.value=value;input.step="900";input.min=min;input.max=max;input.disabled=!!disabled;input.style.width="118px";input.style.margin="0";wrap.appendChild(input);editor.appendChild(wrap);return input;
+    }
+    var start=field("Inizio",timeText(it.start),timeText(index?items[selected-1].start:0),timeText(it.end),selected===0);
+    var end=field("Fine",timeText(it.end),timeText(it.start),timeText(index<items.length-1?items[selected+1].end:1440),selected===items.length-1);
+    var apply=mk("button","","Applica orari");apply.type="button";apply.style.margin="0";apply.style.width="auto";apply.onclick=function(){
+      var a=parseTime(start.value),b=parseTime(end.value);
+      if(!start.value||!end.value||a%15||b%15||b<=a){status.textContent="Inserisci orari validi, a intervalli di 15 minuti.";status.style.color="#b3261e";return;}
+      if(selected>0)items[selected-1].end=a;else if(a!==0){status.textContent="La prima fascia deve iniziare alle 00:00.";return;}
+      if(selected<items.length-1)items[selected+1].start=b;else if(b!==1440){status.textContent="L'ultima fascia deve terminare alle 24:00.";return;}
+      it.start=a;it.end=b;status.textContent="Fascia aggiornata. Ricorda di salvare.";status.style.color="#555";draw();
+    };editor.appendChild(apply);
+    var split=mk("button","","Dividi fascia");split.type="button";split.style.margin="0";split.style.width="auto";split.disabled=it.end-it.start<30;split.onclick=function(){
+      var mid=Math.floor(((it.start+it.end)/2)/15)*15;if(mid<=it.start||mid>=it.end)return;
+      var second={start:mid,end:it.end,view_id:shared};it.end=mid;items.splice(selected+1,0,second);selected++;status.textContent="Fascia divisa. Seleziona la vista della nuova fascia e salva.";draw();
+    };editor.appendChild(split);
+    var merge=mk("button","","Unisci con successiva");merge.type="button";merge.style.margin="0";merge.style.width="auto";merge.disabled=selected>=items.length-1;merge.onclick=function(){
+      if(selected>=items.length-1)return;it.end=items[selected+1].end;items.splice(selected+1,1);status.textContent="Fasce unite. Salva per confermare.";draw();
+    };editor.appendChild(merge);
+  }
+  function buildLegacy(){
+    var legacy=[];
+    for(var i=0;i<USERS.length;i++){var u=USERS[i];if(!u.schedule_start||!u.schedule_end||!u.view_id)continue;
+      var st=parseTime(u.schedule_start),en=parseTime(u.schedule_end);if(en>st)legacy.push({start:st,end:en,view_id:u.view_id});}
+    for(var d=0;d<7;d++)days[d]=normalize(legacy);
+  }
   save.onclick=function(){
-    var next=collectRules();
-    for(var i=0;i<next.length;i++){if(next[i].start===next[i].end){status.textContent="L'orario iniziale e finale devono essere diversi.";status.style.color="#b3261e";return;}
-      for(var j=i+1;j<next.length;j++)if(next[i].day===next[j].day&&next[i].start===next[j].start){status.textContent="Hai inserito due fasce con lo stesso orario iniziale.";status.style.color="#b3261e";return;}}
+    var next=[];for(var d=1;d<=7;d++)for(var i=0;i<days[d-1].length;i++){var it=days[d-1][i];next.push({day:d,start:timeText(it.start),end:timeText(it.end),view_id:it.view_id});}
     save.disabled=true;status.textContent="Salvataggio in corso...";status.style.color="#555";
     usersRequest("PUT","/views/schedule",{rules:next},function(err,result){save.disabled=false;
       if(err||!result||!result.ok){status.textContent=err||(result&&result.error)||"Salvataggio non riuscito.";status.style.color="#b3261e";return;}
-      DASHBOARD_VIEW_SCHEDULE=Array.isArray(result.rules)?result.rules:next;status.textContent="Orari salvati.";status.style.color="#287548";checkScheduledView();});
+      DASHBOARD_VIEW_SCHEDULE=Array.isArray(result.rules)?result.rules:next;status.textContent="Orari salvati.";status.style.color="#287548";checkScheduledView();
+    });
   };
   usersRequest("GET","/views/schedule",null,function(err,result){
     if(err||!result||!result.ok){status.textContent=err||(result&&result.error)||"Impossibile caricare gli orari.";status.style.color="#b3261e";save.disabled=true;return;}
-    rules=Array.isArray(result.rules)?result.rules.map(function(rule){return {day:Number(rule.day),start:rule.start,end:rule.end,view_id:rule.view_id};}):[];
-    DASHBOARD_VIEW_SCHEDULE=rules.slice();draw();status.textContent=rules.length?"Programmazione settimanale caricata.":"Nessuna fascia configurata: resta attiva la programmazione precedente.";
+    var raw=Array.isArray(result.rules)?result.rules:[];
+    if(raw.length){for(var d=1;d<=7;d++){var rows=[];for(var i=0;i<raw.length;i++)if(Number(raw[i].day)===d){var en=raw[i].end==="24:00"?1440:parseTime(raw[i].end);rows.push({start:parseTime(raw[i].start),end:en,view_id:raw[i].view_id});}days[d-1]=normalize(rows);}}
+    else buildLegacy();
+    DASHBOARD_VIEW_SCHEDULE=raw.length?raw.slice():null;draw();
+    status.textContent=raw.length?"Programmazione settimanale caricata.":"Fasce esistenti dei profili caricate e replicate sui sette giorni; gli intervalli liberi sono assegnati alla vista condivisa.";
+    status.style.color="#555";
   });
 }
 
