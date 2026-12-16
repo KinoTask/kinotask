@@ -15741,7 +15741,7 @@ function openViewSchedule(){
   var items=[],selected=0,drag=null,dirty=false;
   function changed(message){dirty=true;status.textContent=message||"Modifiche non salvate.";status.style.color="#555";draw();}
   function draw(){
-    clear(track);
+    clear(track);var segmentBlocks=[],segmentLabels=[];
     for(var i=0;i<items.length;i++)(function(index){
       var it=items[index],block=mk("div","","");block.style.position="absolute";block.style.left=(it.start/1440*100)+"%";block.style.width=((it.end-it.start)/1440*100)+"%";
       block.style.top="0";block.style.bottom="0";block.style.boxSizing="border-box";block.style.margin="0";block.style.padding="17px 7px 7px";block.style.border="1px solid #fff";
@@ -15763,7 +15763,7 @@ function openViewSchedule(){
           var shift=Math.max(items[index-1].start+min-drag.start,Math.min(items[index+1].end-min-drag.end,delta));
           it.start=drag.start+shift;it.end=drag.end+shift;items[index-1].end=it.start;items[index+1].start=it.end;
         }
-        dirty=true;status.textContent="Modifiche non salvate.";draw();
+        dirty=true;status.textContent="Modifiche non salvate.";for(var bi=0;bi<items.length;bi++){segmentBlocks[bi].style.left=(items[bi].start/1440*100)+"%";segmentBlocks[bi].style.width=((items[bi].end-items[bi].start)/1440*100)+"%";segmentLabels[bi].textContent=viewName(items[bi].view_id)+"\\n"+timeText(items[bi].start)+"–"+timeText(items[bi].end);}
       }
       function finish(){if(drag&&drag.index===index){drag=null;draw();}}
       block.addEventListener("pointermove",move);left.addEventListener("pointermove",move);right.addEventListener("pointermove",move);
