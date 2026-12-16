@@ -15694,7 +15694,7 @@ function createViewScheduleButton(buttons){
   var clockButton=mk("button","view-switcher-order-button view-switcher-schedule-button","◷");
   clockButton.type="button";clockButton.title="Imposta gli orari delle viste";
   clockButton.setAttribute("aria-label",clockButton.title);
-  clockButton.style.margin="1px 2px 1px 0";clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
+  clockButton.style.setProperty("margin","1px 2px 1px 0","important");clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
   clockButton.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}if($("viewSchedulePopup"))closeViewSchedule();else openViewSchedule();};
   buttons.appendChild(clockButton);
 }
@@ -16835,7 +16835,6 @@ function renderViewSwitcher(){
       var layoutControl=$(layoutControlIds[li]);
       if(layoutControl&&layoutControl.parentNode)layoutControl.parentNode.removeChild(layoutControl);
     }
-    createViewScheduleButton(buttons);
     var kindleOrderButton=mk("button","view-switcher-order-button","");
     var kindleOrderArrow=mk("span","","↔");
     kindleOrderArrow.style.display="block";
@@ -16850,6 +16849,7 @@ function renderViewSwitcher(){
       if($("viewOrderPopup"))closeViewOrder();else openViewOrder();
     };
     buttons.appendChild(kindleOrderButton);
+    createViewScheduleButton(buttons);
     setHidden(bar,false);
     return;
   }
@@ -17000,7 +17000,6 @@ function renderViewSwitcher(){
     }
   });
 
-  createViewScheduleButton(buttons);
   var orderButton = mk("button", "view-switcher-order-button", "");
   var orderArrow = mk("span", "", "↔");
   orderArrow.style.display = "block";
@@ -17015,6 +17014,7 @@ function renderViewSwitcher(){
     if($("viewOrderPopup")){ closeViewOrder(); } else { openViewOrder(); }
   };
   buttons.appendChild(orderButton);
+  createViewScheduleButton(buttons);
   setHidden(bar, false);
 }
 
@@ -17303,6 +17303,7 @@ function initBoxRefresh() {
 })();
 
 function startDashboard(preferredView){
+  DASHBOARD_VIEW_SCHEDULE = null;
   var activeProfile = String(authProfile || "anonymous");
   if(handwrittenNotesActiveProfile !== activeProfile){
     handwrittenNotesActiveProfile = activeProfile;
