@@ -6380,6 +6380,7 @@ var TASK_OFF = {ieri: -1, oggi: 0, domani: 1};
 var USERS = [];
 var AUTH_PROFILES = [];
 var DASHBOARD_VIEWS = [];
+var DASHBOARD_VIEW_SCHEDULE = null;
 var DASHBOARD_BOXES = [];
 
 /* Template dei renderer standard: i contenitori sono creati dal catalogo D1. */
@@ -12094,6 +12095,22 @@ function getScheduledView(){
   var r = toRome(Date.now());
   var m = r.getUTCHours() * 60 + r.getUTCMinutes();
 
+  if(Array.isArray(DASHBOARD_VIEW_SCHEDULE) && DASHBOARD_VIEW_SCHEDULE.length){
+    var day = r.getUTCDay() || 7;
+    var previousDay = day === 1 ? 7 : day - 1;
+    for(var si = 0; si < DASHBOARD_VIEW_SCHEDULE.length; si++){
+      var rule = DASHBOARD_VIEW_SCHEDULE[si];
+      var start = toMin(rule.start), end = toMin(rule.end);
+      var ruleDay = Number(rule.day);
+      var matches = start < end
+        ? (ruleDay === day && m >= start && m < end)
+        : ((ruleDay === day && m >= start) || (ruleDay === previousDay && m < end));
+      if(matches && findItem(DASHBOARD_VIEWS, function(v){ return String(v.id) === String(rule.view_id); })) return rule.view_id;
+    }
+    var scheduledDefault = findItem(DASHBOARD_VIEWS, function(v){ return v.view_type === "shared"; });
+    return scheduledDefault ? scheduledDefault.id : (DASHBOARD_VIEWS[0] ? DASHBOARD_VIEWS[0].id : null);
+  }
+
   for(var i = 0; i < DASHBOARD_VIEWS.length; i++){
     var v = DASHBOARD_VIEWS[i];
 
@@ -15668,6 +15685,87 @@ function openLayoutManagement(){
 }
 
 
+function closeViewSchedule(){
+  var popup=$("viewSchedulePopup");
+  if(popup&&popup.parentNode)popup.parentNode.removeChild(popup);
+}
+
+function createViewScheduleButton(buttons){
+  var clockButton=mk("button","view-switcher-order-button view-switcher-schedule-button","◷");
+  clockButton.type="button";clockButton.title="Imposta gli orari delle viste";
+  clockButton.setAttribute("aria-label",clockButton.title);
+  clockButton.style.margin="1px 2px 1px 0";clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
+  clockButton.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}if($("viewSchedulePopup"))closeViewSchedule();else openViewSchedule();};
+  buttons.appendChild(clockButton);
+}
+
+function openViewSchedule(){
+  closeViewSchedule();
+  var trigger=document.querySelector(".view-switcher-schedule-button");if(!trigger)return;
+  var panel=mk("div","","");panel.id="viewSchedulePopup";panel.style.position="fixed";panel.style.zIndex="10000";
+  panel.style.width="680px";panel.style.maxWidth="calc(100vw - 16px)";panel.style.maxHeight="85vh";panel.style.overflowY="auto";
+  panel.style.boxSizing="border-box";panel.style.padding="14px";panel.style.background="#fff";panel.style.border="1px solid #d8d8d0";
+  panel.style.borderRadius="14px";panel.style.boxShadow="0 8px 28px rgba(0,0,0,.2)";document.body.appendChild(panel);
+  var rect=trigger.getBoundingClientRect(),w=Math.min(680,window.innerWidth-16);
+  var left=Math.max(8,Math.min(rect.right-w,window.innerWidth-w-8)),top=rect.bottom+8;
+  if(top+Math.min(panel.scrollHeight,window.innerHeight*.85)>window.innerHeight-8)top=Math.max(8,rect.top-Math.min(panel.scrollHeight,window.innerHeight*.85)-8);
+  panel.style.left=left+"px";panel.style.top=top+"px";
+  var box=mk("div","user-management-panel","");box.style.padding="0";box.style.display="flex";box.style.flexDirection="column";
+  box.style.gap="10px";box.style.width="100%";box.style.boxSizing="border-box";panel.appendChild(box);
+  var heading=mk("div","","ORARI DELLE VISTE");heading.style.fontWeight="bold";heading.style.fontSize="18px";box.appendChild(heading);
+  box.appendChild(mk("div","small","Imposta una o più fasce per ogni giorno della settimana. Durante ciascuna fascia verrà mostrata automaticamente la vista selezionata."));
+  var content=mk("div","","");content.style.display="flex";content.style.flexDirection="column";content.style.gap="9px";box.appendChild(content);
+  var status=mk("div","small","Caricamento configurazione...");box.appendChild(status);
+  var actions=mk("div","","");actions.style.display="flex";actions.style.gap="8px";actions.style.justifyContent="flex-end";box.appendChild(actions);
+  var close=mk("button","","Chiudi");close.type="button";close.style.margin="0";close.style.width="auto";close.onclick=closeViewSchedule;actions.appendChild(close);
+  var save=mk("button","","Salva orari");save.type="button";save.style.margin="0";save.style.width="auto";actions.appendChild(save);
+  var dayNames=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"],rules=[],dayRules=[];
+  function makeRule(day,rule){
+    var row=mk("div","","");row.style.display="flex";row.style.alignItems="center";row.style.flexWrap="wrap";row.style.gap="6px";row.style.padding="5px 0";
+    var start=document.createElement("input");start.type="time";start.value=rule.start||"07:00";start.style.width="112px";start.style.margin="0";row.appendChild(start);
+    row.appendChild(mk("span","small","–"));
+    var end=document.createElement("input");end.type="time";end.value=rule.end||"08:00";end.style.width="112px";end.style.margin="0";row.appendChild(end);
+    var select=document.createElement("select");select.style.flex="1 1 180px";select.style.minWidth="150px";select.style.margin="0";
+    for(var vi=0;vi<DASHBOARD_VIEWS.length;vi++){var view=DASHBOARD_VIEWS[vi],option=document.createElement("option");option.value=String(view.id);option.textContent=view.title||view.name||view.id;if(String(rule.view_id||"")===String(view.id))option.selected=true;select.appendChild(option);}
+    if(!rule.view_id&&select.options.length)select.selectedIndex=0;row.appendChild(select);
+    var entry={day:day,startInput:start,endInput:end,viewSelect:select,row:row};
+    var remove=mk("button","","×");remove.type="button";remove.title="Rimuovi fascia";remove.style.margin="0";remove.style.width="34px";remove.style.minWidth="34px";
+    remove.onclick=function(){dayRules.splice(dayRules.indexOf(entry),1);drawRows();};row.appendChild(remove);dayRules.push(entry);return row;
+  }
+  function drawRows(){
+    for(var i=0;i<content.children.length;i++){var section=content.children[i],day=section._day;clear(section._rows);
+      for(var j=0;j<dayRules.length;j++)if(dayRules[j].day===day)section._rows.appendChild(dayRules[j].row);}
+  }
+  function draw(){
+    clear(content);dayRules=[];
+    for(var d=1;d<=7;d++){(function(day){
+      var section=mk("div","","");section.style.border="1px solid #deded6";section.style.borderRadius="8px";section.style.padding="7px 9px";
+      var header=mk("div","","");header.style.display="flex";header.style.alignItems="center";header.style.justifyContent="space-between";header.style.gap="8px";
+      var title=mk("div","",dayNames[day-1]);title.style.fontWeight="bold";header.appendChild(title);
+      var add=mk("button","","+ Aggiungi fascia");add.type="button";add.style.margin="0";add.style.width="auto";add.style.padding="4px 8px";
+      add.onclick=function(){makeRule(day,{start:"07:00",end:"08:00",view_id:DASHBOARD_VIEWS[0]&&DASHBOARD_VIEWS[0].id});drawRows();};header.appendChild(add);section.appendChild(header);
+      var rowsHost=mk("div","","");rowsHost.style.display="flex";rowsHost.style.flexDirection="column";rowsHost.style.gap="2px";section.appendChild(rowsHost);
+      section._rows=rowsHost;section._day=day;content.appendChild(section);
+    })(d);}
+    for(var ri=0;ri<rules.length;ri++){var section=content.children[Number(rules[ri].day)-1];if(section)section._rows.appendChild(makeRule(Number(rules[ri].day),rules[ri]));}
+  }
+  function collectRules(){var result=[];for(var i=0;i<dayRules.length;i++){var item=dayRules[i];if(item.startInput.value&&item.endInput.value&&item.viewSelect.value)result.push({day:item.day,start:item.startInput.value,end:item.endInput.value,view_id:item.viewSelect.value});}return result;}
+  save.onclick=function(){
+    var next=collectRules();
+    for(var i=0;i<next.length;i++){if(next[i].start===next[i].end){status.textContent="L'orario iniziale e finale devono essere diversi.";status.style.color="#b3261e";return;}
+      for(var j=i+1;j<next.length;j++)if(next[i].day===next[j].day&&next[i].start===next[j].start){status.textContent="Hai inserito due fasce con lo stesso orario iniziale.";status.style.color="#b3261e";return;}}
+    save.disabled=true;status.textContent="Salvataggio in corso...";status.style.color="#555";
+    usersRequest("PUT","/views/schedule",{rules:next},function(err,result){save.disabled=false;
+      if(err||!result||!result.ok){status.textContent=err||(result&&result.error)||"Salvataggio non riuscito.";status.style.color="#b3261e";return;}
+      DASHBOARD_VIEW_SCHEDULE=Array.isArray(result.rules)?result.rules:next;status.textContent="Orari salvati.";status.style.color="#287548";checkScheduledView();});
+  };
+  usersRequest("GET","/views/schedule",null,function(err,result){
+    if(err||!result||!result.ok){status.textContent=err||(result&&result.error)||"Impossibile caricare gli orari.";status.style.color="#b3261e";save.disabled=true;return;}
+    rules=Array.isArray(result.rules)?result.rules.map(function(rule){return {day:Number(rule.day),start:rule.start,end:rule.end,view_id:rule.view_id};}):[];
+    DASHBOARD_VIEW_SCHEDULE=rules.slice();draw();status.textContent=rules.length?"Programmazione settimanale caricata.":"Nessuna fascia configurata: resta attiva la programmazione precedente.";
+  });
+}
+
 function closeViewOrder(){
   var popup=$("viewOrderPopup");
   if(popup&&popup.parentNode)popup.parentNode.removeChild(popup);
@@ -16737,6 +16835,7 @@ function renderViewSwitcher(){
       var layoutControl=$(layoutControlIds[li]);
       if(layoutControl&&layoutControl.parentNode)layoutControl.parentNode.removeChild(layoutControl);
     }
+    createViewScheduleButton(buttons);
     var kindleOrderButton=mk("button","view-switcher-order-button","");
     var kindleOrderArrow=mk("span","","↔");
     kindleOrderArrow.style.display="block";
@@ -16901,6 +17000,7 @@ function renderViewSwitcher(){
     }
   });
 
+  createViewScheduleButton(buttons);
   var orderButton = mk("button", "view-switcher-order-button", "");
   var orderArrow = mk("span", "", "↔");
   orderArrow.style.display = "block";
@@ -17237,6 +17337,12 @@ function startDashboard(preferredView){
 	var initialView=preferredView || getScheduledView();
 	if(!initialView && DASHBOARD_VIEWS.length) initialView=DASHBOARD_VIEWS[0].id;
 	setView(initialView, false);
+	usersRequest("GET","/views/schedule",null,function(scheduleErr,scheduleData){
+	  if(!scheduleErr&&scheduleData&&scheduleData.ok&&Array.isArray(scheduleData.rules)){
+	    DASHBOARD_VIEW_SCHEDULE=scheduleData.rules;
+	    if(!preferredView)checkScheduledView();
+	  }
+	});
 	renderViewMenu();
   // Il ripristino/login/cambio profilo non deve lasciare aperto l'hamburger.
   closeViewMenu();
