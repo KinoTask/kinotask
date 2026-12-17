@@ -15726,7 +15726,7 @@ function openViewSchedule(){
   for(var v=0;v<DASHBOARD_VIEWS.length;v++){var opt=document.createElement("option");opt.value=DASHBOARD_VIEWS[v].id;opt.textContent=DASHBOARD_VIEWS[v].title||DASHBOARD_VIEWS[v].name||String(DASHBOARD_VIEWS[v].id);viewSelect.appendChild(opt);}
   tools.appendChild(viewSelect);
   var add=mk("button","","Aggiungi vista");add.type="button";add.style.margin="0";tools.appendChild(add);
-  var remove=mk("button","","Rimuovi fascia");remove.type="button";remove.style.margin="0";tools.appendChild(remove);
+  track.tabIndex=0;track.setAttribute("aria-label","Timeline delle viste. Seleziona una fascia e premi Canc per eliminarla.");
   var status=mk("div","small","Caricamento configurazione...");box.appendChild(status);
   var actions=mk("div","","");actions.style.display="flex";actions.style.gap="8px";actions.style.justifyContent="flex-end";box.appendChild(actions);
   var close=mk("button","","Chiudi");close.type="button";close.style.margin="0";close.onclick=closeViewSchedule;actions.appendChild(close);
@@ -15754,12 +15754,12 @@ function openViewSchedule(){
       block.style.top="0";block.style.bottom="0";block.style.boxSizing="border-box";block.style.margin="0";block.style.padding="17px 7px 7px";block.style.border="1px solid #fff";
       block.style.background=index===selected?"#29495b":"#dce7ed";block.style.color=index===selected?"#fff":"#20333e";block.style.overflow="hidden";block.style.textAlign="center";block.style.fontSize="12px";block.style.lineHeight="1.25";block.style.cursor="grab";block.style.userSelect="none";block.style.whiteSpace="pre-line";
       block.textContent=viewName(it.view_id)+"\n"+timeText(it.start)+"–"+timeText(it.end);block.title="Trascina per spostare; trascina i bordi per ridimensionare.";
-      block.onpointerdown=function(ev){if(ev.target!==block)return;selected=index;drag={index:index,x:ev.clientX,start:it.start,end:it.end,mode:"move"};block.setPointerCapture(ev.pointerId);drawSelection();};
+      block.onpointerdown=function(ev){if(ev.target!==block)return;selected=index;track.focus();drag={index:index,x:ev.clientX,start:it.start,end:it.end,mode:"move"};block.setPointerCapture(ev.pointerId);drawSelection();};
       var left=mk("div","",""),right=mk("div","","");
       [left,right].forEach(function(handle){handle.style.position="absolute";handle.style.top="0";handle.style.bottom="0";handle.style.width="12px";handle.style.background="rgba(0,0,0,.13)";handle.style.cursor="ew-resize";});
       left.style.left="0";right.style.right="0";left.title="Trascina per modificare l'inizio";right.title="Trascina per modificare la fine";
-      left.onpointerdown=function(ev){ev.stopPropagation();selected=index;drag={index:index,x:ev.clientX,start:it.start,end:it.end,mode:"left"};left.setPointerCapture(ev.pointerId);drawSelection();};
-      right.onpointerdown=function(ev){ev.stopPropagation();selected=index;drag={index:index,x:ev.clientX,start:it.start,end:it.end,mode:"right"};right.setPointerCapture(ev.pointerId);drawSelection();};
+      left.onpointerdown=function(ev){ev.stopPropagation();selected=index;track.focus();drag={index:index,x:ev.clientX,start:it.start,end:it.end,mode:"left"};left.setPointerCapture(ev.pointerId);drawSelection();};
+      right.onpointerdown=function(ev){ev.stopPropagation();selected=index;track.focus();drag={index:index,x:ev.clientX,start:it.start,end:it.end,mode:"right"};right.setPointerCapture(ev.pointerId);drawSelection();};
       block.appendChild(left);block.appendChild(right);track.appendChild(block);segmentBlocks.push(block);segmentLabels.push(block);
       function move(ev){
         if(!drag||drag.index!==index)return;var rect=track.getBoundingClientRect(),delta=Math.round((ev.clientX-drag.x)/rect.width*1440/5)*5,min=15;
@@ -15774,7 +15774,7 @@ function openViewSchedule(){
       block.addEventListener("pointerup",finish);left.addEventListener("pointerup",finish);right.addEventListener("pointerup",finish);
       block.addEventListener("pointercancel",finish);left.addEventListener("pointercancel",finish);right.addEventListener("pointercancel",finish);
     })(i);
-    viewSelect.value=items[selected]?items[selected].view_id:viewSelect.value;remove.disabled=items.length<=1;
+    viewSelect.value=items[selected]?items[selected].view_id:viewSelect.value;
   }
   function drawSelection(){for(var i=0;i<track.children.length;i++)track.children[i].style.opacity=i===selected?"1":".72";}
   function loadDay(day){
@@ -15798,9 +15798,7 @@ function openViewSchedule(){
     var it=items[best],mid=Math.floor((it.start+it.end)/2/5)*5;if(mid-it.start<15||it.end-mid<15){status.textContent="Non c'è spazio sufficiente per aggiungere un'altra fascia.";return;}
     var second={start:mid,end:it.end,view_id:viewSelect.value};it.end=mid;items.splice(best+1,0,second);selected=best+1;changed("Vista aggiunta. Trascina la fascia nella posizione desiderata.");
   };
-  remove.textContent="CANC";
-  remove.title="Elimina la fascia selezionata e assegna il suo intervallo alla fascia precedente.";
-  remove.onclick=function(){
+  function removeSelected(){
     if(items.length<=1)return;
     if(selected>0){
       items[selected-1].end=items[selected].end;
@@ -15811,8 +15809,14 @@ function openViewSchedule(){
       items.splice(0,1);
       selected=0;
     }
-    changed("Fascia rimossa; l'intervallo è stato assegnato alla vista adiacente precedente.");
-  };
+    changed("Fascia rimossa; l'intervallo è stato assegnato alla vista precedente.");
+  }
+  track.addEventListener("keydown",function(ev){
+    if(ev.key!=="Delete"&&ev.key!=="Del"&&ev.keyCode!==46)return;
+    if(ev.target!==track)return;
+    ev.preventDefault();
+    removeSelected();
+  });
   viewSelect.onchange=function(){if(items[selected]){items[selected].view_id=viewSelect.value;changed("Vista della fascia modificata.");}};
   save.onclick=function(){
     var next=allRules.filter(function(rule){return Number(rule.day)!==currentDay;});
