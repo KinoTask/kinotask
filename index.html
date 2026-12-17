@@ -12503,6 +12503,28 @@ function dashboardGetSections(){
   var sections=hasSectionItems
     ? vc.sections.map(function(section){return {type:section.type,columns:(section.columns||[]).map(function(col){return (col.items||[]).slice().sort(function(a,b){return a.position-b.position;}).map(function(item){return {box_id:item.box_id,is_public:item.is_public===undefined?1:item.is_public,instance_id:item.instance_id,agenda_config:item.agenda_config};});})};})
     : dashboardLegacyRowsToSections(vc.rows||[]);
+
+  /* I box custom creati mentre la vista usa ancora il layout legacy possono
+     non essere stati migrati nelle tabelle a sezioni. Recupera gli elementi
+     custom attivi mancanti, senza riattivare box disabilitati. */
+  var present={};
+  sections.forEach(function(section){
+    (section.columns||[]).forEach(function(col){
+      (col||[]).forEach(function(item){present[String(item.box_id)]=true;});
+    });
+  });
+  (vc.rows||[]).slice().sort(function(a,b){return a.position-b.position;}).forEach(function(row){
+    if(row.enabled===0||row.enabled===false)return;
+    (row.items||[]).slice().sort(function(a,b){return a.position-b.position;}).forEach(function(item){
+      if(item.enabled===0||item.enabled===false||present[String(item.box_id)])return;
+      var def=findItem(DASHBOARD_BOXES||[],function(box){
+        return String(box.id||"")===String(item.box_id)&&box.custom_box_id&&box.box_key;
+      });
+      if(!def)return;
+      sections.push({type:"full",columns:[[{box_id:item.box_id,is_public:item.is_public===undefined?1:item.is_public,instance_id:item.instance_id||null,agenda_config:item.agenda_config||null}]]});
+      present[String(item.box_id)]=true;
+    });
+  });
   return dashboardCloneSections(sections);
 }
 function dashboardFindItemLocation(sections,id){
