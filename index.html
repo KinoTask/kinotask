@@ -15777,6 +15777,7 @@ function openViewSchedule(){
   for(var au=0;au<accountUsers.length;au++){
     var ao=document.createElement("option");ao.value=String(accountUsers[au].id);ao.textContent=accountUsers[au].name||"Utenza";accountSelect.appendChild(ao);
   }
+  if(ownUser&&accountUsers.some(function(u){return String(u.id)===String(ownUser.id);}))accountSelect.value=String(ownUser.id);
   if(!accountUsers.length){accountSelect.disabled=true;var noAccount=mk("span","small","Nessuna utenza disponibile.");accountRow.appendChild(noAccount);}
   var paletteLabel=mk("div","","Viste disponibili — trascina il nome dentro una fascia");paletteLabel.style.fontWeight="600";box.appendChild(paletteLabel);
   var viewPalette=mk("div","","");viewPalette.style.display="flex";viewPalette.style.flexWrap="wrap";viewPalette.style.gap="7px";viewPalette.style.padding="8px";viewPalette.style.border="1px dashed #9aaab5";viewPalette.style.borderRadius="7px";viewPalette.style.minHeight="38px";box.appendChild(viewPalette);
@@ -15784,57 +15785,27 @@ function openViewSchedule(){
   var track=mk("div","","");track.style.position="relative";track.style.display="block";track.style.width="100%";track.style.height="104px";track.style.border="1px solid #9aaab5";track.style.borderRadius="7px";track.style.overflow="hidden";track.style.touchAction="none";box.appendChild(track);
   var scale=mk("div","","");scale.style.position="relative";scale.style.height="18px";scale.style.width="100%";scale.style.fontSize="12px";scale.style.color="#555";scale.style.marginTop="-7px";box.appendChild(scale);
   [0,6,12,18,24].forEach(function(hour,index){var tick=mk("span","",timeText(hour*60));tick.style.position="absolute";tick.style.top="0";tick.style.left=(hour/24*100)+"%";tick.style.transform=index===0?"translateX(0)":index===4?"translateX(-100%)":"translateX(-50%)";tick.style.whiteSpace="nowrap";scale.appendChild(tick);});
-  var tools=mk("div","","");tools.style.display="flex";tools.style.flexWrap="wrap";tools.style.alignItems="center";tools.style.gap="7px";box.appendChild(tools);
-  var viewSelect=document.createElement("select");viewSelect.style.flex="1 1 190px";viewSelect.style.margin="0";
-  tools.appendChild(viewSelect);
   var allowedViews=[];
   function refreshAvailableViews(){
-    var account=accountUsers.filter(function(u){return String(u.id)===String(accountSelect.value);})[0]||null;
-    var ids=[];
-    if(account){
-      var selectedOwnAccount=!!(ownUser&&String(account.id)===String(ownUser.id));
-      for(var i=0;i<(DASHBOARD_VIEWS||[]).length;i++){
-        var v=DASHBOARD_VIEWS[i];
-        var ownedBySelected=String(v.owner_user_id||"")===String(account.id);
-        /* /config restituisce le viste accessibili al profilo autenticato:
-           per l'utenza corrente includiamo anche quelle di altri proprietari.
-           In modalità Famiglia rispettiamo anche l'eventuale flag di visibilità
-           esplicitamente restituito dall'API. */
-        var explicitlyVisible=v.can_view===true||Number(v.can_view)===1||
-          v.visible===true||Number(v.is_visible)===1;
-        if(ownedBySelected||explicitlyVisible||(!familyMode&&selectedOwnAccount))ids.push(v);
-      }
-      if(!ids.length&&account.view_id){
-        var fallback=findItem(DASHBOARD_VIEWS||[],function(v){return String(v.id)===String(account.view_id);});
-        if(fallback)ids.push(fallback);
-      }
-    }
-    if(familyMode&&!account){
-      ids=(DASHBOARD_VIEWS||[]).filter(function(v){return v.view_type==="shared";});
-    }
-    allowedViews=ids;
-    clear(viewPalette);clear(viewSelect);
+    /* DASHBOARD_VIEWS contiene già soltanto le viste autorizzate dal backend.
+       Tutte sono trascinabili, senza filtri per proprietario. */
+    allowedViews=(DASHBOARD_VIEWS||[]).slice();
+    clear(viewPalette);
     for(var i=0;i<allowedViews.length;i++){
       (function(v){
         var owner=findItem(USERS||[],function(u){return String(u.id)===String(v.owner_user_id||"");});
         var viewLabel=v.title||v.name||String(v.id);
-        if(owner&&account&&String(owner.id)!==String(account.id))viewLabel+=" · "+(owner.name||"altra utenza");
+        if(owner)viewLabel+=" · "+(owner.name||"altra utenza");
         var chip=mk("div","",viewLabel);
         chip.draggable=true;chip.dataset.viewId=String(v.id);
         chip.style.padding="7px 11px";chip.style.border="1px solid #9aaab5";chip.style.borderRadius="6px";chip.style.background="#eef3f6";chip.style.color="#20333e";chip.style.cursor="grab";chip.style.userSelect="none";
         chip.title="Trascina questa vista su una fascia oraria";
         chip.addEventListener("dragstart",function(ev){ev.dataTransfer.setData("text/plain",String(v.id));ev.dataTransfer.effectAllowed="copy";});
         viewPalette.appendChild(chip);
-        var opt=document.createElement("option");opt.value=v.id;opt.textContent=v.title||v.name||String(v.id);viewSelect.appendChild(opt);
       })(allowedViews[i]);
     }
-    if(!allowedViews.length)viewPalette.appendChild(mk("span","small","Nessuna vista disponibile per questa utenza."));
-    var selectedItem=items[selected];
-    if(selectedItem&&allowedViews.some(function(v){return String(v.id)===String(selectedItem.view_id);}))viewSelect.value=String(selectedItem.view_id);
-    else if(allowedViews.length)viewSelect.value=String(allowedViews[0].id);
+    if(!allowedViews.length)viewPalette.appendChild(mk("span","small","Nessuna vista disponibile con i permessi di questa utenza."));
   }
-  accountSelect.onchange=refreshAvailableViews;
-  var add=mk("button","","Aggiungi vista");add.type="button";add.style.margin="0";tools.appendChild(add);
   track.tabIndex=0;track.setAttribute("aria-label","Timeline delle viste. Seleziona una fascia e premi Canc per eliminarla.");
   var status=mk("div","small","Caricamento configurazione...");box.appendChild(status);
   var actions=mk("div","","");actions.style.display="flex";actions.style.gap="8px";actions.style.justifyContent="flex-end";box.appendChild(actions);
@@ -15866,7 +15837,7 @@ function openViewSchedule(){
         ev.preventDefault();block.style.outline="";
         var id=ev.dataTransfer.getData("text/plain");
         if(!allowedViews.some(function(v){return String(v.id)===String(id);}))return;
-        it.view_id=id;selected=index;viewSelect.value=id;changed("Vista assegnata alla fascia. Salva per confermare.");
+        it.view_id=id;selected=index;changed("Vista assegnata alla fascia. Salva per confermare.");
       });block.style.position="absolute";block.style.left=(it.start/1440*100)+"%";block.style.width=((it.end-it.start)/1440*100)+"%";
       block.style.top="0";block.style.bottom="0";block.style.boxSizing="border-box";block.style.margin="0";block.style.padding="17px 7px 7px";block.style.border="1px solid #fff";
       block.style.background=index===selected?"#29495b":"#dce7ed";block.style.color=index===selected?"#fff":"#20333e";block.style.overflow="hidden";block.style.textAlign="center";block.style.fontSize="12px";block.style.lineHeight="1.25";block.style.cursor="grab";block.style.userSelect="none";block.style.whiteSpace="pre-line";
@@ -15891,14 +15862,14 @@ function openViewSchedule(){
       block.addEventListener("pointerup",finish);left.addEventListener("pointerup",finish);right.addEventListener("pointerup",finish);
       block.addEventListener("pointercancel",finish);left.addEventListener("pointercancel",finish);right.addEventListener("pointercancel",finish);
     })(i);
-    viewSelect.value=items[selected]?items[selected].view_id:viewSelect.value;
   }
   function drawSelection(){for(var i=0;i<track.children.length;i++)track.children[i].style.opacity=i===selected?"1":".72";}
   function loadDay(day){
     var source=[];
     for(var i=0;i<allRules.length;i++)if(Number(allRules[i].day)===Number(day))source.push({start:parseTime(allRules[i].start),end:allRules[i].end==="24:00"?1440:parseTime(allRules[i].end),view_id:allRules[i].view_id});
     if(!source.length&&Number(day)===1){
-      for(var u=0;u<USERS.length;u++){var user=USERS[u];if(!user.schedule_start||!user.schedule_end||!user.view_id||!findItem(DASHBOARD_VIEWS,function(v){return String(v.id)===String(user.view_id);}))continue;var st=parseTime(user.schedule_start),en=parseTime(user.schedule_end);if(en>st)source.push({start:st,end:en,view_id:user.view_id});}
+      var selectedUser=findItem(USERS,function(u){return String(u.id)===String(activeScheduleUserId);});
+      if(selectedUser&&selectedUser.schedule_start&&selectedUser.schedule_end&&selectedUser.view_id&&findItem(DASHBOARD_VIEWS,function(v){return String(v.id)===String(selectedUser.view_id);})){var st=parseTime(selectedUser.schedule_start),en=parseTime(selectedUser.schedule_end);if(en>st)source.push({start:st,end:en,view_id:selectedUser.view_id});}
     }
     if(!source.length&&Number(day)!==1){
       var monday=[];for(var j=0;j<allRules.length;j++)if(Number(allRules[j].day)===1)monday.push({start:parseTime(allRules[j].start),end:allRules[j].end==="24:00"?1440:parseTime(allRules[j].end),view_id:allRules[j].view_id});
@@ -15909,12 +15880,6 @@ function openViewSchedule(){
   }
   daySelect.onchange=function(){if(dirty&&!confirm("Ci sono modifiche non salvate. Cambiare giorno senza salvarle?")){daySelect.value=String(currentDay);return;}currentDay=Number(daySelect.value);loadDay(currentDay);};
   var currentDay=1;
-  add.onclick=function(){
-    if(!DASHBOARD_VIEWS.length)return;
-    var best=0;for(var i=1;i<items.length;i++)if(items[i].end-items[i].start>items[best].end-items[best].start)best=i;
-    var it=items[best],mid=Math.floor((it.start+it.end)/2/5)*5;if(mid-it.start<15||it.end-mid<15){status.textContent="Non c'è spazio sufficiente per aggiungere un'altra fascia.";return;}
-    var second={start:mid,end:it.end,view_id:viewSelect.value};it.end=mid;items.splice(best+1,0,second);selected=best+1;changed("Vista aggiunta. Trascina la fascia nella posizione desiderata.");
-  };
   function removeSelected(){
     if(items.length<=1)return;
     if(selected>0){
@@ -15934,24 +15899,35 @@ function openViewSchedule(){
     ev.preventDefault();
     removeSelected();
   });
-  viewSelect.onchange=function(){if(items[selected]&&allowedViews.some(function(v){return String(v.id)===String(viewSelect.value);})){items[selected].view_id=viewSelect.value;changed("Vista della fascia modificata.");}};
   refreshAvailableViews();
+  var activeScheduleUserId=String(accountSelect.value||"");
+  function loadSelectedAccountSchedule(){
+    if(dirty&&!confirm("Ci sono modifiche non salvate. Cambiare utenza senza salvarle?")){accountSelect.value=activeScheduleUserId;return;}
+    activeScheduleUserId=String(accountSelect.value||"");
+    save.disabled=true;status.textContent="Caricamento timeline dell'utenza...";
+    usersRequest("GET","/views/schedule?user_id="+encodeURIComponent(activeScheduleUserId),null,function(err,result){
+      if(err||!result||!result.ok){status.textContent=err||(result&&result.error)||"Impossibile caricare la timeline dell'utenza.";status.style.color="#b3261e";return;}
+      allRules=Array.isArray(result.rules)?result.rules.slice():[];
+      dirty=false;save.disabled=false;loadDay(currentDay);
+    });
+  }
+  accountSelect.onchange=loadSelectedAccountSchedule;
   save.onclick=function(){
     var next=allRules.filter(function(rule){return Number(rule.day)!==currentDay;});
     for(var i=0;i<items.length;i++)next.push({day:currentDay,start:timeText(items[i].start),end:timeText(items[i].end),view_id:items[i].view_id});
     save.disabled=true;status.textContent="Salvataggio in corso...";status.style.color="#555";
-    usersRequest("PUT","/views/schedule",{rules:next},function(err,result){save.disabled=false;
+    usersRequest("PUT","/views/schedule",{user_id:activeScheduleUserId,rules:next},function(err,result){save.disabled=false;
       if(err||!result||!result.ok){status.textContent=err||(result&&result.error)||"Salvataggio non riuscito.";status.style.color="#b3261e";return;}
       allRules=Array.isArray(result.rules)?result.rules:next;DASHBOARD_VIEW_SCHEDULE=allRules;dirty=false;
       status.textContent="Programmazione di "+dayNames[currentDay-1]+" salvata.";status.style.color="#287548";checkScheduledView();
     });
   };
-  usersRequest("GET","/views/schedule",null,function(err,result){
+  usersRequest("GET","/views/schedule?user_id="+encodeURIComponent(activeScheduleUserId),null,function(err,result){
     if(err||!result||!result.ok){status.textContent=err||(result&&result.error)||"Impossibile caricare gli orari.";status.style.color="#b3261e";save.disabled=true;add.disabled=true;return;}
     allRules=Array.isArray(result.rules)?result.rules.slice():[];
     var hasRules=allRules.length>0;
     if(!hasRules){
-      var legacy=[];for(var u=0;u<USERS.length;u++){var user=USERS[u];if(!user.schedule_start||!user.schedule_end||!user.view_id||!findItem(DASHBOARD_VIEWS,function(v){return String(v.id)===String(user.view_id);}))continue;var st=parseTime(user.schedule_start),en=parseTime(user.schedule_end);if(en>st)legacy.push({start:timeText(st),end:timeText(en),view_id:user.view_id});}
+      var legacy=[];var legacyUser=findItem(USERS,function(u){return String(u.id)===String(activeScheduleUserId);});if(legacyUser&&legacyUser.schedule_start&&legacyUser.schedule_end&&legacyUser.view_id&&findItem(DASHBOARD_VIEWS,function(v){return String(v.id)===String(legacyUser.view_id);})){var st=parseTime(legacyUser.schedule_start),en=parseTime(legacyUser.schedule_end);if(en>st)legacy.push({start:timeText(st),end:timeText(en),view_id:legacyUser.view_id});}
       var base=normalize(legacy.map(function(x){return {start:parseTime(x.start),end:parseTime(x.end),view_id:x.view_id};}));
       for(var day=1;day<=7;day++)for(var k=0;k<base.length;k++)allRules.push({day:day,start:timeText(base[k].start),end:timeText(base[k].end),view_id:base[k].view_id});
     }
