@@ -15876,7 +15876,7 @@ function openViewSchedule(){
   function loadDay(day){
     var source=[];
     for(var i=0;i<allRules.length;i++)if(Number(allRules[i].day)===Number(day))source.push({start:parseTime(allRules[i].start),end:allRules[i].end==="24:00"?1440:parseTime(allRules[i].end),view_id:allRules[i].view_id});
-    if(!source.length&&Number(day)===1){
+    if(!source.length){
       var selectedUser=findItem(USERS,function(u){return String(u.id)===String(activeScheduleUserId);});
       if(selectedUser&&selectedUser.schedule_start&&selectedUser.schedule_end&&selectedUser.view_id&&findItem(DASHBOARD_VIEWS,function(v){return String(v.id)===String(selectedUser.view_id);})){var st=parseTime(selectedUser.schedule_start),en=parseTime(selectedUser.schedule_end);if(en>st)source.push({start:st,end:en,view_id:selectedUser.view_id});}
     }
