@@ -15837,7 +15837,16 @@ function openViewSchedule(){
         ev.preventDefault();block.style.outline="";
         var id=ev.dataTransfer.getData("text/plain");
         if(!allowedViews.some(function(v){return String(v.id)===String(id);}))return;
-        it.view_id=id;selected=index;changed("Vista assegnata alla fascia. Salva per confermare.");
+        var rect=track.getBoundingClientRect();
+        var ratio=Math.max(0,Math.min(1,(ev.clientX-rect.left)/Math.max(1,rect.width)));
+        var split=Math.round((ratio*1440)/5)*5;
+        var min=15;
+        split=Math.max(it.start+min,Math.min(it.end-min,split));
+        var previous={start:it.start,end:split,view_id:it.view_id};
+        var added={start:split,end:it.end,view_id:id};
+        items.splice(index,1,previous,added);
+        selected=index+1;
+        changed("Nuova vista inserita dalle "+timeText(split)+". Regola il confine e salva.");
       });block.style.position="absolute";block.style.left=(it.start/1440*100)+"%";block.style.width=((it.end-it.start)/1440*100)+"%";
       block.style.top="0";block.style.bottom="0";block.style.boxSizing="border-box";block.style.margin="0";block.style.padding="17px 7px 7px";block.style.border="1px solid #fff";
       block.style.background=index===selected?"#29495b":"#dce7ed";block.style.color=index===selected?"#fff":"#20333e";block.style.overflow="hidden";block.style.textAlign="center";block.style.fontSize="12px";block.style.lineHeight="1.25";block.style.cursor="grab";block.style.userSelect="none";block.style.whiteSpace="pre-line";
