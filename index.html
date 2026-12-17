@@ -877,7 +877,8 @@ body.k .weekly-date-mark {
 .google-calendar-connect{font-weight:bold}
 /* Attività ricorrenti: pulsante configurazione allineato allo stile
    dei pulsanti Google Calendar. */
-.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button {
+.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button,
+[data-custom-box-id] .recurring-config-button {
   display:inline-flex;
   position:relative;
   top:-1px;
@@ -901,7 +902,8 @@ body.k .weekly-date-mark {
   text-align:center;
   cursor:pointer;
 }
-.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button span {
+.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button span,
+[data-custom-box-id] .recurring-config-button span {
   display:block;
   width:100%;
   font-size:10px;
@@ -909,10 +911,12 @@ body.k .weekly-date-mark {
   text-align:center;
   transform:none;
 }
-.dashboard-box[data-renderer-key="recurringTasks"] .section-heading {
+.dashboard-box[data-renderer-key="recurringTasks"] .section-heading,
+[data-custom-box-id] .section-heading {
   align-items:center;
 }
-body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button {
+body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button,
+body.k [data-custom-box-id] .recurring-config-button {
   float:left;
   display:flex;
   width:30px;
@@ -927,7 +931,8 @@ body.k .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-butt
   background:#f2f0e6;
   color:#111;
 }
-.dashboard-box[data-renderer-key="recurringTasks"] .section-heading h2 {
+.dashboard-box[data-renderer-key="recurringTasks"] .section-heading h2,
+[data-custom-box-id] .section-heading h2 {
   margin-right:4px;
 }
 .recurring-task-row {
