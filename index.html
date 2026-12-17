@@ -15792,9 +15792,17 @@ function openViewSchedule(){
     var account=accountUsers.filter(function(u){return String(u.id)===String(accountSelect.value);})[0]||null;
     var ids=[];
     if(account){
+      var selectedOwnAccount=!!(ownUser&&String(account.id)===String(ownUser.id));
       for(var i=0;i<(DASHBOARD_VIEWS||[]).length;i++){
         var v=DASHBOARD_VIEWS[i];
-        if(String(v.owner_user_id||"")===String(account.id))ids.push(v);
+        var ownedBySelected=String(v.owner_user_id||"")===String(account.id);
+        /* /config restituisce le viste accessibili al profilo autenticato:
+           per l'utenza corrente includiamo anche quelle di altri proprietari.
+           In modalità Famiglia rispettiamo anche l'eventuale flag di visibilità
+           esplicitamente restituito dall'API. */
+        var explicitlyVisible=v.can_view===true||Number(v.can_view)===1||
+          v.visible===true||Number(v.is_visible)===1;
+        if(ownedBySelected||explicitlyVisible||(!familyMode&&selectedOwnAccount))ids.push(v);
       }
       if(!ids.length&&account.view_id){
         var fallback=findItem(DASHBOARD_VIEWS||[],function(v){return String(v.id)===String(account.view_id);});
@@ -15808,7 +15816,10 @@ function openViewSchedule(){
     clear(viewPalette);clear(viewSelect);
     for(var i=0;i<allowedViews.length;i++){
       (function(v){
-        var chip=mk("div","",v.title||v.name||String(v.id));
+        var owner=findItem(USERS||[],function(u){return String(u.id)===String(v.owner_user_id||"");});
+        var viewLabel=v.title||v.name||String(v.id);
+        if(owner&&account&&String(owner.id)!==String(account.id))viewLabel+=" · "+(owner.name||"altra utenza");
+        var chip=mk("div","",viewLabel);
         chip.draggable=true;chip.dataset.viewId=String(v.id);
         chip.style.padding="7px 11px";chip.style.border="1px solid #9aaab5";chip.style.borderRadius="6px";chip.style.background="#eef3f6";chip.style.color="#20333e";chip.style.cursor="grab";chip.style.userSelect="none";
         chip.title="Trascina questa vista su una fascia oraria";
