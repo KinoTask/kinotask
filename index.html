@@ -15752,13 +15752,71 @@ function openViewSchedule(){
   var dayNames=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
   for(var di=0;di<7;di++){var dop=document.createElement("option");dop.value=String(di+1);dop.textContent=dayNames[di];daySelect.appendChild(dop);}
   dayRow.appendChild(daySelect);
+
+  /* Selezione dell'utenza: Famiglia può scegliere qualsiasi profilo;
+     gli altri profili vedono esclusivamente le proprie viste. */
+  var accountRow=mk("div","","");accountRow.style.display="flex";accountRow.style.alignItems="center";accountRow.style.flexWrap="wrap";accountRow.style.gap="8px";box.appendChild(accountRow);
+  var accountLabel=mk("label","","Utenza");accountLabel.style.fontWeight="600";accountRow.appendChild(accountLabel);
+  var accountSelect=document.createElement("select");accountSelect.style.margin="0";accountSelect.style.maxWidth="240px";accountRow.appendChild(accountSelect);
+  var familyMode=String(authUserType||"").toLowerCase()==="family";
+  var ownUser=null;
+  for(var oi=0;oi<(USERS||[]).length;oi++){
+    if(String(USERS[oi].id)===String(authProfile)||String(USERS[oi].name||"").toLowerCase()===String(authUserName||"").toLowerCase()){ownUser=USERS[oi];break;}
+  }
+  var accountUsers=familyMode?(USERS||[]).slice():(ownUser?[ownUser]:[]);
+  if(!familyMode&&!accountUsers.length){
+    var ownView=findItem(DASHBOARD_VIEWS||[],function(v){return String(v.id)===String(currentView);});
+    if(ownView)accountUsers=[{id:authProfile,name:authUserName||ownView.title||"La mia utenza",view_id:ownView.id}];
+  }
+  for(var au=0;au<accountUsers.length;au++){
+    var ao=document.createElement("option");ao.value=String(accountUsers[au].id);ao.textContent=accountUsers[au].name||"Utenza";accountSelect.appendChild(ao);
+  }
+  if(!accountUsers.length){accountSelect.disabled=true;var noAccount=mk("span","small","Nessuna utenza disponibile.");accountRow.appendChild(noAccount);}
+  var paletteLabel=mk("div","","Viste disponibili — trascina il nome dentro una fascia");paletteLabel.style.fontWeight="600";box.appendChild(paletteLabel);
+  var viewPalette=mk("div","","");viewPalette.style.display="flex";viewPalette.style.flexWrap="wrap";viewPalette.style.gap="7px";viewPalette.style.padding="8px";viewPalette.style.border="1px dashed #9aaab5";viewPalette.style.borderRadius="7px";viewPalette.style.minHeight="38px";box.appendChild(viewPalette);
+
   var track=mk("div","","");track.style.position="relative";track.style.display="block";track.style.width="100%";track.style.height="104px";track.style.border="1px solid #9aaab5";track.style.borderRadius="7px";track.style.overflow="hidden";track.style.touchAction="none";box.appendChild(track);
   var scale=mk("div","","");scale.style.position="relative";scale.style.height="18px";scale.style.width="100%";scale.style.fontSize="12px";scale.style.color="#555";scale.style.marginTop="-7px";box.appendChild(scale);
   [0,6,12,18,24].forEach(function(hour,index){var tick=mk("span","",timeText(hour*60));tick.style.position="absolute";tick.style.top="0";tick.style.left=(hour/24*100)+"%";tick.style.transform=index===0?"translateX(0)":index===4?"translateX(-100%)":"translateX(-50%)";tick.style.whiteSpace="nowrap";scale.appendChild(tick);});
   var tools=mk("div","","");tools.style.display="flex";tools.style.flexWrap="wrap";tools.style.alignItems="center";tools.style.gap="7px";box.appendChild(tools);
   var viewSelect=document.createElement("select");viewSelect.style.flex="1 1 190px";viewSelect.style.margin="0";
-  for(var v=0;v<DASHBOARD_VIEWS.length;v++){var opt=document.createElement("option");opt.value=DASHBOARD_VIEWS[v].id;opt.textContent=DASHBOARD_VIEWS[v].title||DASHBOARD_VIEWS[v].name||String(DASHBOARD_VIEWS[v].id);viewSelect.appendChild(opt);}
   tools.appendChild(viewSelect);
+  var allowedViews=[];
+  function refreshAvailableViews(){
+    var account=accountUsers.filter(function(u){return String(u.id)===String(accountSelect.value);})[0]||null;
+    var ids=[];
+    if(account){
+      for(var i=0;i<(DASHBOARD_VIEWS||[]).length;i++){
+        var v=DASHBOARD_VIEWS[i];
+        if(String(v.owner_user_id||"")===String(account.id))ids.push(v);
+      }
+      if(!ids.length&&account.view_id){
+        var fallback=findItem(DASHBOARD_VIEWS||[],function(v){return String(v.id)===String(account.view_id);});
+        if(fallback)ids.push(fallback);
+      }
+    }
+    if(familyMode&&!account){
+      ids=(DASHBOARD_VIEWS||[]).filter(function(v){return v.view_type==="shared";});
+    }
+    allowedViews=ids;
+    clear(viewPalette);clear(viewSelect);
+    for(var i=0;i<allowedViews.length;i++){
+      (function(v){
+        var chip=mk("div","",v.title||v.name||String(v.id));
+        chip.draggable=true;chip.dataset.viewId=String(v.id);
+        chip.style.padding="7px 11px";chip.style.border="1px solid #9aaab5";chip.style.borderRadius="6px";chip.style.background="#eef3f6";chip.style.color="#20333e";chip.style.cursor="grab";chip.style.userSelect="none";
+        chip.title="Trascina questa vista su una fascia oraria";
+        chip.addEventListener("dragstart",function(ev){ev.dataTransfer.setData("text/plain",String(v.id));ev.dataTransfer.effectAllowed="copy";});
+        viewPalette.appendChild(chip);
+        var opt=document.createElement("option");opt.value=v.id;opt.textContent=v.title||v.name||String(v.id);viewSelect.appendChild(opt);
+      })(allowedViews[i]);
+    }
+    if(!allowedViews.length)viewPalette.appendChild(mk("span","small","Nessuna vista disponibile per questa utenza."));
+    var selectedItem=items[selected];
+    if(selectedItem&&allowedViews.some(function(v){return String(v.id)===String(selectedItem.view_id);}))viewSelect.value=String(selectedItem.view_id);
+    else if(allowedViews.length)viewSelect.value=String(allowedViews[0].id);
+  }
+  accountSelect.onchange=refreshAvailableViews;
   var add=mk("button","","Aggiungi vista");add.type="button";add.style.margin="0";tools.appendChild(add);
   track.tabIndex=0;track.setAttribute("aria-label","Timeline delle viste. Seleziona una fascia e premi Canc per eliminarla.");
   var status=mk("div","small","Caricamento configurazione...");box.appendChild(status);
@@ -15784,7 +15842,15 @@ function openViewSchedule(){
   function draw(){
     clear(track);var segmentBlocks=[],segmentLabels=[];
     for(var i=0;i<items.length;i++)(function(index){
-      var it=items[index],block=mk("div","","");block.style.position="absolute";block.style.left=(it.start/1440*100)+"%";block.style.width=((it.end-it.start)/1440*100)+"%";
+      var it=items[index],block=mk("div","","");
+      block.addEventListener("dragover",function(ev){ev.preventDefault();ev.dataTransfer.dropEffect="copy";block.style.outline="3px solid #6b8da1";});
+      block.addEventListener("dragleave",function(){block.style.outline="";});
+      block.addEventListener("drop",function(ev){
+        ev.preventDefault();block.style.outline="";
+        var id=ev.dataTransfer.getData("text/plain");
+        if(!allowedViews.some(function(v){return String(v.id)===String(id);}))return;
+        it.view_id=id;selected=index;viewSelect.value=id;changed("Vista assegnata alla fascia. Salva per confermare.");
+      });block.style.position="absolute";block.style.left=(it.start/1440*100)+"%";block.style.width=((it.end-it.start)/1440*100)+"%";
       block.style.top="0";block.style.bottom="0";block.style.boxSizing="border-box";block.style.margin="0";block.style.padding="17px 7px 7px";block.style.border="1px solid #fff";
       block.style.background=index===selected?"#29495b":"#dce7ed";block.style.color=index===selected?"#fff":"#20333e";block.style.overflow="hidden";block.style.textAlign="center";block.style.fontSize="12px";block.style.lineHeight="1.25";block.style.cursor="grab";block.style.userSelect="none";block.style.whiteSpace="pre-line";
       block.textContent=viewName(it.view_id)+"\n"+timeText(it.start)+"–"+timeText(it.end);block.title="Trascina per spostare; trascina i bordi per ridimensionare.";
@@ -15851,7 +15917,8 @@ function openViewSchedule(){
     ev.preventDefault();
     removeSelected();
   });
-  viewSelect.onchange=function(){if(items[selected]){items[selected].view_id=viewSelect.value;changed("Vista della fascia modificata.");}};
+  viewSelect.onchange=function(){if(items[selected]&&allowedViews.some(function(v){return String(v.id)===String(viewSelect.value);})){items[selected].view_id=viewSelect.value;changed("Vista della fascia modificata.");}};
+  refreshAvailableViews();
   save.onclick=function(){
     var next=allRules.filter(function(rule){return Number(rule.day)!==currentDay;});
     for(var i=0;i<items.length;i++)next.push({day:currentDay,start:timeText(items[i].start),end:timeText(items[i].end),view_id:items[i].view_id});
