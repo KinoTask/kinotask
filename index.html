@@ -15798,11 +15798,20 @@ function openViewSchedule(){
     var it=items[best],mid=Math.floor((it.start+it.end)/2/5)*5;if(mid-it.start<15||it.end-mid<15){status.textContent="Non c'è spazio sufficiente per aggiungere un'altra fascia.";return;}
     var second={start:mid,end:it.end,view_id:viewSelect.value};it.end=mid;items.splice(best+1,0,second);selected=best+1;changed("Vista aggiunta. Trascina la fascia nella posizione desiderata.");
   };
+  remove.textContent="CANC";
+  remove.title="Elimina la fascia selezionata e assegna il suo intervallo alla fascia precedente.";
   remove.onclick=function(){
     if(items.length<=1)return;
-    if(selected<items.length-1){items[selected].end=items[selected+1].end;items.splice(selected+1,1);}
-    else{items[selected-1].end=items[selected].end;items.splice(selected,1);selected--;}
-    changed("Fascia rimossa e intervallo unito alla vista adiacente.");
+    if(selected>0){
+      items[selected-1].end=items[selected].end;
+      items.splice(selected,1);
+      selected--;
+    }else{
+      items[1].start=items[0].start;
+      items.splice(0,1);
+      selected=0;
+    }
+    changed("Fascia rimossa; l'intervallo è stato assegnato alla vista adiacente precedente.");
   };
   viewSelect.onchange=function(){if(items[selected]){items[selected].view_id=viewSelect.value;changed("Vista della fascia modificata.");}};
   save.onclick=function(){
