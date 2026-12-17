@@ -15839,14 +15839,19 @@ function openViewSchedule(){
         if(!allowedViews.some(function(v){return String(v.id)===String(id);}))return;
         var rect=track.getBoundingClientRect();
         var ratio=Math.max(0,Math.min(1,(ev.clientX-rect.left)/Math.max(1,rect.width)));
-        var split=Math.round((ratio*1440)/5)*5;
         var min=15;
-        split=Math.max(it.start+min,Math.min(it.end-min,split));
-        var previous={start:it.start,end:split,view_id:it.view_id};
-        var added={start:split,end:it.end,view_id:id};
-        items.splice(index,1,previous,added);
-        selected=index+1;
-        changed("Nuova vista inserita dalle "+timeText(split)+". Regola il confine e salva.");
+        var duration=Math.min(60,it.end-it.start);
+        if(duration<min)return;
+        var start=Math.round((ratio*1440)/5)*5;
+        start=Math.max(it.start,Math.min(it.end-duration,start));
+        var end=start+duration;
+        var inserted=[];
+        if(start>it.start)inserted.push({start:it.start,end:start,view_id:it.view_id});
+        inserted.push({start:start,end:end,view_id:id});
+        if(end<it.end)inserted.push({start:end,end:it.end,view_id:it.view_id});
+        items.splice.apply(items,[index,1].concat(inserted));
+        selected=index+(start>it.start?1:0);
+        changed("Vista aggiunta dalle "+timeText(start)+" alle "+timeText(end)+". Le altre fasce sono state mantenute; puoi regolare i confini e salvare.");
       });block.style.position="absolute";block.style.left=(it.start/1440*100)+"%";block.style.width=((it.end-it.start)/1440*100)+"%";
       block.style.top="0";block.style.bottom="0";block.style.boxSizing="border-box";block.style.margin="0";block.style.padding="17px 7px 7px";block.style.border="1px solid #fff";
       block.style.background=index===selected?"#29495b":"#dce7ed";block.style.color=index===selected?"#fff":"#20333e";block.style.overflow="hidden";block.style.textAlign="center";block.style.fontSize="12px";block.style.lineHeight="1.25";block.style.cursor="grab";block.style.userSelect="none";block.style.whiteSpace="pre-line";
@@ -15932,7 +15937,7 @@ function openViewSchedule(){
     });
   };
   usersRequest("GET","/views/schedule?user_id="+encodeURIComponent(activeScheduleUserId),null,function(err,result){
-    if(err||!result||!result.ok){status.textContent=err||(result&&result.error)||"Impossibile caricare gli orari.";status.style.color="#b3261e";save.disabled=true;add.disabled=true;return;}
+    if(err||!result||!result.ok){status.textContent=err||(result&&result.error)||"Impossibile caricare gli orari.";status.style.color="#b3261e";save.disabled=true;return;}
     allRules=Array.isArray(result.rules)?result.rules.slice():[];
     var hasRules=allRules.length>0;
     if(!hasRules){
