@@ -12176,21 +12176,33 @@ function dashboardNewInstanceId(){
 function dashboardLegacyRowsToSections(rows){
   var sections=[],i=0;
   rows=(rows||[]).slice().sort(function(a,b){return a.position-b.position;});
+  function layoutItem(x){
+    return {box_id:x.box_id,is_public:x.is_public,instance_id:x.instance_id||null,agenda_config:x.agenda_config||null};
+  }
   while(i<rows.length){
     var row=rows[i],items=(row.items||[]).slice().sort(function(a,b){return a.position-b.position;});
     if(items.length===1){
-      sections.push({type:"full",columns:[items.map(function(x){return {box_id:x.box_id,is_public:x.is_public,instance_id:x.instance_id||null,agenda_config:x.agenda_config||null};})]});i++;continue;
+      sections.push({type:"full",columns:[[layoutItem(items[0])]]});i++;continue;
     }
     if(items.length===2){
       var left=[],right=[];
       while(i<rows.length){
         row=rows[i];items=(row.items||[]).slice().sort(function(a,b){return a.position-b.position;});
         if(items.length!==2)break;
-        left.push({box_id:items[0].box_id,is_public:items[0].is_public,instance_id:items[0].instance_id||null,agenda_config:items[0].agenda_config||null});
-        right.push({box_id:items[1].box_id,is_public:items[1].is_public,instance_id:items[1].instance_id||null,agenda_config:items[1].agenda_config||null});
+        left.push(layoutItem(items[0]));
+        right.push(layoutItem(items[1]));
         i++;
       }
       sections.push({type:"columns",columns:[left,right]});continue;
+    }
+    if(items.length>2){
+      /* Il layout legacy supporta al massimo due colonne. Mantieni i primi
+         due box affiancati e porta gli elementi aggiuntivi in righe full-width:
+         non scartare l'intera riga quando un box custom viene aggiunto come terzo. */
+      sections.push({type:"columns",columns:[[layoutItem(items[0])],[layoutItem(items[1])]]});
+      for(var extra=2;extra<items.length;extra++){
+        sections.push({type:"full",columns:[[layoutItem(items[extra])]]});
+      }
     }
     i++;
   }
