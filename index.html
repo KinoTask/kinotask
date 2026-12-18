@@ -7677,6 +7677,68 @@ function closeOverlay(){
   if(o && o.parentNode){ o.parentNode.removeChild(o); }
 }
 
+/* Visualizza descrizioni Google HTML senza mostrare il markup grezzo.
+   I tag non ammessi vengono rimossi; tabelle annidate diventano righe leggibili. */
+function renderEventDetails(container, source){
+  var parsed;
+  try{
+    parsed = new DOMParser().parseFromString(String(source || ""), "text/html");
+  }catch(_){
+    container.textContent = String(source || "");
+    return;
+  }
+  var allowed = {B:1,STRONG:1,I:1,EM:1,U:1,S:1,BR:1,P:1,DIV:1,SPAN:1,UL:1,OL:1,LI:1,H1:1,H2:1,H3:1,H4:1};
+  function renderNode(node, parent){
+    if(node.nodeType === 3){
+      parent.appendChild(document.createTextNode(node.nodeValue || ""));
+      return;
+    }
+    if(node.nodeType !== 1) return;
+    var tag = node.tagName;
+    if(tag === "SCRIPT" || tag === "STYLE" || tag === "IFRAME" || tag === "OBJECT" || tag === "SVG") return;
+    if(tag === "TABLE"){
+      var rows = [];
+      for(var x=0;x<node.children.length;x++){
+        var child=node.children[x];
+        if(child.tagName==="TR") rows.push(child);
+        else if(child.tagName==="TBODY" || child.tagName==="THEAD" || child.tagName==="TFOOT"){
+          for(var y=0;y<child.children.length;y++) if(child.children[y].tagName==="TR") rows.push(child.children[y]);
+        }
+      }
+      for(var r=0;r<rows.length;r++){
+        var row = document.createElement("div");
+        row.style.margin = "7px 0";
+        row.style.padding = "5px 0";
+        row.style.borderBottom = "1px solid #e5e5e5";
+        var cells = rows[r].children, renderedCells=0;
+        for(var c=0;c<cells.length;c++){
+          var cell=document.createElement("span");
+          for(var n=0;n<cells[c].childNodes.length;n++) renderNode(cells[c].childNodes[n], cell);
+          if(!cell.textContent.replace(/\s/g,"")) continue;
+          if(renderedCells++) row.appendChild(document.createTextNode("  ·  "));
+          while(cell.firstChild) row.appendChild(cell.firstChild);
+        }
+        if(row.textContent.replace(/\s/g,"")) parent.appendChild(row);
+      }
+      return;
+    }
+    if(tag === "TR" || tag === "TD" || tag === "TH" || tag === "TBODY" || tag === "THEAD" || tag === "TFOOT"){
+      for(var i=0;i<node.childNodes.length;i++) renderNode(node.childNodes[i], parent);
+      return;
+    }
+    var out = parent;
+    if(allowed[tag]){
+      out = document.createElement(tag.toLowerCase());
+      if(tag === "P" || /^H[1-4]$/.test(tag) || tag === "DIV" || tag === "LI") out.style.margin = "5px 0";
+      if(tag === "UL" || tag === "OL") out.style.paddingLeft = "22px";
+      parent.appendChild(out);
+    }
+    for(var j=0;j<node.childNodes.length;j++) renderNode(node.childNodes[j], out);
+  }
+  for(var i=0;i<parsed.body.childNodes.length;i++) renderNode(parsed.body.childNodes[i], container);
+  if(!container.textContent.replace(/\s/g,"")) container.textContent = "Nessun dettaglio aggiuntivo.";
+}
+
 /* Finestra con compiti e dettagli dell'evento */
 function openEventTasks(ev, owner){
   closeOverlay();
@@ -7703,7 +7765,9 @@ function openEventTasks(ev, owner){
   function addDetails(){
     if(!data.details){ return; }
     body.appendChild(mk("div", "overlay-details-title", "Altri dettagli"));
-    body.appendChild(mk("div", "overlay-details", data.details));
+    var details = mk("div", "overlay-details");
+    body.appendChild(details);
+    renderEventDetails(details, data.details);
   }
 
   if(!data.tasks.length && !data.details){
