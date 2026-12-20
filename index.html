@@ -106,7 +106,7 @@ h3 {
 .section-heading .box-refresh{display:block!important;position:absolute!important;top:-6px!important;right:0!important;left:auto!important;z-index:5!important;width:22px!important;min-width:22px!important;height:26px!important;margin:0!important;padding:0 2px!important;font-size:20px!important;line-height:1!important;background:transparent!important;border:0!important;color:#000!important;cursor:pointer!important;visibility:visible!important;opacity:1!important;}
 /* Attività ricorrenti e box custom: refresh a sinistra dell’ingranaggio configurazione. */
 .dashboard-box[data-renderer-key="recurringTasks"] .section-heading .box-refresh,
-[data-custom-box-id] .section-heading .box-refresh{right:28px!important;}
+[data-custom-box-id] .section-heading .box-refresh{right:42px!important;}
 
 .section-heading-title {
   flex:0 1 auto;
@@ -14577,7 +14577,7 @@ function createCustomBoxElement(def){
       if(existingHeader){existingHeader.style.position="relative";existingHeader.style.paddingRight="34px";existingHeader.appendChild(existingEdit);}
     }
     var currentHeader=existingBox.querySelector(".section-heading");
-    if(currentHeader){currentHeader.style.position="relative";currentHeader.style.paddingRight="34px";if(existingEdit.parentNode!==currentHeader)currentHeader.appendChild(existingEdit);}
+    if(currentHeader){currentHeader.style.position="relative";currentHeader.style.paddingRight="48px";var existingSync=currentHeader.querySelector(".sync-label");if(!existingSync){existingSync=mk("span","sync-label","sync in attesa");currentHeader.insertBefore(existingSync,existingEdit);}if(existingEdit.parentNode!==currentHeader)currentHeader.appendChild(existingEdit);}
     existingEdit.type="button";
     existingEdit.classList.add("recurring-config-button");
     existingEdit.title="Configura box";
@@ -14601,8 +14601,9 @@ function createCustomBoxElement(def){
   box.setAttribute("data-custom-box-kind",def.box_kind||"tasklist");
 
   var heading=mk("div","section-heading","");
-  heading.style.position="relative";heading.style.paddingRight="34px";
+  heading.style.position="relative";heading.style.paddingRight="48px";
   heading.appendChild(mk("h2","",def.title || "Attività"));
+  heading.appendChild(mk("span","sync-label","sync in attesa"));
   var edit=mk("button","custom-box-edit recurring-config-button","⚙");
   edit.type="button";edit.title="Configura box";edit.setAttribute("aria-label","Configura box");
   edit.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}openCustomBoxEditor(def, edit);};
@@ -15070,6 +15071,7 @@ function loadCustomBoxTasks(def){
       loadWeeklyDateCalendar(def);return;
     }
     if(err||!data||!data.ok){list.textContent=err||(data&&data.error)||"Errore caricamento";return;}
+     if(boxElement){var syncLabel=boxElement.querySelector(".section-heading .sync-label");if(syncLabel)syncLabel.textContent="sync time: "+hhmmRome(new Date().getTime());}
     def.assignment_enabled=data.assignment_enabled===true||Number(data.assignment_enabled)===1;
     def.share_mode=data.share_mode||"private";
     def.user_ids=Array.isArray(data.user_ids)?data.user_ids:[];
