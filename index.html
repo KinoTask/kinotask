@@ -15040,87 +15040,125 @@ function loadCustomBoxTasks(def){
   if(def.box_kind==="weekly_dates"||(boxElement&&boxElement.getAttribute("data-custom-box-kind")==="weekly_dates")){
     def.box_kind="weekly_dates";
     if(boxElement){boxElement.setAttribute("data-custom-box-kind","weekly_dates");var composer=boxElement.querySelector(".custom-box-add");if(composer)composer.hidden=true;}
+    var weeklyFilter=boxElement&&boxElement.querySelector(".custom-task-filter");
+    if(weeklyFilter)weeklyFilter.hidden=true;
     loadWeeklyDateCalendar(def);
     return;
   }
-  /* I renderer dei box custom vengono inizializzati anche durante il
-     caricamento del catalogo, prima che setView() abbia scelto la vista.
-     Non chiamare l'API con viewId vuoto: il Worker non può determinare
-     quali task mostrare e risponde 404 per i box non accessibili al profilo. */
-  if(!currentView){
-    list.textContent="Caricamento vista...";
-    return;
+  if(!currentView){list.textContent="Caricamento vista...";return;}
+  /* Filtri locali: nessuna nuova lettura D1 quando si cambia scheda. */
+  var filterBar=boxElement&&boxElement.querySelector(".custom-task-filter");
+  if(boxElement&&!filterBar){
+    filterBar=mk("div","seg custom-task-filter","");
+    filterBar.style.margin="5px 0";
+    var todoFilter=mk("button","seg-button","Da fare");
+    todoFilter.type="button";todoFilter.setAttribute("data-task-filter","todo");
+    var doneFilter=mk("button","seg-button","Fatte");
+    doneFilter.type="button";doneFilter.setAttribute("data-task-filter","done");
+    filterBar.appendChild(todoFilter);filterBar.appendChild(doneFilter);
+    boxElement.insertBefore(filterBar,list);
   }
+  if(filterBar)filterBar.hidden=false;
   list.textContent="Caricamento...";
   usersRequest("GET","/custom-boxes/"+def.custom_box_id+"/tasks?viewId="+encodeURIComponent(String(currentView)),null,function(err,data){
     var liveBox=$(def.element_id);
     if(def.box_kind==="weekly_dates"||(liveBox&&liveBox.getAttribute("data-custom-box-kind")==="weekly_dates")){
       def.box_kind="weekly_dates";
       if(liveBox){liveBox.setAttribute("data-custom-box-kind","weekly_dates");var composer=liveBox.querySelector(".custom-box-add");if(composer)composer.hidden=true;}
-      loadWeeklyDateCalendar(def);
-      return;
+      var weeklyFilter=liveBox&&liveBox.querySelector(".custom-task-filter");
+      if(weeklyFilter)weeklyFilter.hidden=true;
+      loadWeeklyDateCalendar(def);return;
     }
-    if(err||!data||!data.ok){
-      list.textContent=err||(data&&data.error)||"Errore caricamento";
-      return;
-    }
-    // Usa il valore aggiornato restituito dall'API, non il flag eventualmente
-    // obsoleto nella definizione del box già caricata in memoria.
-    def.assignment_enabled = data.assignment_enabled === true || Number(data.assignment_enabled) === 1;
-    /* I dati di collaborazione provengono dalla risposta live del Worker,
-       non dalla copia potenzialmente incompleta del catalogo dashboard. */
-    def.share_mode = data.share_mode || "private";
-    def.user_ids = Array.isArray(data.user_ids) ? data.user_ids : [];
+    if(err||!data||!data.ok){list.textContent=err||(data&&data.error)||"Errore caricamento";return;}
+    def.assignment_enabled=data.assignment_enabled===true||Number(data.assignment_enabled)===1;
+    def.share_mode=data.share_mode||"private";
+    def.user_ids=Array.isArray(data.user_ids)?data.user_ids:[];
     var permissions=data.permissions||{};
     def.customPermissions=permissions;
-    var boxElement=$(def.element_id);
     if(boxElement){
       var editButton=boxElement.querySelector(".custom-box-edit");
       var addRow=boxElement.querySelector(".custom-box-add");
       if(editButton)editButton.hidden=!permissions.can_edit_box;
       if(addRow)addRow.hidden=!permissions.can_add_tasks;
     }
-    clear(list);
-    (data.tasks||[]).forEach(function(task){
-      var item={
-        text:task.description,
-        done:!!task.done,
-        assignees:Array.isArray(task.assignee_ids)?task.assignee_ids:[]
-      };
-      var permissions=data.permissions||{};
-      def.customPermissions=permissions;
-      var canDelete=!!permissions.can_delete_tasks;
-      var assignment=!!permissions.can_manage_assignments && def.assignment_enabled ? customTaskAssignControl(def,task) : null;
-      var row=itemRow(item,false,
-        function(){
-          var next=!item.done;
-          usersRequest("PATCH","/custom-tasks/"+task.id,{done:next,view_id:currentView},function(e,result){
+    if(!def.customTaskFilter)def.customTaskFilter="todo";
+    if(filterBar){
+      filterBar.hidden=false;
+      var filterButtons=filterBar.querySelectorAll("[data-task-filter]");
+      for(var fb=0;fb<filterButtons.length;fb++){
+        (function(button){
+          button.onclick=function(){
+            def.customTaskFilter=button.getAttribute("data-task-filter");
+            if(typeof def.renderCustomTaskRows==="function")def.renderCustomTaskRows();
+          };
+        })(filterButtons[fb]);
+      }
+    }
+    def.renderCustomTaskRows=function(){
+      clear(list);
+      var tasks=Array.isArray(data.tasks)?data.tasks:[];
+      var todoCount=tasks.filter(function(task){return !task.done;}).length;
+      var doneCount=tasks.length-todoCount;
+      if(filterBar){
+        var todoButton=filterBar.querySelector('[data-task-filter="todo"]');
+        var doneButton=filterBar.querySelector('[data-task-filter="done"]');
+        if(todoButton){todoButton.textContent="Da fare ("+todoCount+")";todoButton.className="seg-button"+(def.customTaskFilter==="todo"?" sel":"");}
+        if(doneButton){doneButton.textContent="Fatte ("+doneCount+")";doneButton.className="seg-button"+(def.customTaskFilter==="done"?" sel":"");}
+      }
+      var visibleTasks=tasks.filter(function(task){return def.customTaskFilter==="done"?!!task.done:!task.done;});
+      visibleTasks.forEach(function(task){
+        var item={text:task.description,done:!!task.done,assignees:Array.isArray(task.assignee_ids)?task.assignee_ids:[]};
+        var canEdit=!!permissions.can_edit_tasks;
+        var canDelete=!!permissions.can_delete_tasks;
+        var assignment=!!permissions.can_manage_assignments&&def.assignment_enabled?customTaskAssignControl(def,task):null;
+        var row=itemRow(item,false,function(){
+          if(!canEdit)return;
+          usersRequest("PATCH","/custom-tasks/"+task.id,{done:!item.done,view_id:currentView},function(e,result){
             if(e||!result||!result.ok){alert(e||(result&&result.error)||"Aggiornamento non riuscito.");loadCustomBoxTasks(def);}
             else loadCustomBoxTasks(def);
           });
-        },
-        function(){
+        },function(){
           if(!canDelete)return;
           if(!confirm("Eliminare questa attività?"))return;
           usersRequest("DELETE","/custom-tasks/"+task.id+"?viewId="+encodeURIComponent(currentView||""),null,function(e,result){
             if(e||!result||!result.ok){alert(e||(result&&result.error)||"Eliminazione non riuscita.");}
             else loadCustomBoxTasks(def);
           });
-        },
-        assignment ? assignment.btn : null,
-        "recurring-task-owners"
-      );
-      var deleteButton=row.querySelector(".todo-delete");
-      if(deleteButton)deleteButton.hidden=!canDelete;
-      var wrap=mk("div","todo-wrap");
-      wrap.appendChild(row);
-      if(assignment)wrap.appendChild(assignment.menu);
-      list.appendChild(wrap);
-    });
-    if(!(data.tasks||[]).length)list.textContent="Nessuna attività.";
+        },assignment?assignment.btn:null,"recurring-task-owners");
+        row.className+=" custom-task-row";
+        var checkbox=row.querySelector(".todo-check");
+        if(checkbox)checkbox.disabled=!canEdit;
+        var actions=row.querySelector(".todo-actions");
+        var deleteButton=row.querySelector(".todo-delete");
+        if(actions)actions.style.width="108px";
+        if(canEdit&&actions){
+          var editTask=mk("button","todo-edit","✎");
+          editTask.type="button";editTask.title="Modifica attività";editTask.setAttribute("aria-label","Modifica attività");
+          editTask.onclick=function(){
+            var next=prompt("Modifica attività",task.description||"");
+            if(next===null)return;
+            next=String(next).trim();
+            if(!next)return;
+            if(next.length>500){alert("Massimo 500 caratteri.");return;}
+            editTask.disabled=true;
+            usersRequest("PATCH","/custom-tasks/"+task.id,{description:next,view_id:currentView},function(e,result){
+              editTask.disabled=false;
+              if(e||!result||!result.ok){alert(e||(result&&result.error)||"Modifica non riuscita.");return;}
+              loadCustomBoxTasks(def);
+            });
+          };
+          if(deleteButton)actions.insertBefore(editTask,deleteButton);else actions.appendChild(editTask);
+        }
+        if(deleteButton)deleteButton.hidden=!canDelete;
+        var wrap=mk("div","todo-wrap");wrap.appendChild(row);
+        if(assignment)wrap.appendChild(assignment.menu);
+        list.appendChild(wrap);
+      });
+      if(!visibleTasks.length)list.textContent=def.customTaskFilter==="done"?"Nessuna attività completata.":"Nessuna attività da fare.";
+    };
+    def.renderCustomTaskRows();
   });
 }
-
 function openLayoutManagement(){
 	var panel = $("viewMenuPanel");
 	clear(panel);
