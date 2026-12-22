@@ -6386,26 +6386,51 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   padding:0!important;
   transform:none!important;
 }
-@media(max-width:600px) and (orientation:portrait){
-  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading,
-  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading{
-    flex-wrap:wrap!important;
-    row-gap:5px!important;
-    padding-right:0!important;
-  }
-  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
-  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading > .section-heading-title,
-  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
-  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading > .section-heading-title{
-    flex:1 0 100%!important;
-    width:100%!important;
-  }
-  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account],
-  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account]{
-    flex:0 1 auto!important;
-    max-width:100%!important;
-    order:2!important;
-  }
+/* Account collegato sempre sotto il titolo: vale per Agenda Google e per
+   entrambe le liste della spesa, sia nella disposizione verticale sia in quella
+   orizzontale (colonne affiancate e orientamento landscape). */
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading,
+#dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="shopping"] .section-heading,
+#dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  row-gap:5px!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
+#dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading > h2,
+#personalView .dashboard-box[data-renderer-key="shopping"] .section-heading > h2,
+#dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading > h2,
+#personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading > h2{
+  order:1!important;
+  flex:1 0 100%!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account],
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account],
+#dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading [data-amazon-account],
+#personalView .dashboard-box[data-renderer-key="shopping"] .section-heading [data-amazon-account],
+#dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading [data-amazon-account],
+#personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading [data-amazon-account]{
+  order:2!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times],
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times],
+#dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading .sync-label,
+#personalView .dashboard-box[data-renderer-key="shopping"] .section-heading .sync-label,
+#dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading .sync-label,
+#personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading .sync-label{
+  order:3!important;
+  margin-left:auto!important;
 }
 
 
