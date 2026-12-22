@@ -2572,6 +2572,18 @@ body.k #welcomePage .welcome-footer {
   padding: 20px;
 }
 
+#familyRegisterPanel {
+  max-width: 430px;
+  margin: 24px auto 0;
+}
+.family-register-error {
+  min-height: 18px;
+  margin: 0 0 10px;
+  color: #b3261e;
+  font-size: .9em;
+  text-align: left;
+}
+
 .login-card {
   background: #fff;
   border: 1px solid #dce4e8;
@@ -6069,6 +6081,24 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
     <button type="button" id="welcomeRegisterButton">
       CREA LA TUA FAMIGLIA
     </button>
+  </div>
+
+  <div id="familyRegisterPanel" class="login-card" hidden>
+    <div class="login-logo">KinoTask</div>
+    <div class="login-subtitle">Crea il tuo spazio familiare</div>
+    <form id="familyRegisterForm" autocomplete="on">
+      <input type="text" id="registerFamilyName" maxlength="60" minlength="2"
+        autocomplete="organization" placeholder="Nome della famiglia" required>
+      <input type="text" id="registerUserName" maxlength="60" minlength="2"
+        autocomplete="name" placeholder="Il tuo nome" required>
+      <input type="password" id="registerPin" inputmode="numeric" maxlength="12"
+        autocomplete="new-password" placeholder="Crea un PIN (6–12 cifre)" required>
+      <input type="password" id="registerPinConfirm" inputmode="numeric" maxlength="12"
+        autocomplete="new-password" placeholder="Conferma il PIN" required>
+      <div id="familyRegisterError" class="family-register-error" role="alert" aria-live="polite"></div>
+      <button type="submit" id="familyRegisterSubmit">CREA FAMIGLIA</button>
+      <button type="button" class="login-back" id="familyRegisterBack">INDIETRO</button>
+    </form>
   </div>
 
   <div class="welcome-footer">
