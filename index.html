@@ -4819,16 +4819,19 @@ body.k #viewMenuPanel button.menu-action-button:active {
   scrollbar-width:none;
 }
 .view-switcher-buttons::-webkit-scrollbar { display:none; }
-/* I comandi sono fratelli dello slider, non suoi elementi scrollabili. */
-.view-switcher > .view-switcher-order-button {
+/* I due comandi condividono dimensioni e centratura verticale:
+   lo spazio bianco sopra e sotto è quindi identico su ogni dispositivo. */
+.view-switcher > .view-switcher-order-button,
+.view-switcher > .view-switcher-schedule-button {
   position:absolute!important;
-  top:4px!important;
-  right:4px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
   margin:0!important;
   width:36px!important; min-width:36px!important; max-width:36px!important;
   height:36px!important; min-height:36px!important; max-height:36px!important;
   box-sizing:border-box!important;
 }
+.view-switcher > .view-switcher-order-button { right:4px!important; }
 .view-switcher > .view-switcher-schedule-button { right:42px!important; }
 .view-switcher-order-control.view-order-mode-active { background:#29495b!important; color:#fff!important; border-color:#29495b!important; }
 .view-switcher-order-button {
@@ -4967,11 +4970,11 @@ body.k .view-switcher-order-button {
   display:flex!important;
   align-items:center!important;
   justify-content:center!important;
-  flex:0 0 34px!important;
-  width:34px!important;
-  min-width:34px!important;
-  height:34px!important;
-  min-height:34px!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  min-width:36px!important;
+  height:36px!important;
+  min-height:36px!important;
   margin:1px 0 1px auto!important;
   padding:0!important;
   line-height:1!important;
