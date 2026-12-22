@@ -16688,6 +16688,82 @@ function initViewMenu(){
 	menuInitialized = true;
 	}
 
+  var registerButton = $("welcomeRegisterButton");
+  var registerPanel = $("familyRegisterPanel");
+  var registerForm = $("familyRegisterForm");
+  var registerBack = $("familyRegisterBack");
+
+  if(registerButton && !registerButton._initialized){
+    registerButton.onclick = function(){
+      setHidden($("loginPage"), true);
+      setHidden($("head"), true);
+      setHidden($("welcomePage"), false);
+      setHidden(registerPanel, false);
+      $("registerFamilyName").focus();
+    };
+    registerButton._initialized = true;
+  }
+
+  if(registerBack && !registerBack._initialized){
+    registerBack.onclick = function(){
+      setHidden(registerPanel, true);
+      setHidden($("welcomePage"), false);
+    };
+    registerBack._initialized = true;
+  }
+
+  if(registerForm && !registerForm._initialized){
+    registerForm.onsubmit = function(ev){
+      ev.preventDefault();
+      var familyName = $("registerFamilyName").value.trim();
+      var userName = $("registerUserName").value.trim();
+      var pin = $("registerPin").value.trim();
+      var pinConfirm = $("registerPinConfirm").value.trim();
+      var error = $("familyRegisterError");
+      var submit = $("familyRegisterSubmit");
+
+      error.textContent = "";
+      if(familyName.length < 2 || familyName.length > 60 || userName.length < 2 || userName.length > 60){
+        error.textContent = "Inserisci un nome famiglia e un nome utente validi (2–60 caratteri).";
+        return false;
+      }
+      if(!/^\\d{6,12}$/.test(pin)){
+        error.textContent = "Il PIN deve contenere da 6 a 12 cifre.";
+        $("registerPin").focus();
+        return false;
+      }
+      if(pin !== pinConfirm){
+        error.textContent = "I PIN non coincidono.";
+        $("registerPinConfirm").focus();
+        return false;
+      }
+
+      submit.disabled = true;
+      submit.textContent = "CREAZIONE IN CORSO...";
+      authRequest("POST", "/families", {
+        family_name: familyName,
+        user_name: userName,
+        pin: pin,
+        pin_confirm: pinConfirm
+      }, function(err, data){
+        if(err || !data || !data.ok || !data.token){
+          error.textContent = err || "Creazione della famiglia non riuscita.";
+          submit.disabled = false;
+          submit.textContent = "CREA FAMIGLIA";
+          return;
+        }
+
+        try {
+          localStorage.setItem("dashboardLoginFamily", familyName);
+          localStorage.setItem("dashboardLoginUser", userName);
+        } catch(e){}
+        completeAuthLogin(data);
+      });
+      return false;
+    };
+    registerForm._initialized = true;
+  }
+
 	var welcomeLoginButton = $("welcomeLoginButton");
 
 	if(welcomeLoginButton && !welcomeLoginButton._initialized){
@@ -17842,6 +17918,37 @@ function startDashboard(preferredView){
 }
 
 
+function completeAuthLogin(data){
+  authToken = data.token;
+  saveAuthCookie(authToken);
+  authProfile = String(data.user_id);
+  setHidden($("loginPage"), true);
+  setHidden($("familyRegisterPanel"), true);
+  setHidden($("welcomePage"), true);
+  setHidden($("head"), false);
+  authUserType = String(data.user_type || "");
+  authUserName = String(data.user_name || "");
+  updateLoggedUser();
+  authSessionId = data.session_id || "";
+
+  try {
+    localStorage.setItem("dashboardAuthToken", authToken);
+    localStorage.setItem("dashboardAuthProfile", authProfile);
+    localStorage.setItem("dashboardAuthSessionId", authSessionId);
+    localStorage.setItem("dashboardAuthUserType", authUserType);
+    localStorage.setItem("dashboardAuthUserName", authUserName);
+  } catch(e){
+    setText($("err"), "ERRORE LOCALSTORAGE: " + e.message);
+  }
+
+  var panel = $("viewMenuPanel");
+  if(panel){
+    panel._pendingLoginUserId = null;
+  }
+
+  startDashboard();
+}
+
 function authLogin(familyName, userName, pin){
   familyName = String(familyName || "").trim();
   userName = String(userName || "").trim();
@@ -17852,8 +17959,8 @@ function authLogin(familyName, userName, pin){
     return;
   }
 
-  if(!/^\d{6,12}$/.test(pin)){
-    alert("Il PIN deve contenere da 6 a 12 cifre.");
+  if(!/^\\d{6,12}$/.test(pin)){
+    alert("Inserisci un PIN da 6 a 12 cifre.");
     return;
   }
 
@@ -17866,34 +17973,7 @@ function authLogin(familyName, userName, pin){
       alert(err || "Credenziali non valide.");
       return;
     }
-
-    authToken = data.token;
-    saveAuthCookie(authToken);
-    authProfile = String(data.user_id);
-    setHidden($("loginPage"), true);
-    setHidden($("welcomePage"), true);
-    setHidden($("head"), false);
-    authUserType = String(data.user_type || "");
-    authUserName = String(data.user_name || "");
-    updateLoggedUser();
-    authSessionId = data.session_id || "";
-
-    try {
-      localStorage.setItem("dashboardAuthToken", authToken);
-      localStorage.setItem("dashboardAuthProfile", authProfile);
-      localStorage.setItem("dashboardAuthSessionId", authSessionId);
-      localStorage.setItem("dashboardAuthUserType", authUserType);
-      localStorage.setItem("dashboardAuthUserName", authUserName);
-    } catch(e){
-      setText($("err"), "ERRORE LOCALSTORAGE: " + e.message);
-    }
-
-    var panel = $("viewMenuPanel");
-    if(panel){
-      panel._pendingLoginUserId = null;
-    }
-
-    startDashboard();
+    completeAuthLogin(data);
   });
 }
 
