@@ -9252,6 +9252,10 @@ function saveRecurringVacation(enabled) {
   var dateInput = $("recurringVacationEndDate");
   var noExpiry = $("recurringVacationNoExpiry");
   var saveButton = $("recurringVacationSave");
+  if (enabled && noExpiry && !noExpiry.checked && (!dateInput || !dateInput.value)) {
+    setText($("recurringVacationStatus"), "Seleziona una data oppure attiva Senza scadenza.");
+    return;
+  }
   var endDate = enabled && noExpiry && !noExpiry.checked && dateInput && dateInput.value ? dateInput.value : null;
   if (check) check.disabled = true;
   if (dateInput) dateInput.disabled = true;
@@ -12726,6 +12730,10 @@ function saveSchoolMenuVacation(enabled){
   var endInput=$("schoolMenuVacationEndDate");
   var noExpiry=$("schoolMenuVacationNoExpiry");
   var saveButton=$("schoolMenuVacationSave");
+  if(enabled && noExpiry && !noExpiry.checked && (!endInput || !endInput.value)){
+    setText($("schoolMenuVacationStatus"),"Seleziona una data oppure attiva Senza scadenza.");
+    return;
+  }
   var endDate=enabled && noExpiry && !noExpiry.checked && endInput && endInput.value ? endInput.value : null;
   var hasEndDate=!!endDate;
   if(toggle)toggle.disabled=true;
