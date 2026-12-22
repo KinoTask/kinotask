@@ -6832,9 +6832,20 @@ document.addEventListener("click",function(ev){
 },true);
 document.addEventListener("change",function(ev){
   var node=ev.target;
-  if(!node || node.id!=="schoolMenuVacationToggle")return;
-  node.parentNode.setAttribute("aria-pressed",node.checked?"true":"false");
-  saveSchoolMenuVacation(node.checked);
+  if(!node)return;
+  if(node.id==="schoolMenuVacationToggle"){
+    node.parentNode.setAttribute("aria-pressed",node.checked?"true":"false");
+    var endToggle=$("schoolMenuVacationEndDateToggle");
+    if(endToggle){endToggle.disabled=!node.checked;if(!node.checked){endToggle.checked=false;$("schoolMenuVacationEndDate").hidden=true;}}
+    saveSchoolMenuVacation(node.checked);
+    return;
+  }
+  if(node.id==="schoolMenuVacationEndDateToggle"){
+    $("schoolMenuVacationEndDate").hidden=!node.checked;
+    if(node.checked && !$("schoolMenuVacationEndDate").value){setText($("schoolMenuVacationStatus"),"Seleziona la data di fine vacanza.");return;}
+    saveSchoolMenuVacation(schoolMenuVacationEnabled);return;
+  }
+  if(node.id==="schoolMenuVacationEndDate")saveSchoolMenuVacation(schoolMenuVacationEnabled);
 },true);
 
 document.addEventListener("click",function(ev){
@@ -6852,6 +6863,7 @@ var routesData = null, routesErr = false, routesSyncedAt = null;
 
 var menuSel = "oggi", menuSyncedAt = null, menuUpdatedAt = null;
 var schoolMenuVacationEnabled = false, schoolMenuVacationPhrases = [], schoolMenuVacationPhrase = "";
+var schoolMenuVacationEndDate = null, schoolMenuVacationHasEndDate = false;
 var schoolMenuVacationLoaded = false, schoolMenuVacationLoading = false;
 var personalPeriod = "oggi";
 var personalTodoSyncedAt = null;
@@ -12573,6 +12585,8 @@ function loadSchoolMenuVacation(callback){
     if(err || !data){callback(err || "Risposta non valida");return;}
     var wasEnabled=schoolMenuVacationEnabled;
     schoolMenuVacationEnabled=data.enabled===true;
+    schoolMenuVacationEndDate=data.endDate || null;
+    schoolMenuVacationHasEndDate=data.hasEndDate===true && !!schoolMenuVacationEndDate;
     schoolMenuVacationPhrases=Array.isArray(data.phrases)?data.phrases:[];
     if(!schoolMenuVacationEnabled)schoolMenuVacationPhrase="";
     else if(!wasEnabled || !schoolMenuVacationPhrase)schoolMenuVacationPhrase=pickSchoolMenuVacationPhrase();
@@ -12603,6 +12617,11 @@ function openSchoolMenuVacationConfig(anchor){
     var toggle=$("schoolMenuVacationToggle");
     toggle.checked=schoolMenuVacationEnabled;
     toggle.parentNode.setAttribute("aria-pressed",toggle.checked?"true":"false");
+    var endToggle=$("schoolMenuVacationEndDateToggle"), endInput=$("schoolMenuVacationEndDate");
+    endToggle.checked=schoolMenuVacationHasEndDate;
+    endToggle.disabled=!schoolMenuVacationEnabled;
+    endInput.value=schoolMenuVacationEndDate || "";
+    endInput.hidden=!endToggle.checked;
     setText($("schoolMenuVacationStatus"),"");
     panel.hidden=false;anchor.setAttribute("aria-expanded","true");
     var rect=anchor.getBoundingClientRect();
@@ -12622,22 +12641,37 @@ function closeSchoolMenuVacationConfig(){
 }
 function saveSchoolMenuVacation(enabled){
   var toggle=$("schoolMenuVacationToggle");
+  var endToggle=$("schoolMenuVacationEndDateToggle");
+  var endInput=$("schoolMenuVacationEndDate");
+  var hasEndDate=!!(enabled && endToggle && endToggle.checked);
+  var endDate=hasEndDate && endInput ? endInput.value : null;
+  if(hasEndDate && !endDate){setText($("schoolMenuVacationStatus"),"Seleziona la data di fine vacanza.");return;}
   if(toggle)toggle.disabled=true;
+  if(endToggle)endToggle.disabled=true;
+  if(endInput)endInput.disabled=true;
   setText($("schoolMenuVacationStatus"),"Salvataggio...");
-  api("POST","?list=school-menu-vacation",{action:"set",enabled:!!enabled},function(err,data){
+  api("POST","?list=school-menu-vacation",{action:"set",enabled:!!enabled,hasEndDate:hasEndDate,endDate:endDate},function(err,data){
     if(toggle)toggle.disabled=false;
+    if(endToggle)endToggle.disabled=!schoolMenuVacationEnabled;
+    if(endInput)endInput.disabled=false;
     if(err || !data || data.ok!==true){
       if(toggle)toggle.checked=schoolMenuVacationEnabled;
       if(toggle)toggle.parentNode.setAttribute("aria-pressed",toggle.checked?"true":"false");
+      if(endToggle)endToggle.checked=schoolMenuVacationHasEndDate;
+      if(endInput)endInput.value=schoolMenuVacationEndDate || "";
+      if(endInput)endInput.hidden=!schoolMenuVacationHasEndDate;
       setText($("schoolMenuVacationStatus"),"Impostazione non salvata: "+(err || "errore"));
       return;
     }
     schoolMenuVacationEnabled=data.enabled===true;
+    schoolMenuVacationEndDate=data.endDate || null;
+    schoolMenuVacationHasEndDate=data.hasEndDate===true && !!schoolMenuVacationEndDate;
     schoolMenuVacationPhrases=Array.isArray(data.phrases)?data.phrases:schoolMenuVacationPhrases;
     schoolMenuVacationPhrase=schoolMenuVacationEnabled?pickSchoolMenuVacationPhrase():"";
     schoolMenuVacationLoaded=true;
-    if(toggle)toggle.checked=schoolMenuVacationEnabled;
-    if(toggle)toggle.parentNode.setAttribute("aria-pressed",toggle.checked?"true":"false");
+    if(toggle){toggle.checked=schoolMenuVacationEnabled;toggle.parentNode.setAttribute("aria-pressed",toggle.checked?"true":"false");}
+    if(endToggle){endToggle.checked=schoolMenuVacationHasEndDate;endToggle.disabled=!schoolMenuVacationEnabled;}
+    if(endInput){endInput.value=schoolMenuVacationEndDate || "";endInput.hidden=!schoolMenuVacationHasEndDate;}
     setText($("schoolMenuVacationStatus"),"Configurazione salvata.");
     loadMenu();
   });
