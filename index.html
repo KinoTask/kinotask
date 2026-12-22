@@ -6029,22 +6029,33 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 .daily-weather-config-panel .route-config-footer button{font:inherit;font-size:.78em;font-weight:700;text-transform:uppercase;}
 .daily-weather-config-panel .small{margin:6px 0;color:#53636e;}
 
-/* Intestazioni box: distanza uniforme tra sync, refresh e configurazione. */
+/* Intestazioni box: titolo sempre a sinistra; sync e comandi in un gruppo
+   compatto, allineato al margine destro. */
 .dashboard-box .section-heading{
   display:flex!important;
+  flex-flow:row nowrap!important;
   align-items:center!important;
-  justify-content:flex-end!important;
+  justify-content:flex-start!important;
   gap:12px!important;
   padding-right:0!important;
 }
-.dashboard-box .section-heading .section-heading-title{
-  margin-right:auto!important;
+.dashboard-box .section-heading > h2,
+.dashboard-box .section-heading > .section-heading-title{
+  display:block!important;
+  float:none!important;
+  flex:1 1 auto!important;
+  order:0!important;
+  min-width:0!important;
+  width:auto!important;
+  margin:0 auto 0 0!important;
+  text-align:left!important;
 }
 .dashboard-box .section-heading .sync-label{
   position:static!important;
   top:auto!important;
   float:none!important;
   flex:0 0 auto!important;
+  order:1!important;
   margin:0!important;
   padding:0!important;
   text-align:right!important;
@@ -6060,6 +6071,7 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   left:auto!important;
   float:none!important;
   flex:0 0 26px!important;
+  order:2!important;
   width:26px!important;
   min-width:26px!important;
   max-width:26px!important;
