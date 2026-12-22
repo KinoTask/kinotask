@@ -6229,6 +6229,70 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   margin:0 34px 0 0!important;
   order:90!important;
 }
+
+/* Posizione definitiva del refresh: ancorato al bordo destro di ogni box.
+   Nei box con configuratore resta una distanza fissa dall'ingranaggio. */
+#dashboardContent .section-heading,
+#personalView .section-heading{
+  position:relative!important;
+}
+#dashboardContent .section-heading .box-refresh,
+#personalView .section-heading .box-refresh{
+  display:inline-flex!important;
+  position:absolute!important;
+  top:50%!important;
+  right:0!important;
+  left:auto!important;
+  transform:translateY(-50%)!important;
+  float:none!important;
+  flex:none!important;
+  width:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  height:30px!important;
+  margin:0!important;
+  padding:0!important;
+  order:initial!important;
+  align-self:auto!important;
+  z-index:8!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="recurringTasks"] .section-heading .box-refresh,
+#personalView .dashboard-box[data-renderer-key="recurringTasks"] .section-heading .box-refresh,
+#dashboardContent .dashboard-box[data-renderer-key="sharedTasks"] .section-heading .box-refresh,
+#personalView .dashboard-box[data-renderer-key="sharedTasks"] .section-heading .box-refresh,
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading .box-refresh,
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading .box-refresh,
+#dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading .box-refresh,
+#personalView .dashboard-box[data-renderer-key="shopping"] .section-heading .box-refresh,
+#dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading .box-refresh,
+#personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading .box-refresh,
+#dashboardContent .dashboard-box[data-renderer-key="personalRoutes"] .section-heading .box-refresh,
+#personalView .dashboard-box[data-renderer-key="personalRoutes"] .section-heading .box-refresh,
+#dashboardContent [data-custom-box-id] .section-heading .box-refresh,
+#personalView [data-custom-box-id] .section-heading .box-refresh{
+  right:34px!important;
+}
+#dashboardContent .section-heading:has(.box-refresh),
+#personalView .section-heading:has(.box-refresh){
+  padding-right:34px!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="recurringTasks"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="recurringTasks"] .section-heading,
+#dashboardContent .dashboard-box[data-renderer-key="sharedTasks"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="sharedTasks"] .section-heading,
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading,
+#dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="shopping"] .section-heading,
+#dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading,
+#dashboardContent .dashboard-box[data-renderer-key="personalRoutes"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="personalRoutes"] .section-heading,
+#dashboardContent [data-custom-box-id] .section-heading,
+#personalView [data-custom-box-id] .section-heading{
+  padding-right:68px!important;
+}
+
 </style>
 
 </head>
