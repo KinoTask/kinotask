@@ -1087,6 +1087,12 @@ body.k [data-custom-box-id] .recurring-config-button {
   flex:0 0 auto;
   flex-wrap:nowrap;
 }
+.kinotask-config-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 auto;flex-wrap:nowrap;margin-left:auto;}
+.kinotask-config-header-actions button{box-sizing:border-box!important;min-height:38px!important;margin:0!important;padding:8px 10px!important;border:1px solid #c5d0d7!important;border-radius:7px!important;background:#fff!important;color:#46545d!important;font-family:inherit!important;font-size:.9em!important;font-weight:600!important;line-height:1.2!important;text-transform:none!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important;cursor:pointer;white-space:nowrap;}
+.kinotask-config-header-actions .route-config-save{background:#e8eef2!important;border-color:#9eafb9!important;color:#111!important;}
+.kinotask-config-header-actions .route-config-save:hover{background:#dce6ec!important;border-color:#899eaa!important;}
+.kinotask-config-header-actions .route-config-back:hover{background:#eaf0f3!important;border-color:#aebdc6!important;}
+.kinotask-config-popup .overlay-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .recurring-config-header-actions button {
   box-sizing:border-box;
   min-height:34px;
@@ -6640,9 +6646,9 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   <div class="recurring-config-panel">
     <div class="overlay-head">
       <div class="recurring-config-panel-title">CONFIGURAZIONE ATTIVITÀ RICORRENTI</div>
-      <div id="recurringConfigHeaderActions" class="recurring-config-header-actions">
+      <div id="recurringConfigHeaderActions" class="recurring-config-header-actions kinotask-config-header-actions">
         <button type="button" id="recurringPermissionsToggle" class="recurring-permissions-toggle route-config-back" hidden>Autorizza utenti</button>
-        <button type="button" id="recurringConfigClose" class="route-config-back">Chiudi</button>
+        <button type="button" id="recurringVacationSave" class="route-config-save">Salva</button><button type="button" id="recurringConfigClose" class="route-config-back">Chiudi</button>
       </div>
     </div>
     <div id="recurringPermissionsPanel" class="recurring-permissions-panel" hidden></div>
@@ -6652,7 +6658,7 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
         <input type="date" id="recurringVacationEndDate" aria-label="Data di fine vacanza" style="max-width:170px;">
         <label class="recurring-owner-choice" for="recurringVacationNoExpiry"><input type="checkbox" id="recurringVacationNoExpiry"><span class="recurring-owner-choice-mark" aria-hidden="true"></span><span>Senza scadenza</span></label>
       </div>
-      <div class="recurring-config-actions"><button type="button" id="recurringVacationSave" class="route-config-save">Salva</button></div>
+      
       <div class="small" id="recurringVacationStatus"></div>
     </div>
     <div class="custom-box-editor-section recurring-config-section">
@@ -7618,10 +7624,10 @@ function openAgendaInstanceConfig(box){
   var calendarSelect=mk("div","agenda-calendar-checkboxes","");calendarSelect.style.display="flex";calendarSelect.style.flexWrap="wrap";calendarSelect.style.gap="6px";calendarSelect.style.marginTop="10px";wrap.appendChild(calendarSelect);
   var connect=mk("button","","Collega account Google");connect.type="button";wrap.appendChild(connect);
   var status=mk("div","small","Seleziona uno o più calendari. Nessuna selezione significa tutti quelli disponibili.");wrap.appendChild(status);
-  var footer=mk("div","route-config-footer","");
+  var footer=mk("div","route-config-footer recurring-config-header-actions kinotask-config-header-actions","");
   var save=mk("button","route-config-save","Salva");save.type="button";save.disabled=true;
   var close=mk("button","route-config-back","Chiudi");close.type="button";close.onclick=function(){setHidden(panel,true);};
-  footer.appendChild(save);footer.appendChild(close);wrap.appendChild(footer);panel.appendChild(wrap);
+  footer.appendChild(save);footer.appendChild(close);wrap.insertBefore(footer,privacyNotice.nextSibling);panel.appendChild(wrap);
   var accountScope=mode.value==="instance"?"instance":"family";
   function loadAccount(){
     accountScope=mode.value==="instance"?"instance":"family";
@@ -7817,14 +7823,14 @@ function openSharedAgendaConfig(anchor){
   wrap.appendChild(add);
   var status=mk("div","small","");
   wrap.appendChild(status);
-  var actions=mk("div","route-config-footer","");
+  var actions=mk("div","route-config-footer recurring-config-header-actions kinotask-config-header-actions","");
   var save=mk("button","route-config-save","SALVA MODIFICHE");
   save.type="button";
   save.disabled=true;
   var back=mk("button","route-config-back","CHIUDI");
   back.type="button";
   back.onclick=function(){setHidden(panel,true);};
-  actions.appendChild(save);actions.appendChild(back);wrap.appendChild(actions);
+  actions.appendChild(save);actions.appendChild(back);wrap.insertBefore(actions,wrap.children[1] || null);
   panel.appendChild(wrap);
   positionCustomBoxPanel(panel,anchorRect);
   bindCustomBoxPanelPosition(panel,anchorRect);
@@ -10773,12 +10779,13 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
   heading.appendChild(headingText);
   heading.appendChild(betaLabel);
   wrap.appendChild(heading);
+  var headerActions=mk("div","recurring-config-header-actions kinotask-config-header-actions","");
   var panel = mk("div", "amazon-connection-panel");
   panel.style.cssText = "display:flex;flex-direction:column;gap:5px;";
   wrap.appendChild(panel);
   var status = mk("div", "small", "Verifica collegamento Amazon...");
   panel.appendChild(status);
-  var footer = mk("div", "route-config-footer", "");
+  var footer = headerActions;
   var close = mk("button", "route-config-back", "Chiudi");
   close.type = "button";
   close.onclick = function() {
@@ -10808,7 +10815,7 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
     b.type = "button";
     b.style.margin = "4px 4px 4px 0";
     b.onclick = callback;
-    panel.appendChild(b);
+    if (/^(Salva lista|Usa questa lista)$/.test(label)) { b.className="route-config-save"; headerActions.insertBefore(b,close); } else panel.appendChild(b);
     return b;
   }
   function pollAmazonConnectJob(jobId, attempt) {
@@ -10879,7 +10886,7 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
         setText(status, "La lista selezionata è già quella attualmente sincronizzata.");
         return;
       }
-      var saveButton = panel.querySelector("button");
+      var saveButton = headerActions.querySelector("button.route-config-save");
       if (saveButton) saveButton.disabled = true;
       amazonPanelRequest("POST", "/amazon/select-list", {
         list_id: option.value, list_name: option.textContent
