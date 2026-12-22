@@ -6032,7 +6032,7 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 /* Intestazioni di tutti i box: titolo a sinistra, comandi ancorati
    al margine destro. Il selettore parte dal contenuto dashboard perché
    alcuni renderer montano l'header in wrapper intermedi. */
-#dashboardContent,
+#dashboardContent .section-heading,
 #personalView .section-heading{
   display:flex!important;
   flex-flow:row nowrap!important;
@@ -6041,11 +6041,11 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   gap:10px!important;
   padding-right:0!important;
 }
-#dashboardContent,
+#dashboardContent .section-heading > h2,,
 #personalView .section-heading > h2,
-#dashboardContent,
+#dashboardContent .section-heading > .section-heading-title,,
 #personalView .section-heading > .section-heading-title,
-#dashboardContent,
+#dashboardContent .section-heading > .section-heading-title h2,
 #personalView .section-heading > .section-heading-title h2{
   float:none!important;
   flex:1 1 auto!important;
@@ -6055,7 +6055,7 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   margin:0 auto 0 0!important;
   text-align:left!important;
 }
-#dashboardContent,
+#dashboardContent .section-heading .sync-label,
 #personalView .section-heading .sync-label{
   position:static!important;
   top:auto!important;
@@ -6066,7 +6066,7 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   padding:0!important;
   text-align:right!important;
 }
-#dashboardContent,
+#dashboardContent .section-heading .box-refresh,
 #personalView .section-heading .box-refresh{
   display:inline-flex!important;
   position:static!important;
@@ -6083,15 +6083,15 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   margin:0 0 0 auto!important;
   align-self:center!important;
 }
-#dashboardContent,
+#dashboardContent .section-heading .recurring-config-button,,
 #personalView .section-heading .recurring-config-button,
-#dashboardContent,
+#dashboardContent .section-heading .custom-box-edit,,
 #personalView .section-heading .custom-box-edit,
-#dashboardContent,
+#dashboardContent .section-heading .shopping-config-gear,,
 #personalView .section-heading .shopping-config-gear,
-#dashboardContent,
+#dashboardContent .section-heading .routes-config-gear,,
 #personalView .section-heading .routes-config-gear,
-#dashboardContent,
+#dashboardContent .section-heading .google-calendar-manage,
 #personalView .section-heading .google-calendar-manage{
   order:3!important;
 }
