@@ -75,7 +75,7 @@ var AUTH_API="https://auth-api.kinotask.workers.dev";
 var DASHBOARD_API="https://dashboard-api.kinotask.workers.dev";
 var TODO_API="https://todo-sync.kinotask.workers.dev";
 var CUSTOM_API="https://custom-box-api.kinotask.workers.dev";
-var RAW_BASE="https://raw.githubusercontent.com/KinoTask/kinotask/main/";
+var GOOGLE_CALENDAR_API="https://google-calendar-api.kinotask.workers.dev";
 var authToken="",views=[],users=[],boxes=[],currentView=null,manualUntil=0;
 var dailyItems=[],generalItems=[],loadErrors=[],loadSequence=0;
 var refreshTimer=null,scheduleTimer=null,renderTimer=null;
@@ -236,7 +236,9 @@ function loadAll(){
   }
   /* Agenda Famiglia: task W/I/C per la vista personale, tutti i task nella vista famiglia. */
   if((personal&&hasBox(viewId,"personalTasksBox"))||(!personal&&hasBox(viewId,"agendaBox"))){
-    getJson(RAW_BASE+"agenda.json",function(err,data){
+    var agendaUrl=GOOGLE_CALENDAR_API+"/events?scope="+(personal?"personal":"family");
+    if(personal&&user)agendaUrl+="&user_id="+encodeURIComponent(user.id);
+    xhr("GET",agendaUrl,null,function(err,data){
       if(seq!==loadSequence)return;
       if(err||!data||!Array.isArray(data.events)){addError("Agenda Famiglia: "+(err||"non disponibile"));renderLists(seq);return;}
       var owner=personal&&user?String(user.task_owner||"").toUpperCase():"";
