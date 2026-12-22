@@ -4811,6 +4811,7 @@ body.k #viewMenuPanel button.menu-action-button:active {
   padding:4px; overflow-x:auto; overflow-y:hidden;
   white-space:nowrap; -webkit-overflow-scrolling:touch;
 }
+.view-switcher-order-control.view-order-mode-active { background:#29495b!important; color:#fff!important; border-color:#29495b!important; }
 .view-switcher-order-button {
   display:flex!important;
   align-items:center!important;
@@ -15866,15 +15867,24 @@ function createViewScheduleButton(buttons){
 }
 
 function createViewOrderButton(buttons){
-  var orderButton=mk("button","view-switcher-order-button view-switcher-order-control","⠿");
-  orderButton.type="button";orderButton.title="Gestisci l’ordine delle viste";
+  var orderButton=mk("button","view-switcher-order-button view-switcher-order-control","↕");
+  orderButton.type="button";orderButton.title="Attiva/disattiva il riordino diretto delle viste";
   orderButton.setAttribute("aria-label",orderButton.title);
   orderButton.style.setProperty("margin","1px 2px 1px 0","important");
   orderButton.style.position="sticky";orderButton.style.right="0";orderButton.style.zIndex="4";orderButton.style.background="#fff";
   orderButton.onclick=function(ev){
     if(ev){ev.preventDefault();ev.stopPropagation();}
-    if($("viewOrderPopup"))closeViewOrder();else openViewOrder();
+    window.dashboardViewOrderMode=!window.dashboardViewOrderMode;
+    orderButton.classList.toggle("view-order-mode-active",!!window.dashboardViewOrderMode);
+    orderButton.title=window.dashboardViewOrderMode?"Trascina le utenze nella barra per riordinarle":"Attiva il riordino diretto delle viste";
+    orderButton.setAttribute("aria-label",orderButton.title);
+    var viewButtons=buttons.querySelectorAll(".view-switcher-button");
+    for(var i=0;i<viewButtons.length;i++){
+      viewButtons[i].style.cursor=window.dashboardViewOrderMode?"grab":"pointer";
+      viewButtons[i].style.touchAction=window.dashboardViewOrderMode?"none":"pan-y";
+    }
   };
+  if(window.dashboardViewOrderMode)orderButton.classList.add("view-order-mode-active");
   buttons.appendChild(orderButton);
 }
 
@@ -17253,6 +17263,7 @@ function enableViewSwitcherDrag(buttons){
       button.style.touchAction="pan-y";
       button.style.cursor="grab";
       button.addEventListener("pointerdown",function(ev){
+        if(!window.dashboardViewOrderMode)return;
         if(ev.button!==undefined&&ev.button!==0)return;
         if(pressTimer!==null)window.clearTimeout(pressTimer);
         var pointerId=ev.pointerId,startX=ev.clientX,startY=ev.clientY,isTouch=ev.pointerType==="touch";
