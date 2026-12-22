@@ -878,6 +878,7 @@ body.k .weekly-date-mark {
 /* Attività ricorrenti: pulsante configurazione allineato allo stile
    dei pulsanti Google Calendar. */
 .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button,
+.dashboard-box[data-renderer-key="schoolMenu"] .recurring-config-button,
 [data-custom-box-id] .recurring-config-button {
   display:inline-flex;
   position:relative;
@@ -903,6 +904,7 @@ body.k .weekly-date-mark {
   cursor:pointer;
 }
 .dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button span,
+.dashboard-box[data-renderer-key="schoolMenu"] .recurring-config-button span,
 [data-custom-box-id] .recurring-config-button span {
   display:block;
   width:100%;
@@ -912,6 +914,7 @@ body.k .weekly-date-mark {
   transform:none;
 }
 .dashboard-box[data-renderer-key="recurringTasks"] .section-heading,
+.dashboard-box[data-renderer-key="schoolMenu"] .section-heading,
 [data-custom-box-id] .section-heading {
   align-items:center;
 }
@@ -12649,9 +12652,6 @@ function renderMenuWeekend(err){
   setText($("menuDate"), "");
   setText($("menuStatus"), "");
   if(renderSchoolMenuVacation($("menuList")))return;
-  setTimes($("menuTimes"), menuUpdatedAt, menuSyncedAt, !!err, 0, true);
-  setText($("menuDate"), "");
-  setText($("menuStatus"), "");
   var weekendMenuKey = menuSel;
   loadBoxPhrases("schoolMenu", function(phraseErr, phrases){
     if(weekendMenuKey !== menuSel || !$("menuList")) return;
