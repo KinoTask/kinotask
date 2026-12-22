@@ -6293,6 +6293,94 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   padding-right:68px!important;
 }
 
+
+/* Agenda Google: ordine stabile titolo | account | orari | refresh | configurazione.
+   Tutti gli elementi restano nel flusso flex, senza sovrapposizioni assolute. */
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  padding-right:0!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading > .section-heading-title,
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading > .section-heading-title{
+  order:1!important;
+  flex:1 1 0!important;
+  min-width:0!important;
+  width:auto!important;
+  margin:0!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account],
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account]{
+  order:2!important;
+  position:relative!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:34%!important;
+  margin:0!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times],
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times]{
+  order:3!important;
+  display:block!important;
+  position:static!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  transform:none!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading .box-refresh,
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading .box-refresh{
+  order:4!important;
+  display:inline-flex!important;
+  position:static!important;
+  inset:auto!important;
+  flex:0 0 22px!important;
+  width:22px!important;
+  min-width:22px!important;
+  max-width:22px!important;
+  height:26px!important;
+  margin:0!important;
+  padding:0!important;
+  transform:none!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-config],
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-config]{
+  order:5!important;
+  display:inline-flex!important;
+  position:static!important;
+  inset:auto!important;
+  flex:0 0 24px!important;
+  width:24px!important;
+  min-width:24px!important;
+  max-width:24px!important;
+  height:24px!important;
+  margin:0!important;
+  padding:0!important;
+  transform:none!important;
+}
+@media(max-width:600px){
+  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading,
+  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading{
+    flex-wrap:nowrap!important;
+    padding-right:0!important;
+  }
+  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account],
+  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account]{
+    max-width:30%!important;
+  }
+}
+
 </style>
 
 </head>
