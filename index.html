@@ -6393,7 +6393,7 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 }
 /* Solo su smartphone: account collegati sotto il titolo.
    Su PC resta invariato il layout originale in linea. */
-@media(max-width:600px){
+@media(max-width:600px), screen and (max-width:950px) and (orientation:landscape) and (pointer:coarse){
   #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading,
   #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading,
   #dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading,
