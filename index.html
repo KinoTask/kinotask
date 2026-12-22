@@ -12130,6 +12130,7 @@ function loadMenu(){
 }
 
 function renderMenuWeekend(err){
+  if(!$("menuList"))return;
   clear($("menuList"));
   setTimes($("menuTimes"), menuUpdatedAt, menuSyncedAt, !!err, 0, true);
   setText($("menuDate"), "");
@@ -12140,6 +12141,7 @@ function renderMenuWeekend(err){
 
 function renderMenu(k, err, d){
   var list = $("menuList");
+  if(!list)return;
   clear(list);
 
   setTimes($("menuTimes"), menuUpdatedAt, menuSyncedAt, !!err, 0, true);
@@ -15858,9 +15860,21 @@ function createViewScheduleButton(buttons){
   var clockButton=mk("button","view-switcher-order-button view-switcher-schedule-button","◷");
   clockButton.type="button";clockButton.title="Imposta gli orari delle viste";
   clockButton.setAttribute("aria-label",clockButton.title);
-  clockButton.style.setProperty("margin","1px 2px 1px 0","important");clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
+  clockButton.style.setProperty("margin","1px 2px 1px auto","important");clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
   clockButton.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}if($("viewSchedulePopup"))closeViewSchedule();else openViewSchedule();};
   buttons.appendChild(clockButton);
+}
+
+function createViewOrderButton(buttons){
+  var orderButton=mk("button","view-switcher-order-button view-switcher-order-control","⠿");
+  orderButton.type="button";orderButton.title="Gestisci l’ordine delle viste";
+  orderButton.setAttribute("aria-label",orderButton.title);
+  orderButton.style.setProperty("margin","1px 2px 1px 0","important");
+  orderButton.onclick=function(ev){
+    if(ev){ev.preventDefault();ev.stopPropagation();}
+    if($("viewOrderPopup"))closeViewOrder();else openViewOrder();
+  };
+  buttons.appendChild(orderButton);
 }
 
 function openViewSchedule(){
@@ -17394,6 +17408,7 @@ function renderViewSwitcher(){
       if(layoutControl&&layoutControl.parentNode)layoutControl.parentNode.removeChild(layoutControl);
     }
     createViewScheduleButton(buttons);
+    createViewOrderButton(buttons);
     setHidden(bar,false);
     return;
   }
@@ -17545,6 +17560,7 @@ function renderViewSwitcher(){
   });
 
   createViewScheduleButton(buttons);
+  createViewOrderButton(buttons);
   setHidden(bar, false);
 }
 
