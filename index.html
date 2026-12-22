@@ -6852,7 +6852,7 @@ document.addEventListener("change",function(ev){
     return;
   }
   if(node.id==="schoolMenuVacationNoExpiry"){
-    if(node.checked)$("schoolMenuVacationEndDate").value="";
+    /* Mantiene la data selezionata finché la modifica non viene salvata. */
     $("schoolMenuVacationEndDate").disabled=!$("schoolMenuVacationToggle").checked || node.checked;
     return;
   }
@@ -9348,7 +9348,7 @@ function openRecurringConfig(anchor) {
       if (vacationDate) vacationDate.disabled = !vacationCheck.checked || !!(vacationNoExpiry && vacationNoExpiry.checked);
     };
     if (vacationNoExpiry) vacationNoExpiry.onchange = function() {
-      if (vacationNoExpiry.checked && vacationDate) vacationDate.value = "";
+      /* Mantiene la data selezionata: il cambio Senza scadenza è solo una modifica non ancora salvata. */
       if (vacationDate) vacationDate.disabled = !vacationCheck.checked || vacationNoExpiry.checked;
     };
     if (vacationSave) vacationSave.onclick = function() { saveRecurringVacation(vacationCheck.checked); };
