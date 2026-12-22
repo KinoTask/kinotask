@@ -6807,9 +6807,6 @@ function dateOnlyNum(s){
   return m ? dayNum(+m[1], +m[2] - 1, +m[3]) : null;
 }
 
-/* Frase "stabile" per il giorno corrente */
-function pickPhrase(list){ return list[todayNum() % list.length]; }
-
 /* ==================================================
    4. OROLOGIO E CAMBIO GIORNO
    ================================================== */
@@ -8449,7 +8446,7 @@ function renderRecurringTasks() {
   var dayControls = $("recurringTaskDays");
   if (recurringVacationEnabled) {
     setHidden(dayControls, true);
-    list.appendChild(mk("div", "weekend-message recurring-vacation-message", recurringVacationPhrase || "La vacanza è il momento giusto per ricaricare le energie."));
+    if (recurringVacationPhrase) list.appendChild(mk("div", "weekend-message recurring-vacation-message", recurringVacationPhrase));
     return;
   }
   setHidden(dayControls, false);
@@ -12108,21 +12105,6 @@ function showShoppingConfirm(title, names, onConfirm) {
    ================================================== */
 var MENUF = {ieri: "menu-ieri.json", oggi: "menu.json", domani: "menu-domani.json"};
 
-var WEEKEND_MENU = [
-  "Evviva! Oggi niente scuola: si gioca!",
-  "Sabato: missione divertimento attivata!",
-  "Domenica: vietato svegliarsi di fretta!",
-  "Oggi il menu prevede giochi, risate e coccole!",
-  "La scuola riposa, i bambini no!",
-  "Weekend! Due giorni da piccoli campioni!",
-  "Oggi la maestra è in vacanza… e anche noi!",
-  "Niente mensa: oggi comanda la fantasia!",
-  "Attenzione: piccolo esploratore in libertà!",
-  "Oggi si mangia, si gioca e si fa festa!",
-  "Weekend: abbracci extra e compiti zero!",
-  "La scuola può aspettare: oggi si fa baldoria!"
-];
-
 function collectMenu(d){
   var out = [];
   if(!d || !d.plates){ return out; }
@@ -12191,7 +12173,7 @@ function renderMenuWeekend(err){
   var weekendMenuKey = menuSel;
   loadBoxPhrases("schoolMenu", function(phraseErr, phrases){
     if(weekendMenuKey !== menuSel || !$("menuList")) return;
-    $("menuList").appendChild(mk("div", "weekend-message", pickPhrase(phrases.length ? phrases : WEEKEND_MENU)));
+    if (phrases.length) $("menuList").appendChild(mk("div", "weekend-message", phrases[Math.floor(Math.random() * phrases.length)]));
     scheduleAlign();
   });
 }
@@ -12218,7 +12200,7 @@ function renderMenu(k, err, d){
     var noMenuKey = menuSel;
     loadBoxPhrases("schoolMenu", function(phraseErr, phrases){
       if(noMenuKey !== menuSel || !$("menuList")) return;
-      setText(list, pickPhrase(phrases.length ? phrases : ["Oggi il menu è una sorpresa!"]));
+      if (phrases.length) setText(list, phrases[Math.floor(Math.random() * phrases.length)]);
       scheduleAlign();
     });
     return;
