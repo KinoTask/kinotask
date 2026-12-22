@@ -4831,8 +4831,11 @@ body.k #viewMenuPanel button.menu-action-button:active {
   height:36px!important; min-height:36px!important; max-height:36px!important;
   box-sizing:border-box!important;
 }
-.view-switcher > .view-switcher-order-button { right:4px!important; }
-.view-switcher > .view-switcher-schedule-button { right:42px!important; }
+.view-switcher > .view-switcher-order-button {
+  right:4px!important;
+  transform:translateY(calc(-50% - 1px))!important;
+}
+.view-switcher > .view-switcher-schedule-button { right:47px!important; }
 .view-switcher-order-control.view-order-mode-active { background:#29495b!important; color:#fff!important; border-color:#29495b!important; }
 .view-switcher-order-button {
   display:flex!important;
@@ -16691,7 +16694,7 @@ function createViewScheduleButton(buttons){
   var clockButton=mk("button","view-switcher-order-button view-switcher-schedule-button","◷");
   clockButton.type="button";clockButton.title="Imposta gli orari delle viste";
   clockButton.setAttribute("aria-label",clockButton.title);
-  clockButton.style.setProperty("margin","0","important");clockButton.style.position="absolute";clockButton.style.right="42px";clockButton.style.top="4px";clockButton.style.zIndex="3";clockButton.style.background="#fff";clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
+  clockButton.style.setProperty("margin","0","important");clockButton.style.position="absolute";clockButton.style.right="47px";clockButton.style.top="4px";clockButton.style.zIndex="3";clockButton.style.background="#fff";clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
   clockButton.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}if($("viewSchedulePopup"))closeViewSchedule();else openViewSchedule();};
   buttons.parentNode.appendChild(clockButton);
 }
