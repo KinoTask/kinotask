@@ -4796,6 +4796,7 @@ body.k #viewMenuPanel button.menu-action-button:active {
 
 /* Selettore viste: colori coerenti con il profilo collegato. */
 .view-switcher {
+  position:relative;
   display:block;
   width:calc(100% - 6px);
   margin:4px 3px 7px;
@@ -4818,13 +4819,17 @@ body.k #viewMenuPanel button.menu-action-button:active {
   scrollbar-width:none;
 }
 .view-switcher-buttons::-webkit-scrollbar { display:none; }
-.view-switcher-buttons .view-switcher-order-button {
-  position:absolute!important; top:4px!important; right:4px!important;
+/* I comandi sono fratelli dello slider, non suoi elementi scrollabili. */
+.view-switcher > .view-switcher-order-button {
+  position:absolute!important;
+  top:4px!important;
+  right:4px!important;
   margin:0!important;
+  width:36px!important; min-width:36px!important; max-width:36px!important;
+  height:36px!important; min-height:36px!important; max-height:36px!important;
+  box-sizing:border-box!important;
 }
-.view-switcher-buttons .view-switcher-schedule-button {
-  right:42px!important;
-}
+.view-switcher > .view-switcher-schedule-button { right:42px!important; }
 .view-switcher-order-control.view-order-mode-active { background:#29495b!important; color:#fff!important; border-color:#29495b!important; }
 .view-switcher-order-button {
   display:flex!important;
@@ -6386,51 +6391,52 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   padding:0!important;
   transform:none!important;
 }
-/* Account collegato sempre sotto il titolo: vale per Agenda Google e per
-   entrambe le liste della spesa, sia nella disposizione verticale sia in quella
-   orizzontale (colonne affiancate e orientamento landscape). */
-#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading,
-#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading,
-#dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading,
-#personalView .dashboard-box[data-renderer-key="shopping"] .section-heading,
-#dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading,
-#personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading{
-  display:flex!important;
-  flex-wrap:wrap!important;
-  align-items:center!important;
-  row-gap:5px!important;
-}
-#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
-#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
-#dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading > h2,
-#personalView .dashboard-box[data-renderer-key="shopping"] .section-heading > h2,
-#dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading > h2,
-#personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading > h2{
-  order:1!important;
-  flex:1 0 100%!important;
-  width:100%!important;
-  min-width:0!important;
-}
-#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account],
-#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account],
-#dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading [data-amazon-account],
-#personalView .dashboard-box[data-renderer-key="shopping"] .section-heading [data-amazon-account],
-#dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading [data-amazon-account],
-#personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading [data-amazon-account]{
-  order:2!important;
-  flex:0 1 auto!important;
-  min-width:0!important;
-  max-width:100%!important;
-  margin:0!important;
-}
-#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times],
-#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times],
-#dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading .sync-label,
-#personalView .dashboard-box[data-renderer-key="shopping"] .section-heading .sync-label,
-#dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading .sync-label,
-#personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading .sync-label{
-  order:3!important;
-  margin-left:auto!important;
+/* Solo su smartphone: account collegati sotto il titolo.
+   Su PC resta invariato il layout originale in linea. */
+@media(max-width:600px){
+  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading,
+  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading,
+  #dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading,
+  #personalView .dashboard-box[data-renderer-key="shopping"] .section-heading,
+  #dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading,
+  #personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    row-gap:5px!important;
+  }
+  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
+  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
+  #dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading > h2,
+  #personalView .dashboard-box[data-renderer-key="shopping"] .section-heading > h2,
+  #dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading > h2,
+  #personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading > h2{
+    order:1!important;
+    flex:1 0 100%!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account],
+  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account],
+  #dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading [data-amazon-account],
+  #personalView .dashboard-box[data-renderer-key="shopping"] .section-heading [data-amazon-account],
+  #dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading [data-amazon-account],
+  #personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading [data-amazon-account]{
+    order:2!important;
+    flex:0 1 auto!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin:0!important;
+  }
+  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times],
+  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times],
+  #dashboardContent .dashboard-box[data-renderer-key="shopping"] .section-heading .sync-label,
+  #personalView .dashboard-box[data-renderer-key="shopping"] .section-heading .sync-label,
+  #dashboardContent .dashboard-box[data-renderer-key="familyShopping"] .section-heading .sync-label,
+  #personalView .dashboard-box[data-renderer-key="familyShopping"] .section-heading .sync-label{
+    order:3!important;
+    margin-left:auto!important;
+  }
 }
 
 
@@ -16684,7 +16690,7 @@ function createViewScheduleButton(buttons){
   clockButton.setAttribute("aria-label",clockButton.title);
   clockButton.style.setProperty("margin","0","important");clockButton.style.position="absolute";clockButton.style.right="42px";clockButton.style.top="4px";clockButton.style.zIndex="3";clockButton.style.background="#fff";clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
   clockButton.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}if($("viewSchedulePopup"))closeViewSchedule();else openViewSchedule();};
-  buttons.appendChild(clockButton);
+  buttons.parentNode.appendChild(clockButton);
 }
 
 function createViewOrderButton(buttons){
@@ -16710,7 +16716,7 @@ function createViewOrderButton(buttons){
     }
   };
   if(window.dashboardViewOrderMode)orderButton.classList.add("view-order-mode-active");
-  buttons.appendChild(orderButton);
+  buttons.parentNode.appendChild(orderButton);
 }
 
 function openViewSchedule(){
@@ -18160,6 +18166,9 @@ function renderViewSwitcher(){
   if(!bar || !title || !buttons){ return; }
 
   clear(buttons);
+  /* I pulsanti fissi vengono ricreati fuori dall'area scrollabile. */
+  var oldFixedControls=bar.querySelectorAll(":scope > .view-switcher-order-button");
+  for(var ofc=0;ofc<oldFixedControls.length;ofc++)oldFixedControls[ofc].parentNode.removeChild(oldFixedControls[ofc]);
 
   if(!authToken || !currentView || !Array.isArray(DASHBOARD_VIEWS)){
     setHidden(bar, true);
