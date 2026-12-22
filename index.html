@@ -6029,19 +6029,20 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 .daily-weather-config-panel .route-config-footer button{font:inherit;font-size:.78em;font-weight:700;text-transform:uppercase;}
 .daily-weather-config-panel .small{margin:6px 0;color:#53636e;}
 
-/* Intestazioni box: titolo a sinistra e comandi in un gruppo reale a destra.
-   Vale anche per i box .box non marcati come .dashboard-box. */
-.box .section-heading{
+/* Intestazioni di tutti i box: titolo a sinistra, comandi ancorati
+   al margine destro. Il selettore parte dal contenuto dashboard perché
+   alcuni renderer montano l'header in wrapper intermedi. */
+#dashboardContent .section-heading{
   display:flex!important;
   flex-flow:row nowrap!important;
   align-items:center!important;
   justify-content:flex-start!important;
-  gap:12px!important;
+  gap:10px!important;
   padding-right:0!important;
 }
-.box .section-heading > h2,
-.box .section-heading > .section-heading-title{
-  display:block!important;
+#dashboardContent .section-heading > h2,
+#dashboardContent .section-heading > .section-heading-title,
+#dashboardContent .section-heading > .section-heading-title h2{
   float:none!important;
   flex:1 1 auto!important;
   order:0!important;
@@ -6050,7 +6051,7 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   margin:0 auto 0 0!important;
   text-align:left!important;
 }
-.box .section-heading .sync-label{
+#dashboardContent .section-heading .sync-label{
   position:static!important;
   top:auto!important;
   float:none!important;
@@ -6060,7 +6061,7 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   padding:0!important;
   text-align:right!important;
 }
-.box .section-heading .box-refresh{
+#dashboardContent .section-heading .box-refresh{
   display:inline-flex!important;
   position:static!important;
   top:auto!important;
@@ -6073,13 +6074,14 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   min-width:30px!important;
   max-width:30px!important;
   height:30px!important;
-  margin:0!important;
+  margin:0 0 0 auto!important;
+  align-self:center!important;
 }
-.box .section-heading .recurring-config-button,
-.box .section-heading .custom-box-edit,
-.box .section-heading .shopping-config-gear,
-.box .section-heading .routes-config-gear,
-.box .section-heading .google-calendar-manage{
+#dashboardContent .section-heading .recurring-config-button,
+#dashboardContent .section-heading .custom-box-edit,
+#dashboardContent .section-heading .shopping-config-gear,
+#dashboardContent .section-heading .routes-config-gear,
+#dashboardContent .section-heading .google-calendar-manage{
   order:3!important;
 }
 </style>
