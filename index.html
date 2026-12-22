@@ -18132,7 +18132,7 @@ function authLogin(familyName, userName, pin){
     return;
   }
 
-  if(!/^\\d{6,12}$/.test(pin)){
+  if(!/^\d{6,12}$/.test(pin)){
     alert("Inserisci un PIN da 6 a 12 cifre.");
     return;
   }
