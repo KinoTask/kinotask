@@ -16094,18 +16094,88 @@ function openViewOrder(){
   var box=mk("div","user-management-panel","");box.style.padding="0";box.style.display="flex";
   box.style.flexDirection="column";box.style.gap="12px";box.style.width="100%";box.style.boxSizing="border-box";panel.appendChild(box);
   var heading=mk("div","","ORDINE DELLE VISTE");heading.style.fontWeight="bold";heading.style.fontSize="18px";box.appendChild(heading);
-  box.appendChild(mk("div","small","Usa le frecce per definire l’ordine dei pulsanti nello switch. La configurazione è personale e viene salvata per il tuo profilo."));
+  box.appendChild(mk("div","small","Trascina le viste per modificare l’ordine dei pulsanti nello switch. Su touch, tieni premuta una riga e trascinala. La configurazione è personale."));
   var list=mk("div","","");list.style.display="flex";list.style.flexDirection="column";list.style.gap="6px";box.appendChild(list);
   var views=Array.isArray(DASHBOARD_VIEWS)?DASHBOARD_VIEWS.slice():[];
-  function draw(){clear(list);for(var i=0;i<views.length;i++){(function(index){
-    var view=views[index],row=mk("div","","");row.style.display="flex";row.style.alignItems="center";
-    row.style.gap="8px";row.style.padding="7px 9px";row.style.border="1px solid #deded6";row.style.borderRadius="6px";
-    var name=mk("div","",view.title||view.name||view.id);name.style.flex="1 1 auto";name.style.minWidth="0";row.appendChild(name);
-    var up=mk("button","","↑");up.type="button";up.title="Sposta in alto";up.style.margin="0";up.style.padding="3px 9px";up.style.width="auto";up.disabled=index===0;
-    up.onclick=function(){var t=views[index-1];views[index-1]=views[index];views[index]=t;draw();};row.appendChild(up);
-    var down=mk("button","","↓");down.type="button";down.title="Sposta in basso";down.style.margin="0";down.style.padding="3px 9px";down.style.width="auto";down.disabled=index===views.length-1;
-    down.onclick=function(){var t=views[index+1];views[index+1]=views[index];views[index]=t;draw();};row.appendChild(down);list.appendChild(row);
-  })(i);}}
+  var touchDrag=null,touchDragTimer=null,touchDragActive=false;
+  function clearTouchDrag(){
+    if(touchDragTimer!==null){window.clearTimeout(touchDragTimer);touchDragTimer=null;}
+    if(touchDrag&&touchDrag.classList)touchDrag.classList.remove("view-order-dragging");
+    touchDrag=null;touchDragActive=false;
+  }
+  function moveView(from,to){
+    if(from<0||to<0||from>=views.length||to>=views.length||from===to)return;
+    var moved=views.splice(from,1)[0];views.splice(to,0,moved);draw();
+  }
+  function draw(){
+    clear(list);
+    for(var i=0;i<views.length;i++){
+      (function(index){
+        var view=views[index],row=mk("div","", "");
+        row.setAttribute("data-view-order-index",String(index));
+        row.style.display="flex";row.style.alignItems="center";row.style.gap="10px";
+        row.style.padding="9px 11px";row.style.border="1px solid #deded6";row.style.borderRadius="7px";
+        row.style.background="#fff";row.style.cursor="grab";row.style.touchAction="pan-y";
+        row.style.userSelect="none";row.style.webkitUserSelect="none";
+        var grip=mk("div","","⠿");grip.style.fontSize="21px";grip.style.lineHeight="1";
+        grip.style.color="#8290a2";grip.style.flex="0 0 auto";row.appendChild(grip);
+        var name=mk("div","",view.title||view.name||view.id);
+        name.style.flex="1 1 auto";name.style.minWidth="0";row.appendChild(name);
+        row.draggable=true;
+        row.ondragstart=function(ev){
+          if(ev.dataTransfer){ev.dataTransfer.effectAllowed="move";try{ev.dataTransfer.setData("text/plain",String(index));}catch(ignore){}}
+          row.style.opacity=".45";
+        };
+        row.ondragend=function(){row.style.opacity="1";};
+        row.ondragover=function(ev){ev.preventDefault();if(ev.dataTransfer)ev.dataTransfer.dropEffect="move";};
+        row.ondrop=function(ev){
+          ev.preventDefault();var from=ev.dataTransfer?Number(ev.dataTransfer.getData("text/plain")):-1;
+          if(isFinite(from))moveView(from,index);
+        };
+        row.onpointerdown=function(ev){
+          if(ev.pointerType==="mouse"){
+            touchDrag={index:index,pointerId:ev.pointerId};touchDragActive=true;
+            row.classList.add("view-order-dragging");row.style.opacity=".55";
+          }else{
+            touchDrag={index:index,pointerId:ev.pointerId};
+            touchDragTimer=window.setTimeout(function(){
+              touchDragTimer=null;touchDragActive=true;
+              if(touchDrag&&touchDrag.pointerId===ev.pointerId){row.classList.add("view-order-dragging");row.style.opacity=".55";}
+            },450);
+          }
+        };
+        row.onpointermove=function(ev){
+          if(!touchDrag||touchDrag.pointerId!==ev.pointerId)return;
+          if(!touchDragActive)return;
+          if(ev.cancelable)ev.preventDefault();
+          var target=document.elementFromPoint(ev.clientX,ev.clientY);
+          while(target&&target!==list&&!target.getAttribute("data-view-order-index"))target=target.parentNode;
+          if(target&&target!==list){
+            var to=Number(target.getAttribute("data-view-order-index"));
+            if(isFinite(to)&&to!==touchDrag.index){
+              var from=touchDrag.index;
+              var moved=views.splice(from,1)[0];views.splice(to,0,moved);
+              touchDrag.index=to;draw();
+              var activeRow=list.querySelector('[data-view-order-index="'+to+'"]');
+              if(activeRow){activeRow.classList.add("view-order-dragging");activeRow.style.opacity=".55";}
+            }
+          }
+        };
+        row.onpointerup=function(ev){if(touchDrag&&touchDrag.pointerId===ev.pointerId)clearTouchDrag();};
+        row.onpointercancel=function(ev){if(touchDrag&&touchDrag.pointerId===ev.pointerId)clearTouchDrag();};
+        row.onpointerleave=function(){if(touchDragTimer!==null&&touchDrag&&touchDrag.index===index){window.clearTimeout(touchDragTimer);touchDragTimer=null;touchDrag=null;}};
+        list.appendChild(row);
+      })(i);
+    }
+  }
+  document.addEventListener("pointerup",function finishViewOrderPointer(ev){
+    if(!touchDrag||touchDrag.pointerId!==ev.pointerId)return;
+    clearTouchDrag();document.removeEventListener("pointerup",finishViewOrderPointer);
+  });
+  document.addEventListener("pointercancel",function cancelViewOrderPointer(ev){
+    if(!touchDrag||touchDrag.pointerId!==ev.pointerId)return;
+    clearTouchDrag();document.removeEventListener("pointercancel",cancelViewOrderPointer);
+  });
   draw();var status=mk("div","small","");box.appendChild(status);
   var actions=mk("div","","");actions.style.display="flex";actions.style.gap="8px";actions.style.justifyContent="flex-end";box.appendChild(actions);
   var cancel=mk("button","","ANNULLA");cancel.type="button";cancel.style.margin="0";cancel.style.padding="6px 10px";cancel.style.width="auto";cancel.onclick=closeViewOrder;actions.appendChild(cancel);
