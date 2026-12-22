@@ -6418,6 +6418,31 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 #dashboardAddBoxPanel .kinotask-config-header-actions button{padding:8px 10px!important;}
 
 
+
+/* Riga data vacanza: calendario, checkbox e Salva sulla stessa linea e centrati. */
+#recurringConfigOverlay .recurring-vacation-end{
+  display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;
+  margin-top:8px!important;
+}
+#recurringConfigOverlay .recurring-vacation-end input[type="date"]{
+  box-sizing:border-box!important;height:38px!important;min-height:38px!important;
+  max-width:170px!important;margin:0!important;vertical-align:middle!important;
+}
+#recurringConfigOverlay .recurring-vacation-no-expiry{
+  display:inline-flex!important;align-items:center!important;align-self:center!important;
+  min-height:38px!important;margin:0!important;white-space:nowrap!important;
+}
+#recurringConfigOverlay #recurringVacationSave{
+  box-sizing:border-box!important;width:104px!important;min-width:104px!important;max-width:104px!important;
+  height:38px!important;min-height:38px!important;margin:0!important;padding:8px 10px!important;
+  border:1px solid #9eafb9!important;border-radius:7px!important;background:#e8eef2!important;
+  color:#111!important;font-family:inherit!important;font-size:.9em!important;font-weight:600!important;
+  line-height:1.2!important;text-transform:none!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important;
+}
+#recurringConfigOverlay #recurringVacationSave:hover{
+  background:#dce6ec!important;border-color:#899eaa!important;
+}
+
 /* Pulsante autorizzazioni: distinto e con larghezza adeguata al testo. */
 #recurringConfigOverlay .recurring-config-header-actions #recurringPermissionsToggle{
   box-sizing:border-box!important;width:auto!important;min-width:132px!important;
@@ -6703,15 +6728,17 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
       <div class="recurring-config-panel-title">CONFIGURAZIONE ATTIVITÀ RICORRENTI</div>
       <div id="recurringConfigHeaderActions" class="recurring-config-header-actions kinotask-config-header-actions">
         <button type="button" id="recurringPermissionsToggle" class="recurring-permissions-toggle route-config-back" hidden>Autorizza utenti</button>
+        <button type="button" id="recurringVacationHeaderSave" class="route-config-save">Salva</button>
         <button type="button" id="recurringConfigClose" class="route-config-back">Chiudi</button>
       </div>
     </div>
     <div id="recurringPermissionsPanel" class="recurring-permissions-panel" hidden></div>
     <div class="custom-box-editor-section recurring-config-section recurring-vacation-config">
       <label class="recurring-owner-choice" for="recurringVacationEnabled"><input type="checkbox" id="recurringVacationEnabled"><span class="recurring-owner-choice-mark" aria-hidden="true"></span><span>Modalità vacanza</span></label>
-      <div class="recurring-vacation-end" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <input type="date" id="recurringVacationEndDate" aria-label="Data di fine vacanza" style="max-width:170px;">
-        <label class="recurring-owner-choice" for="recurringVacationNoExpiry"><input type="checkbox" id="recurringVacationNoExpiry"><span class="recurring-owner-choice-mark" aria-hidden="true"></span><span>Senza scadenza</span></label><button type="button" id="recurringVacationSave" class="route-config-save">Salva</button>
+      <div class="recurring-vacation-end">
+        <input type="date" id="recurringVacationEndDate" aria-label="Data di fine vacanza">
+        <label class="recurring-owner-choice recurring-vacation-no-expiry" for="recurringVacationNoExpiry"><input type="checkbox" id="recurringVacationNoExpiry"><span class="recurring-owner-choice-mark" aria-hidden="true"></span><span>Senza scadenza</span></label>
+        <button type="button" id="recurringVacationSave" class="route-config-save">Salva</button>
       </div>
       
       <div class="small" id="recurringVacationStatus"></div>
@@ -9389,6 +9416,7 @@ function openRecurringConfig(anchor) {
   var vacationDate = $("recurringVacationEndDate");
   var vacationNoExpiry = $("recurringVacationNoExpiry");
   var vacationSave = $("recurringVacationSave");
+  var vacationHeaderSave = $("recurringVacationHeaderSave");
   if (vacationCheck) {
     vacationCheck.checked = recurringVacationEnabled;
     vacationCheck.parentNode.setAttribute("aria-pressed", vacationCheck.checked ? "true" : "false");
@@ -9407,6 +9435,7 @@ function openRecurringConfig(anchor) {
       if (vacationDate) vacationDate.disabled = !vacationCheck.checked || vacationNoExpiry.checked;
     };
     if (vacationSave) vacationSave.onclick = function() { saveRecurringVacation(vacationCheck.checked); };
+    if (vacationHeaderSave) vacationHeaderSave.onclick = function() { saveRecurringVacation(vacationCheck.checked); };
   }
   setText($("recurringConfigStatus"), "");
   var permissionsPanel = $("recurringPermissionsPanel");
