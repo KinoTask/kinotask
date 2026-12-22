@@ -17194,6 +17194,110 @@ function loadAuthorizedConfig(callback){
 
 
 
+function enableViewSwitcherDrag(buttons){
+  if(!buttons)return;
+  var drag=null,pressTimer=null,suppressClick=false;
+  function viewButtons(){
+    var result=[];
+    for(var i=0;i<buttons.children.length;i++){
+      var child=buttons.children[i];
+      if(child.classList&&child.classList.contains("view-switcher-button"))result.push(child);
+    }
+    return result;
+  }
+  function finishDrag(save){
+    if(pressTimer!==null){window.clearTimeout(pressTimer);pressTimer=null;}
+    if(!drag)return;
+    var moved=drag.moved;
+    for(var i=0;i<drag.nodes.length;i++){
+      drag.nodes[i].style.opacity="";
+      drag.nodes[i].style.cursor="";
+      drag.nodes[i].classList.remove("view-switcher-dragging");
+    }
+    drag=null;
+    if(!save||!moved)return;
+    suppressClick=true;
+    window.setTimeout(function(){suppressClick=false;},450);
+    var ordered=viewButtons().map(function(button){return button.getAttribute("data-view");});
+    usersRequest("PUT","/views/order",{views:ordered},function(err,result){
+      if(err||!result||!result.ok){
+        DASHBOARD_VIEWS=originalViews;
+        renderViewSwitcher();
+        return;
+      }
+      var byId={};
+      for(var i=0;i<originalViews.length;i++)byId[String(originalViews[i].id)]=originalViews[i];
+      DASHBOARD_VIEWS=ordered.map(function(id){return byId[String(id)];}).filter(Boolean);
+      loadAuthorizedConfig(function(){renderViewSwitcher();});
+    });
+  }
+  var originalViews=DASHBOARD_VIEWS.slice();
+  var nodes=viewButtons();
+  for(var i=0;i<nodes.length;i++){
+    (function(button){
+      button.style.touchAction="pan-y";
+      button.style.cursor="grab";
+      button.addEventListener("pointerdown",function(ev){
+        if(ev.button!==undefined&&ev.button!==0)return;
+        if(pressTimer!==null)window.clearTimeout(pressTimer);
+        var pointerId=ev.pointerId,startX=ev.clientX,startY=ev.clientY,isTouch=ev.pointerType==="touch";
+        var started=false;
+        function begin(){
+          if(started)return;
+          started=true;
+          var current=viewButtons();
+          drag={pointerId:pointerId,node:button,nodes:current,startX:startX,startY:startY,moved:false};
+          button.classList.add("view-switcher-dragging");
+          button.style.opacity=".55";
+        }
+        if(isTouch){
+          pressTimer=window.setTimeout(function(){pressTimer=null;begin();},380);
+        }
+        function move(moveEvent){
+          if(moveEvent.pointerId!==pointerId)return;
+          if(!started){
+            var dx=Math.abs(moveEvent.clientX-startX),dy=Math.abs(moveEvent.clientY-startY);
+            if(!isTouch&&dx+dy>=5)begin();
+            else if(isTouch&&(dx+dy)>12&&pressTimer!==null){window.clearTimeout(pressTimer);pressTimer=null;}
+          }
+          if(!started||!drag)return;
+          if(moveEvent.cancelable)moveEvent.preventDefault();
+          var target=document.elementFromPoint(moveEvent.clientX,moveEvent.clientY);
+          while(target&&target!==buttons&&!(target.classList&&target.classList.contains("view-switcher-button")))target=target.parentNode;
+          if(target&&target!==buttons&&target!==button){
+            var rect=target.getBoundingClientRect();
+            if(moveEvent.clientX<rect.left+rect.width/2)buttons.insertBefore(button,target);
+            else buttons.insertBefore(button,target.nextSibling);
+            drag.moved=true;
+          }
+        }
+        function up(upEvent){
+          if(upEvent.pointerId!==pointerId)return;
+          document.removeEventListener("pointermove",move);
+          document.removeEventListener("pointerup",up);
+          document.removeEventListener("pointercancel",cancel);
+          if(pressTimer!==null){window.clearTimeout(pressTimer);pressTimer=null;}
+          if(started)finishDrag(true);
+        }
+        function cancel(cancelEvent){
+          if(cancelEvent.pointerId!==pointerId)return;
+          document.removeEventListener("pointermove",move);
+          document.removeEventListener("pointerup",up);
+          document.removeEventListener("pointercancel",cancel);
+          if(pressTimer!==null){window.clearTimeout(pressTimer);pressTimer=null;}
+          if(started)finishDrag(false);
+        }
+        document.addEventListener("pointermove",move,{passive:false});
+        document.addEventListener("pointerup",up);
+        document.addEventListener("pointercancel",cancel);
+      });
+      button.addEventListener("click",function(ev){
+        if(suppressClick){ev.preventDefault();ev.stopPropagation();suppressClick=false;}
+      },true);
+    })(nodes[i]);
+  }
+}
+
 function renderViewSwitcher(){
   var bar = $("viewSwitcher");
   var title = $("viewSwitcherTitle");
@@ -17279,7 +17383,8 @@ function renderViewSwitcher(){
     buttons.appendChild(button);
   }
 
-  // Kindle: conserva il cambio vista, ma non crea alcun controllo di layout.
+  enableViewSwitcherDrag(buttons);
+  // Kindle mantiene la barra delle viste e il cambio vista; l'ordine si modifica trascinando direttamente i pulsanti.
   if(IS_KINDLE){
     dashboardReorderActive=false;
     dashboardReorderOriginalRows=null;
@@ -17288,20 +17393,6 @@ function renderViewSwitcher(){
       var layoutControl=$(layoutControlIds[li]);
       if(layoutControl&&layoutControl.parentNode)layoutControl.parentNode.removeChild(layoutControl);
     }
-    var kindleOrderButton=mk("button","view-switcher-order-button","");
-    var kindleOrderArrow=mk("span","","↔");
-    kindleOrderArrow.style.display="block";
-    kindleOrderArrow.style.lineHeight="1";
-    kindleOrderArrow.style.transform="translateY(-2px)";
-    kindleOrderButton.appendChild(kindleOrderArrow);
-    kindleOrderButton.type="button";
-    kindleOrderButton.title="Ordina le tue viste";
-    kindleOrderButton.setAttribute("aria-label","Ordina le tue viste");
-    kindleOrderButton.onclick=function(ev){
-      if(ev){ev.preventDefault();ev.stopPropagation();}
-      if($("viewOrderPopup"))closeViewOrder();else openViewOrder();
-    };
-    buttons.appendChild(kindleOrderButton);
     createViewScheduleButton(buttons);
     setHidden(bar,false);
     return;
@@ -17453,20 +17544,6 @@ function renderViewSwitcher(){
     }
   });
 
-  var orderButton = mk("button", "view-switcher-order-button", "");
-  var orderArrow = mk("span", "", "↔");
-  orderArrow.style.display = "block";
-  orderArrow.style.lineHeight = "1";
-  orderArrow.style.transform = "translateY(-2px)";
-  orderButton.appendChild(orderArrow);
-  orderButton.type = "button";
-  orderButton.title = "Ordina le tue viste";
-  orderButton.setAttribute("aria-label", "Ordina le tue viste");
-  orderButton.onclick = function(ev){
-    if(ev){ ev.preventDefault(); ev.stopPropagation(); }
-    if($("viewOrderPopup")){ closeViewOrder(); } else { openViewOrder(); }
-  };
-  buttons.appendChild(orderButton);
   createViewScheduleButton(buttons);
   setHidden(bar, false);
 }
