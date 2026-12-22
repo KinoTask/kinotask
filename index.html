@@ -6814,7 +6814,28 @@ function updateRecurringConfigButton(){
       buttons[i].style.setProperty("display", "none", "important");
     }
   }
+  updateSchoolMenuVacationButton();
 }
+
+document.addEventListener("click",function(ev){
+  var node=ev.target;
+  while(node && node!==document && !(node.hasAttribute && node.hasAttribute("data-school-menu-vacation-config")))node=node.parentNode;
+  if(!node || node===document)return;
+  ev.preventDefault();ev.stopPropagation();
+  if(!canManageRecurringTasks()){updateSchoolMenuVacationButton();return;}
+  openSchoolMenuVacationConfig(node);
+},true);
+document.addEventListener("click",function(ev){
+  var node=ev.target;
+  while(node && node!==document && node.id!=="schoolMenuVacationClose")node=node.parentNode;
+  if(node && node!==document){ev.preventDefault();ev.stopPropagation();closeSchoolMenuVacationConfig();}
+},true);
+document.addEventListener("change",function(ev){
+  var node=ev.target;
+  if(!node || node.id!=="schoolMenuVacationToggle")return;
+  node.parentNode.setAttribute("aria-pressed",node.checked?"true":"false");
+  saveSchoolMenuVacation(node.checked);
+},true);
 
 document.addEventListener("click",function(ev){
   var node=ev.target;
@@ -6830,6 +6851,8 @@ var agendaData = null, agendaErr = false, agendaSyncedAt = null;
 var routesData = null, routesErr = false, routesSyncedAt = null;
 
 var menuSel = "oggi", menuSyncedAt = null, menuUpdatedAt = null;
+var schoolMenuVacationEnabled = false, schoolMenuVacationPhrases = [], schoolMenuVacationPhrase = "";
+var schoolMenuVacationLoaded = false, schoolMenuVacationLoading = false;
 var personalPeriod = "oggi";
 var personalTodoSyncedAt = null;
 
@@ -12480,6 +12503,22 @@ function dishIcon(s){
 }
 
 function loadMenu(){
+  updateSchoolMenuVacationButton();
+  if(!schoolMenuVacationLoaded){
+    if(schoolMenuVacationLoading)return;
+    schoolMenuVacationLoading=true;
+    api("GET","?list=school-menu-vacation",null,function(err,data){
+      schoolMenuVacationLoading=false;
+      schoolMenuVacationLoaded=true;
+      if(!err && data){
+        schoolMenuVacationEnabled=data.enabled===true;
+        schoolMenuVacationPhrases=Array.isArray(data.phrases)?data.phrases:[];
+        if(schoolMenuVacationEnabled && !schoolMenuVacationPhrase) schoolMenuVacationPhrase=pickSchoolMenuVacationPhrase();
+      }
+      loadMenu();
+    });
+    return;
+  }
   var k = menuSel;
   markSeg("menuDays", k);
 
@@ -12516,9 +12555,100 @@ function loadBoxPhrases(boxType, callback){
   });
 }
 
+function pickSchoolMenuVacationPhrase(){
+  return schoolMenuVacationPhrases.length
+    ? schoolMenuVacationPhrases[Math.floor(Math.random()*schoolMenuVacationPhrases.length)]
+    : "";
+}
+function renderSchoolMenuVacation(list){
+  if(!list || !schoolMenuVacationEnabled)return false;
+  clear(list);
+  if(schoolMenuVacationPhrase) list.appendChild(mk("div","weekend-message recurring-vacation-message",schoolMenuVacationPhrase));
+  setText($("menuStatus"),"");
+  scheduleAlign();
+  return true;
+}
+function loadSchoolMenuVacation(callback){
+  api("GET","?list=school-menu-vacation",null,function(err,data){
+    if(err || !data){callback(err || "Risposta non valida");return;}
+    var wasEnabled=schoolMenuVacationEnabled;
+    schoolMenuVacationEnabled=data.enabled===true;
+    schoolMenuVacationPhrases=Array.isArray(data.phrases)?data.phrases:[];
+    if(!schoolMenuVacationEnabled)schoolMenuVacationPhrase="";
+    else if(!wasEnabled || !schoolMenuVacationPhrase)schoolMenuVacationPhrase=pickSchoolMenuVacationPhrase();
+    schoolMenuVacationLoaded=true;
+    callback(null);
+  });
+}
+function updateSchoolMenuVacationButton(){
+  var buttons=document.querySelectorAll("[data-school-menu-vacation-config]");
+  var allowed=!!authToken && canManageRecurringTasks();
+  for(var i=0;i<buttons.length;i++){
+    if(allowed){buttons[i].removeAttribute("hidden");buttons[i].style.removeProperty("display");}
+    else{buttons[i].setAttribute("hidden","hidden");buttons[i].style.setProperty("display","none","important");}
+  }
+}
+function openSchoolMenuVacationConfig(anchor){
+  if(!canManageRecurringTasks())return;
+  var panel=$("schoolMenuVacationPanel");
+  if(!panel || !anchor)return;
+  if(!panel.hidden){closeSchoolMenuVacationConfig();return;}
+  if(panel.parentNode!==document.body)document.body.appendChild(panel);
+  panel.style.width="360px";panel.style.maxWidth="calc(100vw - 16px)";
+  panel.style.padding="10px";panel.style.background="#fff";panel.style.border="1px solid #9aaab5";
+  panel.style.borderRadius="9px";panel.style.boxShadow="0 4px 18px rgba(0,0,0,.25)";
+  setText($("schoolMenuVacationStatus"),"Caricamento...");
+  loadSchoolMenuVacation(function(err){
+    if(err){setText($("schoolMenuVacationStatus"),"Impossibile caricare la configurazione: "+err);return;}
+    var toggle=$("schoolMenuVacationToggle");
+    toggle.checked=schoolMenuVacationEnabled;
+    toggle.parentNode.setAttribute("aria-pressed",toggle.checked?"true":"false");
+    setText($("schoolMenuVacationStatus"),"");
+    panel.hidden=false;anchor.setAttribute("aria-expanded","true");
+    var rect=anchor.getBoundingClientRect();
+    positionCustomBoxPanel(panel,rect,true);
+    bindCustomBoxPanelPosition(panel,rect,true);
+  });
+}
+function closeSchoolMenuVacationConfig(){
+  var panel=$("schoolMenuVacationPanel");if(panel)setHidden(panel,true);
+  var buttons=document.querySelectorAll("[data-school-menu-vacation-config]");
+  for(var i=0;i<buttons.length;i++)buttons[i].setAttribute("aria-expanded","false");
+  if(panel && panel._customBoxPositionHandler){
+    window.removeEventListener("resize",panel._customBoxPositionHandler);
+    window.removeEventListener("scroll",panel._customBoxPositionHandler,true);
+    panel._customBoxPositionHandler=null;
+  }
+}
+function saveSchoolMenuVacation(enabled){
+  var toggle=$("schoolMenuVacationToggle");
+  if(toggle)toggle.disabled=true;
+  setText($("schoolMenuVacationStatus"),"Salvataggio...");
+  api("POST","?list=school-menu-vacation",{action:"set",enabled:!!enabled},function(err,data){
+    if(toggle)toggle.disabled=false;
+    if(err || !data || data.ok!==true){
+      if(toggle)toggle.checked=schoolMenuVacationEnabled;
+      if(toggle)toggle.parentNode.setAttribute("aria-pressed",toggle.checked?"true":"false");
+      setText($("schoolMenuVacationStatus"),"Impostazione non salvata: "+(err || "errore"));
+      return;
+    }
+    schoolMenuVacationEnabled=data.enabled===true;
+    schoolMenuVacationPhrases=Array.isArray(data.phrases)?data.phrases:schoolMenuVacationPhrases;
+    schoolMenuVacationPhrase=schoolMenuVacationEnabled?pickSchoolMenuVacationPhrase():"";
+    schoolMenuVacationLoaded=true;
+    if(toggle)toggle.checked=schoolMenuVacationEnabled;
+    if(toggle)toggle.parentNode.setAttribute("aria-pressed",toggle.checked?"true":"false");
+    setText($("schoolMenuVacationStatus"),"Configurazione salvata.");
+    loadMenu();
+  });
+}
 function renderMenuWeekend(err){
   if(!$("menuList"))return;
   clear($("menuList"));
+  setTimes($("menuTimes"), menuUpdatedAt, menuSyncedAt, !!err, 0, true);
+  setText($("menuDate"), "");
+  setText($("menuStatus"), "");
+  if(renderSchoolMenuVacation($("menuList")))return;
   setTimes($("menuTimes"), menuUpdatedAt, menuSyncedAt, !!err, 0, true);
   setText($("menuDate"), "");
   setText($("menuStatus"), "");
@@ -12536,6 +12666,7 @@ function renderMenu(k, err, d){
   clear(list);
 
   setTimes($("menuTimes"), menuUpdatedAt, menuSyncedAt, !!err, 0, true);
+  if(renderSchoolMenuVacation(list))return;
   setText($("menuDate"), fullDateText(todayNum() + TASK_OFF[k]));
 
   if(err){
