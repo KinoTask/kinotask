@@ -16727,7 +16727,7 @@ function initViewMenu(){
         error.textContent = "Inserisci un nome famiglia e un nome utente validi (2–60 caratteri).";
         return false;
       }
-      if(!/^\\d{6,12}$/.test(pin)){
+      if(!/^\d{6,12}$/.test(pin)){
         error.textContent = "Il PIN deve contenere da 6 a 12 cifre.";
         $("registerPin").focus();
         return false;
