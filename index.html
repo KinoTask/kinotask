@@ -6841,12 +6841,13 @@ document.addEventListener("change",function(ev){
   if(node.id==="schoolMenuVacationToggle"){
     node.parentNode.setAttribute("aria-pressed",node.checked?"true":"false");
     if(!node.checked)$("schoolMenuVacationEndDate").value="";
+    $("schoolMenuVacationNoExpiry").disabled=!node.checked;
     $("schoolMenuVacationEndDate").disabled=!node.checked || $("schoolMenuVacationNoExpiry").checked;
     return;
   }
   if(node.id==="schoolMenuVacationNoExpiry"){
     if(node.checked)$("schoolMenuVacationEndDate").value="";
-    $("schoolMenuVacationEndDate").disabled=!schoolMenuVacationEnabled || node.checked;
+    $("schoolMenuVacationEndDate").disabled=!$("schoolMenuVacationToggle").checked || node.checked;
     return;
   }
 },true);
@@ -8802,28 +8803,390 @@ function loadRecurringTasks(silent) {
     recurringVacationPhrases = Array.isArray(data.phrases) ? data.phrases : [];
     recurringVacationPhrase = recurringVacationPhrases.length ? recurringVacationPhrases[Math.floor(Math.random() * recurringVacationPhrases.length)] : "";
     var vacationCheck = $("recurringVacationEnabled");
-  var vacationDate = $("recurringVacationEndDate");
-  var vacationNoExpiry = $("recurringVacationNoExpiry");
-  var vacationSave = $("recurringVacationSave");
-  if (vacationCheck) {
-    vacationCheck.checked = recurringVacationEnabled;
-    vacationCheck.parentNode.setAttribute("aria-pressed", vacationCheck.checked ? "true" : "false");
-    if (vacationDate) vacationDate.value = recurringVacationEndDate || "";
-    if (vacationNoExpiry) vacationNoExpiry.checked = !recurringVacationEndDate;
-    if (vacationDate) vacationDate.disabled = !recurringVacationEnabled || !!(vacationNoExpiry && vacationNoExpiry.checked);
-    if (vacationNoExpiry) vacationNoExpiry.disabled = !recurringVacationEnabled;
-    vacationCheck.onchange = function() {
+    var vacationDateInput = $("recurringVacationEndDate");
+    var vacationNoExpiry = $("recurringVacationNoExpiry");
+    if (vacationCheck) {
+      vacationCheck.checked = recurringVacationEnabled;
       vacationCheck.parentNode.setAttribute("aria-pressed", vacationCheck.checked ? "true" : "false");
-      if (!vacationCheck.checked && vacationDate) vacationDate.value = "";
-      if (vacationDate) vacationDate.disabled = !vacationCheck.checked || !!(vacationNoExpiry && vacationNoExpiry.checked);
-    };
-    if (vacationNoExpiry) vacationNoExpiry.onchange = function() {
-      if (vacationNoExpiry.checked && vacationDate) vacationDate.value = "";
-      if (vacationDate) vacationDate.disabled = !vacationCheck.checked || vacationNoExpiry.checked;
-    };
-    if (vacationSave) vacationSave.onclick = function() { saveRecurringVacation(vacationCheck.checked); };
+    }
+    if (vacationDateInput) {
+      vacationDateInput.value = recurringVacationEndDate || "";
+      vacationDateInput.disabled = !recurringVacationEnabled || !recurringVacationEndDate;
+    }
+    if (vacationNoExpiry) {
+      vacationNoExpiry.checked = !recurringVacationEndDate;
+      vacationNoExpiry.disabled = !recurringVacationEnabled;
+    }
+    recurringReady = true;
+    setText($("recurringTasksTimes"), syncTimeLabel(new Date()));
+    setText($("recurringTaskStatus"), "");
+    renderRecurringTasks();
+    if ($("recurringConfigOverlay") && !$("recurringConfigOverlay").hasAttribute("hidden")) {
+      renderRecurringDefinitions();
+    }
+  });
+}
+
+function recurringPost(data, statusMessage) {
+  if (recurringBusy) return;
+  recurringBusy = true;
+  renderRecurringTasks();
+  setText($("recurringTaskStatus"), statusMessage || "Salvataggio...");
+  var recurringPostUrl = "?list=recurring-tasks&date=" + encodeURIComponent(recurringDateKey(recurringSel));
+  var postViewConfig = findItem(DASHBOARD_VIEWS, function(v) { return v.id === currentView; });
+  if (postViewConfig && postViewConfig.view_type === "personal") {
+    recurringPostUrl += "&view=" + encodeURIComponent(currentView);
   }
-  setText($("recurringConfigStatus"), "");
+  api("POST", recurringPostUrl, data, function(err, result) {
+    recurringBusy = false;
+    if (err || !result || !result.days || !Array.isArray(result.definitions)) {
+      setText($("recurringTaskStatus"), "Salvataggio non riuscito: " + (err || "risposta non valida"));
+      renderRecurringTasks();
+      return;
+    }
+    recurringTasksDays = result.days;
+    recurringDefinitions = result.definitions;
+    recurringReady = true;
+    setText($("recurringTasksTimes"), syncTimeLabel(new Date()));
+    setText($("recurringTaskStatus"), "");
+    renderRecurringTasks();
+    renderRecurringDefinitions();
+  });
+}
+
+function renderRecurringTasks() {
+  markSeg("recurringTaskDays", recurringSel);
+  var list = $("recurringTaskList");
+  if (!list) return;
+  clear(list);
+  var dayControls = $("recurringTaskDays");
+  if (recurringVacationEnabled) {
+    setHidden(dayControls, true);
+    if (recurringVacationPhrase) list.appendChild(mk("div", "weekend-message recurring-vacation-message", recurringVacationPhrase));
+    return;
+  }
+  setHidden(dayControls, false);
+  if (!recurringReady) {
+    list.appendChild(mk("div", "", "Caricamento..."));
+    return;
+  }
+  var date = recurringDateKey(recurringSel);
+  var items = recurringTasksDays[date] || [];
+  if (!items.length) {
+    list.appendChild(mk("div", "", "Nessuna attività ricorrente."));
+    return;
+  }
+  for (var i = 0; i < items.length; i++) {
+    (function(item) {
+      var subtasks = Array.isArray(item.subtasks) ? item.subtasks : [];
+      if (subtasks.length) {
+        var parent = mk("div", "recurring-task-parent");
+        if (item.time) parent.appendChild(mk("span", "recurring-task-time", item.time));
+        else if (item.all_day) parent.appendChild(mk("span", "recurring-task-time", "Tutto il giorno"));
+        parent.appendChild(document.createTextNode(item.text));
+        if (item.owners && item.owners.length) {
+          var parentNames = [];
+          for (var po = 0; po < item.owners.length; po++) parentNames.push(userName(item.owners[po]));
+          parent.appendChild(mk("span", "recurring-task-owners", "A: " + parentNames.join(", ")));
+        }
+        list.appendChild(parent);
+        for (var s = 0; s < subtasks.length; s++) {
+          (function(subtask) {
+            var row = mk("div", "todo recurring-subtask-row");
+            var cell = mk("span", "todo-check-cell");
+            var check = mk("input", "todo-check");
+            check.type = "checkbox";
+            check.checked = !!subtask.done;
+            check.disabled = recurringBusy;
+            check.onchange = function() {
+              recurringPost({ action: "toggle", task_id: item.id, subtask_id: subtask.id,
+                date: date, done: check.checked }, "Salvataggio...");
+            };
+            cell.appendChild(check);
+            row.appendChild(cell);
+            var subtaskText = mk("span", subtask.done ? "todo-text done" : "todo-text", subtask.text);
+            if (subtask.owners && subtask.owners.length) {
+              var subNames = [];
+              for (var su = 0; su < subtask.owners.length; su++) subNames.push(userName(subtask.owners[su]));
+              subtaskText.appendChild(mk("span", "task-assignees", " · A: " + subNames.join(", ")));
+            }
+            row.appendChild(subtaskText);
+            list.appendChild(row);
+          })(subtasks[s]);
+        }
+      } else {
+        var row = mk("div", "todo recurring-task-row");
+        var cell = mk("span", "todo-check-cell");
+        var check = mk("input", "todo-check");
+        check.type = "checkbox";
+        check.checked = !!item.done;
+        check.disabled = recurringBusy;
+        check.onchange = function() {
+          recurringPost({ action: "toggle", task_id: item.id, date: date, done: check.checked }, "Salvataggio...");
+        };
+        cell.appendChild(check);
+        row.appendChild(cell);
+        var textCell = mk("span", item.done ? "todo-text done" : "todo-text");
+        if (item.time) textCell.appendChild(mk("span", "recurring-task-time", item.time));
+        else if (item.all_day) textCell.appendChild(mk("span", "recurring-task-time", "Tutto il giorno"));
+        textCell.appendChild(document.createTextNode(item.text));
+        if (item.owners && item.owners.length) {
+          var names = [];
+          for (var j = 0; j < item.owners.length; j++) names.push(userName(item.owners[j]));
+          textCell.appendChild(mk("span", "recurring-task-owners", "A: " + names.join(", ")));
+        }
+        row.appendChild(textCell);
+        list.appendChild(row);
+      }
+    })(items[i]);
+  }
+}
+
+function recurringDescription(item) {
+  var days = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+  var months = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+  var at = item.time ? " alle " + item.time : (item.all_day ? " · Tutto il giorno" : "");
+  if (item.recurrence_type === "weekly") return "Ogni " + days[Number(item.weekday)] + at;
+  if (item.recurrence_type === "monthly") return "Ogni mese, giorno " + item.day_of_month + at;
+  return "Ogni " + months[Number(item.month_of_year) - 1] + " " + item.day_of_month + at;
+}
+
+function resetRecurringForm() {
+  recurringConfigEditingId = null;
+  recurringFormDirty = false;
+  var headerActions = $("recurringConfigHeaderActions");
+  var bottomActions = $("recurringConfigActions");
+  if(headerActions && bottomActions){
+    bottomActions.appendChild($("recurringSaveButton"));
+    bottomActions.appendChild($("recurringCancelEditButton"));
+    setHidden(bottomActions, false);
+  }
+  $("recurringText").value = "";
+  $("recurringType").value = "weekly";
+  $("recurringWeekday").value = "1";
+  $("recurringDayOfMonth").value = "1";
+  $("recurringMonth").value = "1";
+  $("recurringYearlyDay").value = "1";
+  $("recurringTime").value = "";
+  $("recurringTimeMode").value = "all_day";
+  setHidden($("recurringTime"), true);
+  $("recurringSaveButton").textContent = "Salva attività";
+  renderRecurringSubtasks([]);
+  var checks = $("recurringOwners").querySelectorAll("input[type=checkbox]");
+  for (var i = 0; i < checks.length; i++) checks[i].checked = false;
+  updateRecurringFields();
+}
+
+function addRecurringSubtask(value, id, owners) {
+  var container = $("recurringSubtasks");
+  var row = mk("div", "recurring-subtask-edit-row");
+  var input = mk("input");
+  input.type = "text"; input.maxLength = 200; input.placeholder = "Es. Costume";
+  input.className = "recurring-subtask-input"; input.value = value || "";
+  if (id !== null && id !== undefined) input.setAttribute("data-subtask-id", String(id));
+  var remove = mk("button", "", "×");
+  remove.type = "button"; remove.title = "Rimuovi sottoattività";
+  remove.onclick = function() {
+    if(recurringConfigEditingId !== null) recurringFormDirty = true;
+    container.removeChild(row);
+  };
+  row.appendChild(input); row.appendChild(remove);
+  var assign = mk("div", "recurring-subtask-assign");
+  assign.appendChild(mk("span", "small", "Assegnatari (vuoto = eredita dal task):"));
+  renderRecurringOwnerChoices(assign, owners || [], function(){
+    if(recurringConfigEditingId !== null) recurringFormDirty = true;
+  });
+  row.appendChild(assign); container.appendChild(row);
+}
+function renderRecurringSubtasks(items) {
+  var container = $("recurringSubtasks"); clear(container);
+  for (var i = 0; i < (items || []).length; i++) addRecurringSubtask(items[i].text, items[i].id, items[i].owners || []);
+}
+function collectRecurringSubtasks() {
+  var rows = $("recurringSubtasks").querySelectorAll(".recurring-subtask-edit-row");
+  var result = [];
+  for (var i = 0; i < rows.length; i++) {
+    var input = rows[i].querySelector(".recurring-subtask-input");
+    var text = input.value.replace(/^\\s+|\\s+$/g, "");
+    if (!text) continue;
+    var checks = rows[i].querySelectorAll(".recurring-subtask-assign input[type=checkbox]");
+    var owners = [];
+    for (var j = 0; j < checks.length; j++) if (checks[j].checked) owners.push(String(checks[j].value));
+    result.push({ id: input.getAttribute("data-subtask-id") || null, text: text, owners: owners });
+  }
+  return result;
+}
+
+function updateRecurringFields() {
+  var type = $("recurringType").value;
+  setHidden($("recurringWeeklyFields"), type !== "weekly");
+  setHidden($("recurringMonthlyFields"), type !== "monthly");
+  setHidden($("recurringYearlyFields"), type !== "yearly");
+  setHidden($("recurringTime"), $("recurringTimeMode").value !== "specific");
+}
+
+function renderRecurringOwnerChoices(container, selectedIds, onChange) {
+  clear(container);
+  if (!USERS.length) {
+    container.appendChild(mk("div", "small", "Nessun utente disponibile."));
+    return;
+  }
+  USERS.forEach(function(user) {
+    var selected = (selectedIds || []).some(function(id){ return String(id) === String(user.id); });
+    var button = mk("button", "recurring-owner-choice");
+    button.type = "button";
+    button.setAttribute("aria-pressed", selected ? "true" : "false");
+    var check = mk("input");
+    check.type = "checkbox";
+    check.value = String(user.id);
+    check.checked = selected;
+    check.tabIndex = -1;
+    check.setAttribute("aria-hidden", "true");
+    var mark = mk("span", "recurring-owner-choice-mark", selected ? "✓" : "");
+    button.appendChild(check);
+    button.appendChild(mark);
+    button.appendChild(document.createTextNode(user.name));
+    button.onclick = function(ev) {
+      if(ev && ev.preventDefault) ev.preventDefault();
+      check.checked = !check.checked;
+      button.setAttribute("aria-pressed", check.checked ? "true" : "false");
+      mark.textContent = check.checked ? "✓" : "";
+      if(typeof onChange === "function") onChange();
+    };
+    container.appendChild(button);
+  });
+}
+
+function buildRecurringOwners() {
+  renderRecurringOwnerChoices($("recurringOwners"), [], function(){
+    if(recurringConfigEditingId !== null) recurringFormDirty = true;
+  });
+}
+
+function syncRecurringOwnerChoices(container) {
+  if(!container) return;
+  var buttons = container.querySelectorAll(".recurring-owner-choice");
+  for(var i = 0; i < buttons.length; i++) {
+    var check = buttons[i].querySelector('input[type="checkbox"]');
+    var mark = buttons[i].querySelector(".recurring-owner-choice-mark");
+    if(!check) continue;
+    buttons[i].setAttribute("aria-pressed", check.checked ? "true" : "false");
+    if(mark) mark.textContent = check.checked ? "✓" : "";
+  }
+}
+
+function editRecurringDefinition(id) {
+  var item = null;
+  for (var i = 0; i < recurringDefinitions.length; i++) {
+    if (String(recurringDefinitions[i].id) === String(id)) item = recurringDefinitions[i];
+  }
+  if (!item) return;
+  recurringConfigEditingId = item.id;
+  $("recurringText").value = item.text || "";
+  $("recurringType").value = item.recurrence_type;
+  $("recurringWeekday").value = String(item.weekday === null ? 1 : item.weekday);
+  $("recurringDayOfMonth").value = String(item.day_of_month || 1);
+  $("recurringMonth").value = String(item.month_of_year || 1);
+  $("recurringYearlyDay").value = String(item.day_of_month || 1);
+  $("recurringTime").value = item.time || "";
+  $("recurringTimeMode").value = item.all_day || !item.time ? "all_day" : "specific";
+  renderRecurringSubtasks(item.subtasks || []);
+  $("recurringSaveButton").textContent = "Aggiorna attività";
+  recurringFormDirty = false;
+  var headerActions = $("recurringConfigHeaderActions");
+  headerActions.insertBefore($("recurringSaveButton"), $("recurringConfigClose"));
+  headerActions.insertBefore($("recurringCancelEditButton"), $("recurringConfigClose"));
+  setHidden($("recurringConfigActions"), true);
+  var checks = $("recurringOwners").querySelectorAll("input[type=checkbox]");
+  for (var j = 0; j < checks.length; j++) {
+    checks[j].checked = (item.owners || []).some(function(ownerId) {
+      return String(ownerId) === String(checks[j].value);
+    });
+  }
+  syncRecurringOwnerChoices($("recurringOwners"));
+  updateRecurringFields();
+  $("recurringText").focus();
+}
+
+function renderRecurringDefinitions() {
+  var list = $("recurringDefinitions");
+  if (!list) return;
+  clear(list);
+  if (!recurringDefinitions.length) {
+    list.appendChild(mk("div", "small", "Nessuna attività configurata."));
+    return;
+  }
+  for (var i = 0; i < recurringDefinitions.length; i++) {
+    (function(item) {
+      var row = mk("div", "recurring-definition");
+      var main = mk("div", "recurring-definition-main");
+      main.appendChild(mk("div", "", item.text));
+      var detail = recurringDescription(item);
+      if (item.subtasks && item.subtasks.length) detail += " · " + item.subtasks.length + " sottoattività";
+      main.appendChild(mk("div", "small", detail));
+      row.appendChild(main);
+      var actions = mk("div", "recurring-config-header-actions recurring-definition-actions");
+      var assign = mk("button", "", "Assegna");
+      assign.type = "button";
+      var edit = mk("button", "", "Modifica");
+      edit.type = "button";
+      edit.onclick = function() { editRecurringDefinition(item.id); };
+      var assignMenu = mk("div", "recurring-definition-assign-menu");
+      var ownerChoices = mk("div", "recurring-owner-options");
+      renderRecurringOwnerChoices(ownerChoices, item.owners || [], function(){});
+      assignMenu.appendChild(ownerChoices);
+      var assignActions = mk("div", "recurring-config-actions");
+      var assignSave = mk("button", "route-config-save", "Salva");
+      assignSave.type = "button";
+      var assignCancel = mk("button", "route-config-back", "Annulla");
+      assignCancel.type = "button";
+      assign.onclick = function(){ assignMenu.classList.toggle("open"); };
+      assignCancel.onclick = function(){ assignMenu.classList.remove("open"); };
+      assignSave.onclick = function(){
+        var owners = Array.prototype.slice.call(ownerChoices.querySelectorAll('input[type="checkbox"]:checked')).map(function(check){return String(check.value);});
+        assignSave.disabled = true;
+        recurringConfigBusy = true;
+        setText($("recurringConfigStatus"), "Salvataggio assegnazioni...");
+        api("POST", "?list=recurring-tasks&date=" + encodeURIComponent(recurringDateKey(recurringSel)), {
+          action:"update", task_id:item.id, text:item.text, recurrence_type:item.recurrence_type,
+          time:item.time || null, all_day:!!item.all_day, weekday:item.weekday,
+          day_of_month:item.day_of_month, month_of_year:item.month_of_year,
+          owners:owners, subtasks:item.subtasks || []
+        }, function(err,result){
+          recurringConfigBusy = false;
+          assignSave.disabled = false;
+          if(err || !result || !result.definitions || !result.days){
+            setText($("recurringConfigStatus"), "Assegnazione non salvata: " + (err || "risposta non valida"));
+            return;
+          }
+          recurringDefinitions = result.definitions;
+          recurringTasksDays = result.days;
+          renderRecurringDefinitions();
+          renderRecurringTasks();
+          setText($("recurringConfigStatus"), "Assegnazioni salvate.");
+        });
+      };
+      assignActions.appendChild(assignSave);assignActions.appendChild(assignCancel);assignMenu.appendChild(assignActions);
+      var del = mk("button", "", "Elimina");
+      del.type = "button";
+      del.onclick = function() {
+        if (!confirm("Eliminare questa attività ricorrente?")) return;
+        recurringConfigBusy = true;
+        api("POST", "?list=recurring-tasks&date=" + encodeURIComponent(recurringDateKey(recurringSel)), {
+          action: "delete",
+          task_id: item.id
+        }, function(err, result) {
+          recurringConfigBusy = false;
+          if (err || !result || !result.definitions) {
+            setText($("recurringConfigStatus"), "Eliminazione non riuscita: " + (err || "errore"));
+            return;
+          }
+          recurringDefinitions = result.definitions;
+          recurringTasksDays = result.days || {};
+          resetRecurringForm();
+          renderRecurringDefinitions();
+          renderRecurringTasks();
+          setText($("recurringConfigStatus"), "");
         });
       };
       actions.appendChild(assign);actions.appendChild(edit);actions.appendChild(del);
@@ -8959,24 +9322,26 @@ function openRecurringConfig(anchor) {
   $("recurringConfigClose").onclick = closeRecurringConfig;
   var vacationCheck = $("recurringVacationEnabled");
   var vacationDate = $("recurringVacationEndDate");
-  var vacationNoDate = $("recurringVacationNoEndDate");
+  var vacationNoExpiry = $("recurringVacationNoExpiry");
+  var vacationSave = $("recurringVacationSave");
   if (vacationCheck) {
     vacationCheck.checked = recurringVacationEnabled;
     vacationCheck.parentNode.setAttribute("aria-pressed", vacationCheck.checked ? "true" : "false");
     if (vacationDate) vacationDate.value = recurringVacationEndDate || "";
-    if (vacationDate) vacationDate.disabled = !recurringVacationEnabled;
-    if (vacationNoDate) vacationNoDate.disabled = !recurringVacationEnabled;
+    if (vacationNoExpiry) vacationNoExpiry.checked = !recurringVacationEndDate;
+    if (vacationDate) vacationDate.disabled = !recurringVacationEnabled || !!(vacationNoExpiry && vacationNoExpiry.checked);
+    if (vacationNoExpiry) vacationNoExpiry.disabled = !recurringVacationEnabled;
     vacationCheck.onchange = function() {
       vacationCheck.parentNode.setAttribute("aria-pressed", vacationCheck.checked ? "true" : "false");
       if (!vacationCheck.checked && vacationDate) vacationDate.value = "";
-      saveRecurringVacation(vacationCheck.checked);
+      if (vacationNoExpiry) vacationNoExpiry.disabled = !vacationCheck.checked;
+      if (vacationDate) vacationDate.disabled = !vacationCheck.checked || !!(vacationNoExpiry && vacationNoExpiry.checked);
     };
-    if (vacationDate) vacationDate.onchange = function() { saveRecurringVacation(recurringVacationEnabled); };
-    if (vacationNoDate) vacationNoDate.onclick = function() {
-      if (!recurringVacationEnabled || !vacationDate) return;
-      vacationDate.value = "";
-      saveRecurringVacation(true);
+    if (vacationNoExpiry) vacationNoExpiry.onchange = function() {
+      if (vacationNoExpiry.checked && vacationDate) vacationDate.value = "";
+      if (vacationDate) vacationDate.disabled = !vacationCheck.checked || vacationNoExpiry.checked;
     };
+    if (vacationSave) vacationSave.onclick = function() { saveRecurringVacation(vacationCheck.checked); };
   }
   setText($("recurringConfigStatus"), "");
   var permissionsPanel = $("recurringPermissionsPanel");
