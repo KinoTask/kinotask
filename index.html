@@ -8796,6 +8796,18 @@ function loadRecurringTasks(silent) {
     recurringVacationEndDate = data.vacationEndDate || null;
     recurringVacationPhrases = Array.isArray(data.phrases) ? data.phrases : [];
     recurringVacationPhrase = recurringVacationPhrases.length ? recurringVacationPhrases[Math.floor(Math.random() * recurringVacationPhrases.length)] : "";
+    var vacationCheck = $("recurringVacationEnabled");
+    var vacationDateInput = $("recurringVacationEndDate");
+    var vacationNoDateButton = $("recurringVacationNoEndDate");
+    if (vacationCheck) {
+      vacationCheck.checked = recurringVacationEnabled;
+      vacationCheck.parentNode.setAttribute("aria-pressed", vacationCheck.checked ? "true" : "false");
+    }
+    if (vacationDateInput) {
+      vacationDateInput.value = recurringVacationEndDate || "";
+      vacationDateInput.disabled = !recurringVacationEnabled;
+    }
+    if (vacationNoDateButton) vacationNoDateButton.disabled = !recurringVacationEnabled;
     recurringReady = true;
     setText($("recurringTasksTimes"), syncTimeLabel(new Date()));
     setText($("recurringTaskStatus"), "");
