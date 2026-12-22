@@ -6523,6 +6523,25 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   min-width:0!important;min-height:34px!important;padding:5px 6px!important;
   font-size:11px!important;white-space:normal!important;
 }
+/* Centratura verticale definitiva e comune dei due comandi, su tutti i dispositivi. */
+#viewSwitcher.view-switcher > .view-switcher-order-button,
+#viewSwitcher.view-switcher > .view-switcher-schedule-button{
+  position:absolute!important;
+  top:50%!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  margin:0!important;
+  width:36px!important;
+  min-width:36px!important;
+  max-width:36px!important;
+  height:36px!important;
+  min-height:36px!important;
+  max-height:36px!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
 </style>
 
 
