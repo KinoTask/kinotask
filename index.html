@@ -8861,13 +8861,16 @@ function openRecurringConfig(anchor) {
   var vacationCheck = $("recurringVacationEnabled");
   if (vacationCheck) {
     vacationCheck.checked = recurringVacationEnabled;
+    vacationCheck.parentNode.setAttribute("aria-pressed", vacationCheck.checked ? "true" : "false");
     vacationCheck.onchange = function() {
+      vacationCheck.parentNode.setAttribute("aria-pressed", vacationCheck.checked ? "true" : "false");
       vacationCheck.disabled = true;
       setText($("recurringVacationStatus"), "Salvataggio...");
       api("POST", "?list=recurring-tasks", { action: "vacation", enabled: vacationCheck.checked }, function(err, result) {
         vacationCheck.disabled = false;
         if (err || !result || result.ok !== true) {
           vacationCheck.checked = recurringVacationEnabled;
+          vacationCheck.parentNode.setAttribute("aria-pressed", vacationCheck.checked ? "true" : "false");
           setText($("recurringVacationStatus"), "Impostazione non salvata: " + (err || "errore"));
           return;
         }
