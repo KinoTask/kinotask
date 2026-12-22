@@ -11513,8 +11513,8 @@ function openAddUserForm(){
     return input;
   }
 
-  var idInput = createField("ID accesso (es. nonno)", "text", 30);
-  var nameInput = createField("Nome visualizzato", "text", 60);
+  // L'ID di accesso coincide con il nome visualizzato: un solo campo evita divergenze.
+  var nameInput = createField("Nome utente (ID accesso e nome visualizzato)", "text", 80);
   var pinInput = createField("PIN (6-12 cifre)", "password", 12);
   pinInput.inputMode = "numeric";
   var confirmInput = createField("Conferma PIN", "password", 12);
@@ -11537,19 +11537,12 @@ function openAddUserForm(){
   cancelButton.onclick = openUserManagement;
 
   saveButton.onclick = function(){
-    var id = idInput.value.trim().toLowerCase();
     var name = nameInput.value.trim();
     var pin = pinInput.value.trim();
     var pinConfirm = confirmInput.value.trim();
 
-    if(!/^[a-z0-9_-]{2,30}$/.test(id)){
-      error.textContent = "ID non valido: usa 2-30 caratteri (lettere, numeri, _ o -).";
-      idInput.focus();
-      return;
-    }
-
-    if(!name || name.length > 60){
-      error.textContent = "Inserisci un nome valido.";
+    if(!name || name.length > 80){
+      error.textContent = "Inserisci un nome utente valido (massimo 80 caratteri).";
       nameInput.focus();
       return;
     }
@@ -11571,7 +11564,6 @@ function openAddUserForm(){
     saveButton.textContent = "CREAZIONE IN CORSO...";
 
 	usersRequest("POST", "/users", {
-	  id: id,
 	  name: name,
 	  task_owner: null,
 	  pin: pin,
