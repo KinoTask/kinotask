@@ -6089,8 +6089,6 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
     <form id="familyRegisterForm" autocomplete="on">
       <input type="text" id="registerFamilyName" maxlength="60" minlength="2"
         autocomplete="organization" placeholder="Nome della famiglia" required>
-      <input type="text" id="registerUserName" maxlength="60" minlength="2"
-        autocomplete="name" placeholder="Il tuo nome" required>
       <input type="password" id="registerPin" inputmode="numeric" maxlength="12"
         autocomplete="new-password" placeholder="Crea un PIN (6–12 cifre)" required>
       <input type="password" id="registerPinConfirm" inputmode="numeric" maxlength="12"
@@ -16716,15 +16714,15 @@ function initViewMenu(){
     registerForm.onsubmit = function(ev){
       ev.preventDefault();
       var familyName = $("registerFamilyName").value.trim();
-      var userName = $("registerUserName").value.trim();
+      var userName = familyName;
       var pin = $("registerPin").value.trim();
       var pinConfirm = $("registerPinConfirm").value.trim();
       var error = $("familyRegisterError");
       var submit = $("familyRegisterSubmit");
 
       error.textContent = "";
-      if(familyName.length < 2 || familyName.length > 60 || userName.length < 2 || userName.length > 60){
-        error.textContent = "Inserisci un nome famiglia e un nome utente validi (2–60 caratteri).";
+      if(familyName.length < 2 || familyName.length > 60){
+        error.textContent = "Inserisci un nome famiglia valido (2–60 caratteri).";
         return false;
       }
       if(!/^\d{6,12}$/.test(pin)){
@@ -16742,7 +16740,6 @@ function initViewMenu(){
       submit.textContent = "CREAZIONE IN CORSO...";
       authRequest("POST", "/families", {
         family_name: familyName,
-        user_name: userName,
         pin: pin,
         pin_confirm: pinConfirm
       }, function(err, data){
