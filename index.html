@@ -6523,14 +6523,17 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   min-width:0!important;min-height:34px!important;padding:5px 6px!important;
   font-size:11px!important;white-space:normal!important;
 }
-/* Centratura verticale definitiva e comune dei due comandi, su tutti i dispositivi. */
-#viewSwitcher.view-switcher > .view-switcher-order-button,
-#viewSwitcher.view-switcher > .view-switcher-schedule-button{
+/* I due comandi fissi hanno identica geometria e identico allineamento su ogni dispositivo. */
+#viewSwitcher.view-switcher > .view-switcher-order-button{
   position:absolute!important;
   top:50%!important;
   bottom:auto!important;
   transform:translateY(-50%)!important;
   margin:0!important;
+  padding:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
   width:36px!important;
   min-width:36px!important;
   max-width:36px!important;
@@ -6538,9 +6541,8 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   min-height:36px!important;
   max-height:36px!important;
   box-sizing:border-box!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
+  font-size:23px!important;
+  line-height:1!important;
 }
 </style>
 
@@ -16710,7 +16712,7 @@ function createViewScheduleButton(buttons){
   var clockButton=mk("button","view-switcher-order-button view-switcher-schedule-button","◷");
   clockButton.type="button";clockButton.title="Imposta gli orari delle viste";
   clockButton.setAttribute("aria-label",clockButton.title);
-  clockButton.style.setProperty("margin","0","important");clockButton.style.position="absolute";clockButton.style.right="47px";clockButton.style.top="4px";clockButton.style.zIndex="3";clockButton.style.background="#fff";clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
+  clockButton.style.setProperty("margin","0","important");clockButton.style.position="absolute";clockButton.style.right="47px";clockButton.style.top="50%";clockButton.style.zIndex="3";clockButton.style.background="#fff";clockButton.style.fontSize="23px";clockButton.style.lineHeight="1";clockButton.style.fontWeight="normal";
   clockButton.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}if($("viewSchedulePopup"))closeViewSchedule();else openViewSchedule();};
   buttons.parentNode.appendChild(clockButton);
 }
@@ -16719,8 +16721,8 @@ function createViewOrderButton(buttons){
   var orderButton=mk("button","view-switcher-order-button view-switcher-order-control","↔");
   orderButton.type="button";orderButton.title="Attiva/disattiva il riordino diretto delle viste";
   orderButton.setAttribute("aria-label",orderButton.title);
-  orderButton.style.setProperty("margin","1px 2px 1px 0","important");
-  orderButton.style.position="absolute";orderButton.style.right="4px";orderButton.style.top="4px";orderButton.style.zIndex="4";orderButton.style.background="#fff";
+  orderButton.style.setProperty("margin","0","important");
+  orderButton.style.position="absolute";orderButton.style.right="4px";orderButton.style.top="50%";orderButton.style.zIndex="4";orderButton.style.background="#fff";orderButton.style.fontSize="23px";orderButton.style.lineHeight="1";
   orderButton.onclick=function(ev){
     if(ev){ev.preventDefault();ev.stopPropagation();}
     window.dashboardViewOrderMode=!window.dashboardViewOrderMode;
