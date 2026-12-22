@@ -4809,10 +4809,21 @@ body.k #viewMenuPanel button.menu-action-button:active {
 }
 .view-switcher-title { display:none!important; }
 .view-switcher-buttons {
+  position:relative;
   display:flex; align-items:center; gap:2px;
   width:100%; max-width:100%; box-sizing:border-box;
-  padding:4px; overflow-x:auto; overflow-y:hidden;
+  padding:4px 84px 4px 4px; overflow-x:auto; overflow-y:hidden;
   white-space:nowrap; -webkit-overflow-scrolling:touch;
+  touch-action:pan-x pan-y;
+  scrollbar-width:none;
+}
+.view-switcher-buttons::-webkit-scrollbar { display:none; }
+.view-switcher-buttons .view-switcher-order-button {
+  position:absolute!important; top:4px!important; right:4px!important;
+  margin:0!important;
+}
+.view-switcher-buttons .view-switcher-schedule-button {
+  right:42px!important;
 }
 .view-switcher-order-control.view-order-mode-active { background:#29495b!important; color:#fff!important; border-color:#29495b!important; }
 .view-switcher-order-button {
@@ -6375,15 +6386,25 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   padding:0!important;
   transform:none!important;
 }
-@media(max-width:600px){
+@media(max-width:600px) and (orientation:portrait){
   #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading,
   #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading{
-    flex-wrap:nowrap!important;
+    flex-wrap:wrap!important;
+    row-gap:5px!important;
     padding-right:0!important;
+  }
+  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
+  #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading > .section-heading-title,
+  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
+  #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading > .section-heading-title{
+    flex:1 0 100%!important;
+    width:100%!important;
   }
   #dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account],
   #personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account]{
-    max-width:30%!important;
+    flex:0 1 auto!important;
+    max-width:100%!important;
+    order:2!important;
   }
 }
 
@@ -16636,7 +16657,7 @@ function createViewScheduleButton(buttons){
   var clockButton=mk("button","view-switcher-order-button view-switcher-schedule-button","◷");
   clockButton.type="button";clockButton.title="Imposta gli orari delle viste";
   clockButton.setAttribute("aria-label",clockButton.title);
-  clockButton.style.setProperty("margin","1px 2px 1px auto","important");clockButton.style.position="sticky";clockButton.style.right="38px";clockButton.style.zIndex="3";clockButton.style.background="#fff";clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
+  clockButton.style.setProperty("margin","0","important");clockButton.style.position="absolute";clockButton.style.right="42px";clockButton.style.top="4px";clockButton.style.zIndex="3";clockButton.style.background="#fff";clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
   clockButton.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}if($("viewSchedulePopup"))closeViewSchedule();else openViewSchedule();};
   buttons.appendChild(clockButton);
 }
@@ -16646,7 +16667,7 @@ function createViewOrderButton(buttons){
   orderButton.type="button";orderButton.title="Attiva/disattiva il riordino diretto delle viste";
   orderButton.setAttribute("aria-label",orderButton.title);
   orderButton.style.setProperty("margin","1px 2px 1px 0","important");
-  orderButton.style.position="sticky";orderButton.style.right="0";orderButton.style.zIndex="4";orderButton.style.background="#fff";
+  orderButton.style.position="absolute";orderButton.style.right="4px";orderButton.style.top="4px";orderButton.style.zIndex="4";orderButton.style.background="#fff";
   orderButton.onclick=function(ev){
     if(ev){ev.preventDefault();ev.stopPropagation();}
     window.dashboardViewOrderMode=!window.dashboardViewOrderMode;
@@ -16660,7 +16681,7 @@ function createViewOrderButton(buttons){
       viewButtons[i].style.webkitUserSelect=window.dashboardViewOrderMode?"none":"";
       viewButtons[i].style.webkitTouchCallout=window.dashboardViewOrderMode?"none":"";
       viewButtons[i].style.cursor=window.dashboardViewOrderMode?"url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M20%2030V15a4%204%200%200%201%208%200v13V11a4%204%200%200%201%208%200v17V14a4%204%200%200%201%208%200v16-6a4%204%200%200%201%208%200v18c0%2010-6%2016-16%2016h-4c-6%200-10-2-14-8l-8-12a4%204%200%200%201%206-4l4%204z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23202a30%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E\") 10 10, grab":"pointer";
-      viewButtons[i].style.touchAction=window.dashboardViewOrderMode?"none":"pan-y";
+      viewButtons[i].style.touchAction=window.dashboardViewOrderMode?"none":"pan-x pan-y";
     }
   };
   if(window.dashboardViewOrderMode)orderButton.classList.add("view-order-mode-active");
@@ -18039,7 +18060,7 @@ function enableViewSwitcherDrag(buttons){
   var nodes=viewButtons();
   for(var i=0;i<nodes.length;i++){
     (function(button){
-      button.style.touchAction=window.dashboardViewOrderMode?"none":"pan-y";
+      button.style.touchAction=window.dashboardViewOrderMode?"none":"pan-x pan-y";
       button.style.userSelect=window.dashboardViewOrderMode?"none":"";
       button.style.webkitUserSelect=window.dashboardViewOrderMode?"none":"";
       button.style.webkitTouchCallout=window.dashboardViewOrderMode?"none":"";
