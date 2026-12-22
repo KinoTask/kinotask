@@ -6417,6 +6417,31 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 .kinotask-config-popup .kinotask-config-header-actions button:disabled{opacity:.55!important;cursor:default!important;}
 #dashboardAddBoxPanel .kinotask-config-header-actions button{padding:8px 10px!important;}
 
+
+/* Pulsante autorizzazioni: distinto e con larghezza adeguata al testo. */
+#recurringConfigOverlay .recurring-config-header-actions #recurringPermissionsToggle{
+  box-sizing:border-box!important;width:auto!important;min-width:132px!important;
+  max-width:none!important;flex:0 0 auto!important;min-height:38px!important;height:38px!important;
+  padding:8px 12px!important;border:1px solid #29495b!important;border-radius:7px!important;
+  background:#29495b!important;color:#fff!important;font-size:.82em!important;
+  font-weight:600!important;line-height:1.15!important;white-space:nowrap!important;
+}
+#recurringConfigOverlay .recurring-config-header-actions #recurringPermissionsToggle:hover{
+  background:#203b4a!important;border-color:#203b4a!important;
+}
+#recurringConfigOverlay .recurring-config-header-actions #recurringPermissionsToggle:disabled{
+  opacity:.55!important;cursor:default!important;
+}
+/* Salva e annullamento delle modifiche temporanee della lista spesa. */
+.shopping-pending-commit-buttons{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  width:100%!important;gap:6px!important;margin:0 0 7px!important;
+}
+.shopping-pending-commit-buttons .shopping-commit-button{
+  display:block!important;float:none!important;flex:1 1 0!important;width:0!important;
+  min-width:0!important;min-height:34px!important;padding:5px 6px!important;
+  font-size:11px!important;white-space:normal!important;
+}
 </style>
 
 </head>
@@ -11248,13 +11273,13 @@ function loadShoppingList() {
       var commitBought = mk(
         "button",
         "shopping-commit-button",
-        "CONFERMA COMPRATI (0)"
+        "Salva"
       );
 
-      var commitNotBought = mk(
+      var discardShoppingDraftsButton = mk(
         "button",
         "shopping-commit-button",
-        "CONFERMA NON COMPRATI (0)"
+        "Non salva lista"
       );
 
       var commitDelete = mk(
@@ -11264,24 +11289,30 @@ function loadShoppingList() {
       );
 
       commitBought.type = "button";
-      commitNotBought.type = "button";
+      discardShoppingDraftsButton.type = "button";
       commitDelete.type = "button";
 
       commitBought.disabled = true;
-      commitNotBought.disabled = true;
+      discardShoppingDraftsButton.disabled = true;
       commitDelete.disabled = true;
 
       pendingCommitButtons.appendChild(commitBought);
-
-      completedCommitButtons.appendChild(commitNotBought);
+      pendingCommitButtons.appendChild(discardShoppingDraftsButton);
       completedCommitButtons.appendChild(commitDelete);
 
       commitBought.addEventListener("click", function () {
-        commitShoppingItems(true);
+        commitShoppingItems();
       });
 
-      commitNotBought.addEventListener("click", function () {
-        commitShoppingItems(false);
+      discardShoppingDraftsButton.addEventListener("click", function () {
+        if (shoppingCommitInProgress) return;
+        for (var key in shoppingDrafts) {
+          if (!Object.prototype.hasOwnProperty.call(shoppingDrafts, key)) continue;
+          if (String(shoppingDrafts[key].shopping_list_id) === String(list.shopping_list_id)) {
+            delete shoppingDrafts[key];
+          }
+        }
+        loadShoppingList();
       });
 
       commitDelete.addEventListener("click", function () {
@@ -11353,8 +11384,7 @@ function loadShoppingList() {
 
       function updateCommitButtons() {
 
-        var boughtDrafts = getDrafts(true);
-        var notBoughtDrafts = getDrafts(false);
+        var allDrafts = getDrafts(true).concat(getDrafts(false));
 
         var deleteKeys = Object.keys(shoppingDeleteSelections).filter(
           function (key) {
@@ -11364,23 +11394,18 @@ function loadShoppingList() {
           }
         );
 
-        commitBought.textContent =
-          "CONFERMA COMPRATI (" + boughtDrafts.length + ")";
+        commitBought.textContent = "Salva";
+        discardShoppingDraftsButton.textContent = "Non salva lista";
+        commitDelete.textContent = "ELIMINA DEFINITIVAMENTE (" + deleteKeys.length + ")";
 
-        commitNotBought.textContent =
-          "CONFERMA NON COMPRATI (" + notBoughtDrafts.length + ")";
-
-        commitDelete.textContent =
-          "ELIMINA DEFINITIVAMENTE (" + deleteKeys.length + ")";
-
-        commitBought.disabled = boughtDrafts.length === 0;
-        commitNotBought.disabled = notBoughtDrafts.length === 0;
+        commitBought.disabled = allDrafts.length === 0;
+        discardShoppingDraftsButton.disabled = allDrafts.length === 0;
         commitDelete.disabled = deleteKeys.length === 0;
 		
 		if (shoppingCommitInProgress && shoppingActiveCommitButton) {
 
 		  commitBought.disabled = true;
-		  commitNotBought.disabled = true;
+		  discardShoppingDraftsButton.disabled = true;
 		  commitDelete.disabled = true;
 
 		  shoppingActiveCommitButton.textContent =
@@ -11394,8 +11419,6 @@ function loadShoppingList() {
 		  commitBought.style.backgroundColor = "#fff";
 		  commitBought.style.color = "#000";
 
-		  commitNotBought.style.backgroundColor = "#fff";
-		  commitNotBought.style.color = "#000";
 
 		  commitDelete.style.backgroundColor = "#fff";
 		  commitDelete.style.color = "#000";
@@ -11620,9 +11643,9 @@ function loadShoppingList() {
         }
       }
 
-	  // Inserimento pulsanti sopra le rispettive liste
-	  pendingSection.appendChild(pendingCommitButtons);
-	  completedSection.appendChild(completedCommitButtons);
+      // I comandi Salva/annulla restano visibili sopra le schede della lista.
+      box.insertBefore(pendingCommitButtons, tabs);
+      completedSection.appendChild(completedCommitButtons);
 	  
       // --------------------------------------------------
       // CREAZIONE LISTA DA COMPRARE
@@ -12045,9 +12068,9 @@ function loadShoppingList() {
       // CONFERMA COMPRATI / NON COMPRATI
       // --------------------------------------------------
 
-      function commitShoppingItems(desiredStatus) {
+      function commitShoppingItems() {
 
-        var drafts = getDrafts(desiredStatus);
+        var drafts = getDrafts(true).concat(getDrafts(false));
 
         if (!drafts.length) {
           return;
@@ -12089,7 +12112,7 @@ function loadShoppingList() {
           items: drafts.map(function (draft) {
             return {
               item_id: draft.item_id,
-              completed: desiredStatus
+              completed: draft.desiredStatus
             };
           })
         };
