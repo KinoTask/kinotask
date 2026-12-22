@@ -4813,7 +4813,7 @@ body.k #viewMenuPanel button.menu-action-button:active {
   position:relative;
   display:flex; align-items:center; gap:2px;
   width:100%; max-width:100%; box-sizing:border-box;
-  padding:4px 96px 4px 4px; overflow-x:auto; overflow-y:hidden;
+  padding:4px 84px 4px 4px; overflow-x:auto; overflow-y:hidden;
   white-space:nowrap; -webkit-overflow-scrolling:touch;
   touch-action:pan-x pan-y;
   scrollbar-width:none;
@@ -4825,19 +4825,11 @@ body.k #viewMenuPanel button.menu-action-button:active {
   top:4px!important;
   right:4px!important;
   margin:0!important;
-  width:40px!important; min-width:40px!important; max-width:40px!important;
-  height:40px!important; min-height:40px!important; max-height:40px!important;
+  width:36px!important; min-width:36px!important; max-width:36px!important;
+  height:36px!important; min-height:36px!important; max-height:36px!important;
   box-sizing:border-box!important;
 }
-.view-switcher > .view-switcher-schedule-button {
-  top:1px!important;
-  right:50px!important;
-  width:40px!important; min-width:40px!important; max-width:40px!important;
-  height:40px!important; min-height:40px!important; max-height:40px!important;
-}
-.view-switcher-order-button svg{display:block;width:28px;height:28px;flex:none;}
-body.k .view-switcher > .view-switcher-order-button{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;right:4px!important;top:4px!important;}
-body.k .view-switcher > .view-switcher-schedule-button{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;right:50px!important;top:1px!important;}
+.view-switcher > .view-switcher-schedule-button { right:42px!important; }
 .view-switcher-order-control.view-order-mode-active { background:#29495b!important; color:#fff!important; border-color:#29495b!important; }
 .view-switcher-order-button {
   display:flex!important;
@@ -16693,18 +16685,16 @@ function closeViewSchedule(){
 }
 
 function createViewScheduleButton(buttons){
-  var clockButton=mk("button","view-switcher-order-button view-switcher-schedule-button","");
-  clockButton.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="11.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 8.5v7.9l5.2 3.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 2.8h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var clockButton=mk("button","view-switcher-order-button view-switcher-schedule-button","◷");
   clockButton.type="button";clockButton.title="Imposta gli orari delle viste";
   clockButton.setAttribute("aria-label",clockButton.title);
-  clockButton.style.setProperty("margin","0","important");clockButton.style.position="absolute";clockButton.style.right="50px";clockButton.style.top="1px";clockButton.style.zIndex="3";clockButton.style.background="#fff";
+  clockButton.style.setProperty("margin","0","important");clockButton.style.position="absolute";clockButton.style.right="42px";clockButton.style.top="4px";clockButton.style.zIndex="3";clockButton.style.background="#fff";clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
   clockButton.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}if($("viewSchedulePopup"))closeViewSchedule();else openViewSchedule();};
   buttons.parentNode.appendChild(clockButton);
 }
 
 function createViewOrderButton(buttons){
-  var orderButton=mk("button","view-switcher-order-button view-switcher-order-control","");
-  orderButton.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 10h23m-5-5 5 5-5 5M28 22H5m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 13v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var orderButton=mk("button","view-switcher-order-button view-switcher-order-control","↔");
   orderButton.type="button";orderButton.title="Attiva/disattiva il riordino diretto delle viste";
   orderButton.setAttribute("aria-label",orderButton.title);
   orderButton.style.setProperty("margin","1px 2px 1px 0","important");
