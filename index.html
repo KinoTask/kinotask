@@ -16140,25 +16140,8 @@ function openViewOrder(){
             touchDrag={index:index,pointerId:ev.pointerId};
             touchDragTimer=window.setTimeout(function(){
               touchDragTimer=null;touchDragActive=true;
-              if(touchDrag&&touchDrag.pointerId===ev.pointerId){row.classList.add("view-order-dragging");row.style.opacity=".55";}
+              if(touchDrag&&touchDrag.pointerId===ev.pointerId){row.classList.add("view-order-dragging");row.style.opacity=".55";row.style.touchAction="none";}
             },450);
-          }
-        };
-        row.onpointermove=function(ev){
-          if(!touchDrag||touchDrag.pointerId!==ev.pointerId)return;
-          if(!touchDragActive)return;
-          if(ev.cancelable)ev.preventDefault();
-          var target=document.elementFromPoint(ev.clientX,ev.clientY);
-          while(target&&target!==list&&!target.getAttribute("data-view-order-index"))target=target.parentNode;
-          if(target&&target!==list){
-            var to=Number(target.getAttribute("data-view-order-index"));
-            if(isFinite(to)&&to!==touchDrag.index){
-              var from=touchDrag.index;
-              var moved=views.splice(from,1)[0];views.splice(to,0,moved);
-              touchDrag.index=to;draw();
-              var activeRow=list.querySelector('[data-view-order-index="'+to+'"]');
-              if(activeRow){activeRow.classList.add("view-order-dragging");activeRow.style.opacity=".55";}
-            }
           }
         };
         row.onpointerup=function(ev){if(touchDrag&&touchDrag.pointerId===ev.pointerId)clearTouchDrag();};
@@ -16168,6 +16151,21 @@ function openViewOrder(){
       })(i);
     }
   }
+  document.addEventListener("pointermove",function moveViewOrderPointer(ev){
+    if(!touchDrag||touchDrag.pointerId!==ev.pointerId||!touchDragActive)return;
+    if(ev.cancelable)ev.preventDefault();
+    var target=document.elementFromPoint(ev.clientX,ev.clientY);
+    while(target&&target!==list&&!target.getAttribute("data-view-order-index"))target=target.parentNode;
+    if(target&&target!==list){
+      var to=Number(target.getAttribute("data-view-order-index"));
+      if(isFinite(to)&&to!==touchDrag.index){
+        var moved=views.splice(touchDrag.index,1)[0];views.splice(to,0,moved);
+        touchDrag.index=to;draw();
+        var activeRow=list.querySelector('[data-view-order-index="'+to+'"]');
+        if(activeRow){activeRow.classList.add("view-order-dragging");activeRow.style.opacity=".55";activeRow.style.touchAction="none";}
+      }
+    }
+  });
   document.addEventListener("pointerup",function finishViewOrderPointer(ev){
     if(!touchDrag||touchDrag.pointerId!==ev.pointerId)return;
     clearTouchDrag();document.removeEventListener("pointerup",finishViewOrderPointer);
