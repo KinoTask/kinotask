@@ -15860,7 +15860,7 @@ function createViewScheduleButton(buttons){
   var clockButton=mk("button","view-switcher-order-button view-switcher-schedule-button","◷");
   clockButton.type="button";clockButton.title="Imposta gli orari delle viste";
   clockButton.setAttribute("aria-label",clockButton.title);
-  clockButton.style.setProperty("margin","1px 2px 1px auto","important");clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
+  clockButton.style.setProperty("margin","1px 2px 1px auto","important");clockButton.style.position="sticky";clockButton.style.right="38px";clockButton.style.zIndex="3";clockButton.style.background="#fff";clockButton.style.fontSize="23px";clockButton.style.fontWeight="normal";
   clockButton.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}if($("viewSchedulePopup"))closeViewSchedule();else openViewSchedule();};
   buttons.appendChild(clockButton);
 }
@@ -15870,6 +15870,7 @@ function createViewOrderButton(buttons){
   orderButton.type="button";orderButton.title="Gestisci l’ordine delle viste";
   orderButton.setAttribute("aria-label",orderButton.title);
   orderButton.style.setProperty("margin","1px 2px 1px 0","important");
+  orderButton.style.position="sticky";orderButton.style.right="0";orderButton.style.zIndex="4";orderButton.style.background="#fff";
   orderButton.onclick=function(ev){
     if(ev){ev.preventDefault();ev.stopPropagation();}
     if($("viewOrderPopup"))closeViewOrder();else openViewOrder();
