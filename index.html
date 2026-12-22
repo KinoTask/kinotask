@@ -6154,6 +6154,50 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 }
 
 
+
+/* Agenda Google: gli orari hanno una colonna dedicata prima dei due comandi
+   a destra. Posizionamento esplicito per non dipendere dal flex legacy. */
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading,
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading{
+  padding-right:166px!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times],
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times]{
+  display:block!important;
+  position:absolute!important;
+  top:50%!important;
+  right:64px!important;
+  left:auto!important;
+  transform:translateY(-50%)!important;
+  width:max-content!important;
+  max-width:96px!important;
+  margin:0!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  z-index:2!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading .box-refresh,
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading .box-refresh{
+  display:inline-flex!important;
+  position:absolute!important;
+  top:50%!important;
+  right:30px!important;
+  left:auto!important;
+  transform:translateY(-50%)!important;
+  width:22px!important;
+  min-width:22px!important;
+  max-width:22px!important;
+  margin:0!important;
+  z-index:3!important;
+}
+#dashboardContent .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-config],
+#personalView .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-config]{
+  top:50%!important;
+  right:0!important;
+  transform:translateY(-50%)!important;
+  z-index:4!important;
+}
+
 /* FIX DEFINITIVO REFRESH: prevale sulle regole legacy e sugli stili
    inline, che in precedenza lasciavano position:absolute attivo. */
 .section-heading .box-refresh{
