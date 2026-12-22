@@ -18034,8 +18034,8 @@ function enableViewSwitcherDrag(buttons){
   var nodes=viewButtons();
   for(var i=0;i<nodes.length;i++){
     (function(button){
-      button.style.touchAction="pan-y";
-      button.style.cursor="grab";
+      button.style.touchAction=window.dashboardViewOrderMode?"none":"pan-y";
+      button.style.cursor=window.dashboardViewOrderMode?"grab":"pointer";
       button.addEventListener("pointerdown",function(ev){
         if(!window.dashboardViewOrderMode)return;
         if(ev.button!==undefined&&ev.button!==0)return;
