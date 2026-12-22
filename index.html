@@ -13765,7 +13765,14 @@ function openUserSwitchPrompt(viewId, userLabel){
   pin.inputMode = "numeric";
   pin.autocomplete = "current-password";
   pin.maxLength = 12;
+  pin.pattern = "[0-9]{6,12}";
   pin.placeholder = "PIN utente";
+  /* Accetta esclusivamente cifre ASCII anche con incolla/autocompletamento:
+     evita che caratteri invisibili o separatori facciano fallire il controllo. */
+  pin.addEventListener("input", function(){
+    var digits = String(pin.value || "").replace(/[^0-9]/g, "").slice(0, 12);
+    if(pin.value !== digits) pin.value = digits;
+  });
   pin.className = "user-switch-pin";
 
   var form = document.createElement("form");
