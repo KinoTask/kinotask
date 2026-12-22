@@ -1092,6 +1092,9 @@ body.k [data-custom-box-id] .recurring-config-button {
   white-space:nowrap;
 }
 .recurring-permissions-panel[hidden] { display:none!important; }
+.recurring-vacation-message{padding:10px 6px;text-align:center;font-size:1.02em;font-weight:600;line-height:1.45;color:#29495b;}
+.recurring-vacation-config{display:flex;flex-direction:column;gap:6px;}
+.recurring-vacation-config .recurring-owner-choice{align-self:flex-start;}
 .recurring-config-header-actions #recurringConfigClose {
   flex:0 0 auto;
 }
@@ -6290,6 +6293,11 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
       </div>
     </div>
     <div id="recurringPermissionsPanel" class="recurring-permissions-panel" hidden></div>
+    <div class="custom-box-editor-section recurring-config-section recurring-vacation-config">
+      <label class="recurring-owner-choice" for="recurringVacationEnabled"><input type="checkbox" id="recurringVacationEnabled"><span class="recurring-owner-choice-mark" aria-hidden="true"></span><span>Modalità vacanza</span></label>
+      <div class="small">Nasconde le attività ricorrenti e mostra una frase casuale al loro posto.</div>
+      <div class="small" id="recurringVacationStatus"></div>
+    </div>
     <div class="custom-box-editor-section recurring-config-section">
       <div class="custom-box-editor-section-title">NUOVA ATTIVITÀ</div>
       <div class="recurring-config-form" id="recurringConfigForm">
@@ -6495,6 +6503,9 @@ var recurringSel = "oggi";
 var recurringConfigEditingId = null;
 var recurringConfigBusy = false;
 var recurringFormDirty = false;
+var recurringVacationEnabled = false;
+var recurringVacationPhrases = [];
+var recurringVacationPhrase = "";
 
 var todoSyncError = false, todoSyncedAt = null;
 var pollTimer = null;
@@ -8390,6 +8401,9 @@ function loadRecurringTasks(silent) {
     }
     recurringTasksDays = data.days;
     recurringDefinitions = data.definitions;
+    recurringVacationEnabled = data.vacationEnabled === true;
+    recurringVacationPhrases = Array.isArray(data.phrases) ? data.phrases : [];
+    recurringVacationPhrase = recurringVacationPhrases.length ? recurringVacationPhrases[Math.floor(Math.random() * recurringVacationPhrases.length)] : "";
     recurringReady = true;
     setText($("recurringTasksTimes"), syncTimeLabel(new Date()));
     setText($("recurringTaskStatus"), "");
@@ -8432,6 +8446,13 @@ function renderRecurringTasks() {
   var list = $("recurringTaskList");
   if (!list) return;
   clear(list);
+  var dayControls = $("recurringTaskDays");
+  if (recurringVacationEnabled) {
+    setHidden(dayControls, true);
+    list.appendChild(mk("div", "weekend-message recurring-vacation-message", recurringVacationPhrase || "La vacanza è il momento giusto per ricaricare le energie."));
+    return;
+  }
+  setHidden(dayControls, false);
   if (!recurringReady) {
     list.appendChild(mk("div", "", "Caricamento..."));
     return;
@@ -8836,6 +8857,28 @@ function openRecurringConfig(anchor) {
   panel.style.top = "8px";
   buildRecurringOwners();
   resetRecurringForm();
+  $("recurringConfigClose").onclick = closeRecurringConfig;
+  var vacationCheck = $("recurringVacationEnabled");
+  if (vacationCheck) {
+    vacationCheck.checked = recurringVacationEnabled;
+    vacationCheck.onchange = function() {
+      vacationCheck.disabled = true;
+      setText($("recurringVacationStatus"), "Salvataggio...");
+      api("POST", "?list=recurring-tasks", { action: "vacation", enabled: vacationCheck.checked }, function(err, result) {
+        vacationCheck.disabled = false;
+        if (err || !result || result.ok !== true) {
+          vacationCheck.checked = recurringVacationEnabled;
+          setText($("recurringVacationStatus"), "Impostazione non salvata: " + (err || "errore"));
+          return;
+        }
+        recurringVacationEnabled = result.vacationEnabled === true;
+        recurringVacationPhrases = Array.isArray(result.phrases) ? result.phrases : recurringVacationPhrases;
+        recurringVacationPhrase = recurringVacationPhrases.length ? recurringVacationPhrases[Math.floor(Math.random() * recurringVacationPhrases.length)] : "";
+        setText($("recurringVacationStatus"), "Impostazione salvata.");
+        renderRecurringTasks();
+      });
+    };
+  }
   setText($("recurringConfigStatus"), "");
   var permissionsPanel = $("recurringPermissionsPanel");
   var permissionsToggle = $("recurringPermissionsToggle");
@@ -12130,14 +12173,24 @@ function loadMenu(){
   });
 }
 
+function loadBoxPhrases(boxType, callback){
+  api("GET", "?list=box-phrases&box_type=" + encodeURIComponent(boxType), null, function(err, data){
+    callback(err, !err && data && Array.isArray(data.phrases) ? data.phrases : []);
+  });
+}
+
 function renderMenuWeekend(err){
   if(!$("menuList"))return;
   clear($("menuList"));
   setTimes($("menuTimes"), menuUpdatedAt, menuSyncedAt, !!err, 0, true);
   setText($("menuDate"), "");
   setText($("menuStatus"), "");
-  $("menuList").appendChild(mk("div", "weekend-message", pickPhrase(WEEKEND_MENU)));
-  scheduleAlign();
+  var weekendMenuKey = menuSel;
+  loadBoxPhrases("schoolMenu", function(phraseErr, phrases){
+    if(weekendMenuKey !== menuSel || !$("menuList")) return;
+    $("menuList").appendChild(mk("div", "weekend-message", pickPhrase(phrases.length ? phrases : WEEKEND_MENU)));
+    scheduleAlign();
+  });
 }
 
 function renderMenu(k, err, d){
@@ -12159,8 +12212,12 @@ function renderMenu(k, err, d){
   var dishes = collectMenu(d);
 
   if(!dishes.length){
-    setText(list, "Menu non disponibile per questo giorno.");
-    scheduleAlign();
+    var noMenuKey = menuSel;
+    loadBoxPhrases("schoolMenu", function(phraseErr, phrases){
+      if(noMenuKey !== menuSel || !$("menuList")) return;
+      setText(list, pickPhrase(phrases.length ? phrases : ["Oggi il menu è una sorpresa!"]));
+      scheduleAlign();
+    });
     return;
   }
 
