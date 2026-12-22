@@ -6028,6 +6028,44 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 .daily-weather-options{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;}
 .daily-weather-config-panel .route-config-footer button{font:inherit;font-size:.78em;font-weight:700;text-transform:uppercase;}
 .daily-weather-config-panel .small{margin:6px 0;color:#53636e;}
+
+/* Intestazioni box: distanza uniforme tra sync, refresh e configurazione. */
+.dashboard-box .section-heading{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  padding-right:0!important;
+}
+.dashboard-box .section-heading .section-heading-title{
+  margin-right:auto!important;
+}
+.dashboard-box .section-heading .sync-label{
+  position:static!important;
+  top:auto!important;
+  float:none!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:right!important;
+}
+.dashboard-box .section-heading .box-refresh,
+.dashboard-box .section-heading .recurring-config-button,
+.dashboard-box .section-heading .shopping-config-gear,
+.dashboard-box .section-heading .routes-config-gear,
+.dashboard-box .section-heading .google-calendar-manage{
+  position:static!important;
+  top:auto!important;
+  right:auto!important;
+  left:auto!important;
+  float:none!important;
+  flex:0 0 26px!important;
+  width:26px!important;
+  min-width:26px!important;
+  max-width:26px!important;
+  height:26px!important;
+  margin:0!important;
+}
 </style>
 
 </head>
