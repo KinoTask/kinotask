@@ -6029,9 +6029,9 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 .daily-weather-config-panel .route-config-footer button{font:inherit;font-size:.78em;font-weight:700;text-transform:uppercase;}
 .daily-weather-config-panel .small{margin:6px 0;color:#53636e;}
 
-/* Intestazioni box: titolo sempre a sinistra; sync e comandi in un gruppo
-   compatto, allineato al margine destro. */
-.dashboard-box .section-heading{
+/* Intestazioni box: titolo a sinistra e comandi in un gruppo reale a destra.
+   Vale anche per i box .box non marcati come .dashboard-box. */
+.box .section-heading{
   display:flex!important;
   flex-flow:row nowrap!important;
   align-items:center!important;
@@ -6039,8 +6039,8 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   gap:12px!important;
   padding-right:0!important;
 }
-.dashboard-box .section-heading > h2,
-.dashboard-box .section-heading > .section-heading-title{
+.box .section-heading > h2,
+.box .section-heading > .section-heading-title{
   display:block!important;
   float:none!important;
   flex:1 1 auto!important;
@@ -6050,7 +6050,7 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   margin:0 auto 0 0!important;
   text-align:left!important;
 }
-.dashboard-box .section-heading .sync-label{
+.box .section-heading .sync-label{
   position:static!important;
   top:auto!important;
   float:none!important;
@@ -6060,23 +6060,27 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   padding:0!important;
   text-align:right!important;
 }
-.dashboard-box .section-heading .box-refresh,
-.dashboard-box .section-heading .recurring-config-button,
-.dashboard-box .section-heading .shopping-config-gear,
-.dashboard-box .section-heading .routes-config-gear,
-.dashboard-box .section-heading .google-calendar-manage{
+.box .section-heading .box-refresh{
+  display:inline-flex!important;
   position:static!important;
   top:auto!important;
   right:auto!important;
   left:auto!important;
   float:none!important;
-  flex:0 0 26px!important;
+  flex:0 0 30px!important;
   order:2!important;
-  width:26px!important;
-  min-width:26px!important;
-  max-width:26px!important;
-  height:26px!important;
+  width:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  height:30px!important;
   margin:0!important;
+}
+.box .section-heading .recurring-config-button,
+.box .section-heading .custom-box-edit,
+.box .section-heading .shopping-config-gear,
+.box .section-heading .routes-config-gear,
+.box .section-heading .google-calendar-manage{
+  order:3!important;
 }
 </style>
 
@@ -17829,11 +17833,11 @@ function initBoxRefresh() {
     button.textContent = "";
     button.title = "Aggiorna";
     button.setAttribute("aria-label", "Aggiorna");
-    button.style.position = "absolute";
-    button.style.top = "-6px";
-    /* Nel box attività ricorrenti la rotella configurazione occupa l'angolo
-       destro: sposta il refresh a sinistra per evitare la sovrapposizione. */
-    button.style.right = box.getAttribute("data-renderer-key") === "recurringTasks" ? "28px" : "0";
+    /* Il refresh è un elemento del gruppo comandi a destra, non un
+       elemento assoluto: così non può finire al centro dell'intestazione. */
+    button.style.position = "static";
+    button.style.top = "auto";
+    button.style.right = "auto";
     button.style.left = "auto";
     button.style.margin = "0";
     button.style.padding = "0 2px";
