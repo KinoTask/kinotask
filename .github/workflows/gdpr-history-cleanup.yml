@@ -35,7 +35,7 @@ jobs:
             --path todo.json \
             --path shopping.json \
             --path event-tasks.json
-          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git remote set-url origin "https://github.com/$GITHUB_REPOSITORY.git"
           while IFS= read -r branch; do
             [ -n "$branch" ] || continue
             workdir="/tmp/kinotask-clean-$(printf '%s' "$branch" | tr '/' '-')"
