@@ -6095,6 +6095,63 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
 #personalView .section-heading .google-calendar-manage{
   order:3!important;
 }
+
+
+/* Agenda Google: account e orari restano nel flusso a destra del titolo,
+   ma prima dell'ingranaggio, che occupa una colonna riservata. */
+.dashboard-box[data-renderer-key="agenda"] .section-heading{
+  position:relative!important;
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  padding-right:38px!important;
+  box-sizing:border-box!important;
+}
+.dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
+.dashboard-box[data-renderer-key="agenda"] .section-heading > .section-heading-title{
+  flex:1 1 0!important;
+  min-width:0!important;
+  width:auto!important;
+  margin:0!important;
+}
+.dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account]{
+  position:relative!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:42%!important;
+  margin:0!important;
+}
+.dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-times]{
+  position:static!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+}
+.dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-config]{
+  position:absolute!important;
+  top:50%!important;
+  right:0!important;
+  left:auto!important;
+  transform:translateY(-50%)!important;
+  z-index:6!important;
+}
+@media(max-width:600px){
+  .dashboard-box[data-renderer-key="agenda"] .section-heading{
+    flex-wrap:wrap!important;
+    padding-right:38px!important;
+  }
+  .dashboard-box[data-renderer-key="agenda"] .section-heading > h2,
+  .dashboard-box[data-renderer-key="agenda"] .section-heading > .section-heading-title{
+    flex:1 0 100%!important;
+  }
+  .dashboard-box[data-renderer-key="agenda"] .section-heading [data-agenda-account]{
+    max-width:58%!important;
+  }
+}
 </style>
 
 </head>
