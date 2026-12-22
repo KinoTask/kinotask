@@ -236,8 +236,7 @@ function loadAll(){
   }
   /* Agenda Famiglia: task W/I/C per la vista personale, tutti i task nella vista famiglia. */
   if((personal&&hasBox(viewId,"personalTasksBox"))||(!personal&&hasBox(viewId,"agendaBox"))){
-    var agendaUrl=GOOGLE_CALENDAR_API+"/events?scope="+(personal?"personal":"family");
-    if(personal&&user)agendaUrl+="&user_id="+encodeURIComponent(user.id);
+    var agendaUrl=GOOGLE_CALENDAR_API+"/events?scope=family";
     xhr("GET",agendaUrl,null,function(err,data){
       if(seq!==loadSequence)return;
       if(err||!data||!Array.isArray(data.events)){addError("Agenda Famiglia: "+(err||"non disponibile"));renderLists(seq);return;}
