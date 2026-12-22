@@ -6387,6 +6387,36 @@ body.k .dashboard-box[data-renderer-key="agenda"] .section-heading h2 {
   }
 }
 
+
+/* Aspetto e dimensioni unici per Salva/Chiudi in tutti i popup di configurazione. */
+.kinotask-config-popup .kinotask-config-header-actions{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:6px!important;flex:0 0 auto!important;flex-wrap:nowrap!important;margin-left:auto!important;
+}
+.kinotask-config-popup .kinotask-config-header-actions button{
+  box-sizing:border-box!important;min-height:38px!important;height:38px!important;
+  margin:0!important;padding:8px 10px!important;border:1px solid #c5d0d7!important;
+  border-radius:7px!important;background:#fff!important;color:#46545d!important;
+  font-family:inherit!important;font-size:.9em!important;font-weight:600!important;
+  line-height:1.2!important;text-transform:none!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important;
+  cursor:pointer;white-space:nowrap!important;flex:0 0 auto!important;
+}
+.kinotask-config-popup .kinotask-config-header-actions button.route-config-save,
+.kinotask-config-popup .kinotask-config-header-actions button.route-config-back{
+  width:104px!important;min-width:104px!important;max-width:104px!important;flex:0 0 104px!important;
+}
+.kinotask-config-popup .kinotask-config-header-actions button.route-config-save{
+  background:#e8eef2!important;border-color:#9eafb9!important;color:#111!important;
+}
+.kinotask-config-popup .kinotask-config-header-actions button:hover{
+  background:#eaf0f3!important;border-color:#aebdc6!important;
+}
+.kinotask-config-popup .kinotask-config-header-actions button.route-config-save:hover{
+  background:#dce6ec!important;border-color:#899eaa!important;
+}
+.kinotask-config-popup .kinotask-config-header-actions button:disabled{opacity:.55!important;cursor:default!important;}
+#dashboardAddBoxPanel .kinotask-config-header-actions button{padding:8px 10px!important;}
+
 </style>
 
 </head>
@@ -7824,10 +7854,10 @@ function openSharedAgendaConfig(anchor){
   var status=mk("div","small","");
   wrap.appendChild(status);
   var actions=mk("div","route-config-footer recurring-config-header-actions kinotask-config-header-actions","");
-  var save=mk("button","route-config-save","SALVA MODIFICHE");
+  var save=mk("button","route-config-save","Salva modifiche");
   save.type="button";
   save.disabled=true;
-  var back=mk("button","route-config-back","CHIUDI");
+  var back=mk("button","route-config-back","Chiudi");
   back.type="button";
   back.onclick=function(){setHidden(panel,true);};
   actions.appendChild(save);actions.appendChild(back);wrap.insertBefore(actions,wrap.children[1] || null);
@@ -9956,7 +9986,7 @@ function openRoutesConfig(anchor){
   wrap.style.gap="9px";
   wrap.appendChild(mk("div","route-config-panel-title","I TUOI PERCORSI"));
   wrap.appendChild(mk("div","route-config-intro","Imposta indirizzi, giorni e orari. Il traffico si aggiorna automaticamente due volte al giorno oppure su richiesta."));
-  var actions=mk("div","route-config-footer recurring-config-header-actions","");
+  var actions=mk("div","route-config-footer recurring-config-header-actions kinotask-config-header-actions","");
   var add=mk("button","route-config-add","+ Aggiungi percorso");add.type="button";
   var save=mk("button","route-config-save","Salva modifiche");save.type="button";save.disabled=true;
   var back=mk("button","route-config-back","Chiudi");back.type="button";
