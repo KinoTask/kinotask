@@ -3048,38 +3048,6 @@ body.k .todo-assign {
   border-radius:8px 8px 0 0;
 }
 
-/* Impostazioni attività ricorrenti (sostituisce ⚙) */
-.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button span ,
-.dashboard-box[data-renderer-key="schoolMenu"] .recurring-config-button span {
-  font-size:0 !important;
-}
-
-.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button:before ,
-.dashboard-box[data-renderer-key="schoolMenu"] .recurring-config-button:before {
-  content:"";
-  position:absolute;
-  left:50%;
-  top:50%;
-  width:4px;
-  height:4px;
-  margin:-4px 0 0 -4px;
-  border:2px solid #111;
-  border-radius:50%;
-}
-
-.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button:after ,
-.dashboard-box[data-renderer-key="schoolMenu"] .recurring-config-button:after {
-  content:"";
-  position:absolute;
-  left:50%;
-  top:50%;
-  width:2px;
-  height:2px;
-  margin:-7px 0 0 -1px;
-  background:#111;
-  box-shadow:0 12px 0 #111, 6px 6px 0 #111, -6px 6px 0 #111;
-}
-
 /* Impostazioni nel menu Kindle (sostituisce ☼) */
 body.k .settings-gear {
   position:relative;
@@ -5780,9 +5748,9 @@ body:has(#loginPage:not([hidden])) #dashboardToolbar {
   font-size:15px!important;line-height:1!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important;
 }
 
-.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button{position:absolute!important;top:-5px!important;right:0!important;left:auto!important;width:24px!important;height:24px!important;min-width:24px!important;flex:0 0 24px!important;margin:0!important;padding:0!important;border:1px solid #783B4A!important;border-radius:4px!important;background:#783B4A!important;color:#fff!important;font-size:14px!important;line-height:1!important;}
+.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button,
 .dashboard-box[data-renderer-key="schoolMenu"] .recurring-config-button{position:absolute!important;top:-5px!important;right:0!important;left:auto!important;width:24px!important;height:24px!important;min-width:24px!important;flex:0 0 24px!important;margin:0!important;padding:0!important;border:1px solid #783B4A!important;border-radius:4px!important;background:#783B4A!important;color:#fff!important;font-size:14px!important;line-height:1!important;}
-.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button span{font-size:14px!important;}
+.dashboard-box[data-renderer-key="recurringTasks"] .recurring-config-button span,
 .dashboard-box[data-renderer-key="schoolMenu"] .recurring-config-button span{font-size:14px!important;}
 
 #dashboardAddBoxPanel .custom-box-check-choice{display:inline-flex!important;align-items:center!important;gap:6px!important;margin:6px 0 0!important;padding:6px 8px!important;border:1px solid #d5dee4!important;border-radius:6px!important;background:#fff!important;color:#202a30!important;font-size:.8em!important;line-height:1.2!important;}
