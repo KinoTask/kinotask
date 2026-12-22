@@ -10794,7 +10794,7 @@ function renderAmazonConnectionPanel(box, trigger, reopen) {
     if (trigger) trigger.setAttribute("aria-expanded", "false");
   };
   footer.appendChild(close);
-  wrap.appendChild(footer);
+  wrap.insertBefore(footer,panel);
   menu.appendChild(wrap);
   var anchor = trigger || box;
   var rect = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : box.getBoundingClientRect();
